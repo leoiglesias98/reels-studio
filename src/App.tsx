@@ -1,10 +1,172 @@
-import {useState} from 'react';
-import {Panel} from './components/Panel';
-export const pages = ['Estúdio','Biblioteca','Fila','Configurações'] as const;
-type Page = typeof pages[number];
-export function App(){
- const [page,setPage]=useState<Page>('Estúdio');
- return <div className="app"><a className="skip" href="#conteudo">Pular para o conteúdo</a><aside><a className="brand" href="#conteudo" aria-label="Reels Studio início"><span className="mark">R</span><span>REELS<span className="brand-sub">STUDIO / LOCAL</span></span></a><div className="nav-label">ÁREA DE TRABALHO</div><nav aria-label="Navegação principal">{pages.map((item,i)=><button key={item} aria-current={page===item?'page':undefined} onClick={()=>setPage(item)}><span aria-hidden="true">{['◫','▤','☷','⚙'][i]}</span>{item}</button>)}</nav><div className="privacy"><span className="dot"/> Seu espaço. Seus arquivos.<p>Processamento local.<br/>Sem uploads ou telemetria.</p></div><small>FUNDAÇÃO · v0.1.0</small></aside><div className="workspace"><header><span>Workspace pessoal <span className="muted">/ {page}</span></span><span className="badge">LOCAL FIRST</span></header><main id="conteudo" tabIndex={-1}><div className="eyebrow">REELS STUDIO / MISSÃO 0</div><h1>{page}</h1><p className="intro">{page==='Estúdio'?'Um espaço para transformar seus vídeos em novas possibilidades.':page==='Biblioteca'?'Todos os seus arquivos, em um só lugar.':page==='Fila'?'Acompanhe cada etapa das suas exportações.':'Uma base privada para o seu fluxo de trabalho.'}</p>
- {page==='Estúdio'?<><div className="hero"><div><span className="badge">SUA PRÓXIMA CRIAÇÃO COMEÇA AQUI</span><h2>Crie em escala.<br/><em>Mantenha o controle.</em></h2><p>A fundação está pronta para evoluir.<br/>Importação e edição chegarão nas próximas missões.</p><button disabled>Importar vídeos · em breve</button></div><div className="frame-art" aria-hidden="true"><div className="frame back"/><div className="frame front"><span>9:16</span><div className="play">▷</div><div className="lines">━━━━<br/>━━━</div></div></div></div><div className="grid"><Panel title="01 / Biblioteca"><p>Comece com seus arquivos locais.</p><button className="link" onClick={()=>setPage('Biblioteca')}>Explorar biblioteca →</button></Panel><Panel title="02 / Fila de exportação"><p>Nenhuma tarefa em processamento.</p><button className="link" onClick={()=>setPage('Fila')}>Ver fila →</button></Panel></div></>:page==='Configurações'?<Panel title="Privacidade por padrão"><dl><dt>Armazenamento</dt><dd>Sem persistência nesta versão</dd><dt>Conexões externas do aplicativo</dt><dd>Nenhum serviço online integrado</dd><dt>Processamento de mídia</dt><dd>FFmpeg/FFprobe ainda não integrados</dd></dl><p className="muted">As preferências editáveis serão adicionadas quando houver funções configuráveis.</p></Panel>:<Panel title={page==='Biblioteca'?'Sua biblioteca está vazia':'Nenhuma exportação na fila'}><div className="empty-icon" aria-hidden="true">{page==='Biblioteca'?'▤':'☷'}</div><p>{page==='Biblioteca'?'A importação e análise de arquivos serão implementadas na Missão 1.':'O processamento e a fila persistente serão implementados em uma missão futura.'}</p><button disabled>{page==='Biblioteca'?'Importar arquivos · indisponível':'Exportar · indisponível'}</button></Panel>}
- <footer><span><span className="dot"/> Ambiente local e privado</span><span>Fundação em desenvolvimento</span></footer></main></div></div>
+import { useState } from "react";
+import { Panel } from "./components/Panel";
+import { Library } from "./library/Library";
+import { useLibrary } from "./library/useLibrary";
+import { desktopClient } from "./library/client";
+import type { LibraryClient } from "./library/types";
+export const pages = [
+  "Estúdio",
+  "Biblioteca",
+  "Fila",
+  "Configurações",
+] as const;
+type Page = (typeof pages)[number];
+export function App({
+  client = desktopClient,
+}: { client?: LibraryClient } = {}) {
+  const library = useLibrary(client);
+  const [page, setPage] = useState<Page>("Estúdio");
+  return (
+    <div className="app">
+      <a className="skip" href="#conteudo">
+        Pular para o conteúdo
+      </a>
+      <aside>
+        <a className="brand" href="#conteudo" aria-label="Reels Studio início">
+          <span className="mark">R</span>
+          <span>
+            REELS<span className="brand-sub">STUDIO / LOCAL</span>
+          </span>
+        </a>
+        <div className="nav-label">ÁREA DE TRABALHO</div>
+        <nav aria-label="Navegação principal">
+          {pages.map((item, i) => (
+            <button
+              key={item}
+              aria-current={page === item ? "page" : undefined}
+              onClick={() => setPage(item)}
+            >
+              <span aria-hidden="true">{["◫", "▤", "☷", "⚙"][i]}</span>
+              {item}
+            </button>
+          ))}
+        </nav>
+        <div className="privacy">
+          <span className="dot" /> Seu espaço. Seus arquivos.
+          <p>
+            Processamento local.
+            <br />
+            Sem uploads ou telemetria.
+          </p>
+        </div>
+        <small>BIBLIOTECA LOCAL · v0.1.0</small>
+      </aside>
+      <div className="workspace">
+        <header>
+          <span>
+            Workspace pessoal <span className="muted">/ {page}</span>
+          </span>
+          <span className="badge">LOCAL FIRST</span>
+        </header>
+        <main id="conteudo" tabIndex={-1}>
+          <div className="eyebrow">REELS STUDIO / MISSÃO 1</div>
+          <h1>{page}</h1>
+          <p className="intro">
+            {page === "Estúdio"
+              ? "Um espaço para transformar seus vídeos em novas possibilidades."
+              : page === "Biblioteca"
+                ? "Todos os seus arquivos, em um só lugar."
+                : page === "Fila"
+                  ? "Acompanhe cada etapa das suas exportações."
+                  : "Uma base privada para o seu fluxo de trabalho."}
+          </p>
+          {page === "Estúdio" ? (
+            <>
+              <div className="hero">
+                <div>
+                  <span className="badge">SUA PRÓXIMA CRIAÇÃO COMEÇA AQUI</span>
+                  <h2>
+                    Crie em escala.
+                    <br />
+                    <em>Mantenha o controle.</em>
+                  </h2>
+                  <p>
+                    Importe seus vídeos e analise cada detalhe.
+                    <br />
+                    Tudo acontece no seu computador.
+                  </p>
+                  <button
+                    className="primary"
+                    disabled={!client.available || !!library.busy}
+                    onClick={() => {
+                      setPage("Biblioteca");
+                      void library.importVideos(false);
+                    }}
+                  >
+                    Importar vídeos
+                  </button>
+                </div>
+                <div className="frame-art" aria-hidden="true">
+                  <div className="frame back" />
+                  <div className="frame front">
+                    <span>9:16</span>
+                    <div className="play">▷</div>
+                    <div className="lines">
+                      ━━━━
+                      <br />
+                      ━━━
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="grid">
+                <Panel title="01 / Biblioteca">
+                  <p>Comece com seus arquivos locais.</p>
+                  <button
+                    className="link"
+                    onClick={() => setPage("Biblioteca")}
+                  >
+                    Explorar biblioteca →
+                  </button>
+                </Panel>
+                <Panel title="02 / Fila de exportação">
+                  <p>Nenhuma tarefa em processamento.</p>
+                  <button className="link" onClick={() => setPage("Fila")}>
+                    Ver fila →
+                  </button>
+                </Panel>
+              </div>
+            </>
+          ) : page === "Biblioteca" ? (
+            <Library state={library} />
+          ) : page === "Configurações" ? (
+            <Panel title="Privacidade por padrão">
+              <dl>
+                <dt>Armazenamento</dt>
+                <dd>Sem persistência nesta versão</dd>
+                <dt>Conexões externas do aplicativo</dt>
+                <dd>Nenhum serviço online integrado</dd>
+                <dt>Processamento de mídia</dt>
+                <dd>
+                  FFprobe local para análise · FFmpeg de renderização ainda não
+                  integrado
+                </dd>
+              </dl>
+              <p className="muted">
+                As preferências editáveis serão adicionadas quando houver
+                funções configuráveis.
+              </p>
+            </Panel>
+          ) : (
+            <Panel title="Nenhuma exportação na fila">
+              <div className="empty-icon" aria-hidden="true">
+                ☷
+              </div>
+              <p>
+                O processamento e a fila persistente serão implementados em uma
+                missão futura.
+              </p>
+              <button disabled>Exportar · indisponível</button>
+            </Panel>
+          )}
+          <footer>
+            <span>
+              <span className="dot" /> Ambiente local e privado
+            </span>
+            <span>Importação e análise local</span>
+          </footer>
+        </main>
+      </div>
+    </div>
+  );
 }

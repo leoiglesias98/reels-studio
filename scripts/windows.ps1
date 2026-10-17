@@ -12,6 +12,7 @@ switch ($Action) {
     Invoke-Step "npm.cmd" @("run", "lint")
     Invoke-Step "npm.cmd" @("test")
     Invoke-Step "npm.cmd" @("run", "build")
+    Invoke-Step "cargo" @("test", "--locked", "--manifest-path", "crates/media-core/Cargo.toml")
     Push-Location src-tauri
     try { Invoke-Step "cargo" @("check", "--locked") } finally { Pop-Location }
   }

@@ -1,1 +1,11 @@
-{"$schema":"../gen/schemas/desktop-schema.json","identifier":"main","description":"Janela principal sem acesso a arquivos, shell ou rede via plugins.","windows":["main"],"permissions":[]}
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main",
+  "description": "Comandos restritos da biblioteca, sem filesystem ou shell gen\u00e9ricos.",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "allow-library"
+  ]
+}
