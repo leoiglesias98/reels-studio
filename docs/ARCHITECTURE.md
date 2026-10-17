@@ -21,3 +21,35 @@ A implementação deve manter acessos a arquivos restritos e validar paths; a ex
 `src/App.tsx` mantém apenas seleção de página em memória; `src/components/Panel.tsx` compõe áreas reutilizáveis; `src/styles.css` centraliza o sistema visual responsivo, foco visível e contraste. Não há dados de mídia nem armazenamento persistente.
 
 `src-tauri` contém o host Tauri 2 mínimo, sem plugins ou comandos IPC. A capability `main` tem lista vazia de permissões. Compilação nativa ainda exige validação Windows. FFmpeg e SQLite no diagrama original são planos, não dependências instaladas.
+
+## Missão 1: catálogo local e FFprobe
+
+O estado anterior da fundação fica acima como histórico. Agora existem cinco comandos app-scoped, habilitados somente pela capability `main`: `probe_status`, `begin_import`, `import_next`, `analyze_video` e `remove_video`. O seletor nativo RFD é chamado no backend; não existe plugin genérico de diálogo/arquivo/shell exposto ao JavaScript.
+
+```mermaid
+sequenceDiagram
+  participant UI as Biblioteca React
+  participant Host as Tauri
+  participant Core as media-core
+  participant Probe as FFprobe
+  UI->>Host: begin_import(folder)
+  Host->>Host: Seleção nativa do usuário
+  loop Até acabar a descoberta
+    UI->>Host: import_next()
+    Host->>Core: até 128 entradas de diretório
+    Core-->>UI: registros, duplicatas, erros e done
+  end
+  loop Análise automática ou Analisar todos
+    UI->>Host: analyze_video(id)
+    Host->>Core: resolver registro e revalidar
+    Core->>Probe: argumentos fixos, sem shell
+    Probe-->>Core: JSON limitado
+    Core-->>UI: metadados ou erro individual
+  end
+```
+
+`crates/media-core` isola validação, descoberta, catálogo, parsing, execução FFprobe e leitura parcial para testes sem WebView/GTK. `src-tauri` adapta os seletores, controla concorrência e expõe o protocolo `media`. `src/library` define contratos TypeScript, cliente IPC, estado da sessão e apresentação. `useLibrary` permanece no App, preservando o lote ao navegar entre as quatro áreas.
+
+Cada MediaEntry tem ID opaco à interface, nome, pasta e tamanho. O backend mantém caminho canônico e snapshot (tamanho/data de alteração). Metadata adiciona duração, resolução de exibição, SAR/proporção, orientação, FPS opcional, codec, áudio e rotação. Status e erro por item são separados dos metadados. IDs são válidos somente na sessão; presets e fila poderão referenciar um modelo persistente de asset em uma missão posterior. Não há banco, presets, fila de processamento ou renderização nesta entrega.
+
+Descoberta usa iterador recursivo sem seguir links, com até 16 descritores abertos e até 128 entradas examinadas por chamada, sem percentual fictício para pastas de tamanho desconhecido. Contagem/progresso da análise vem de respostas reais, com um FFprobe por vez. Todos os metadados ficam em memória; mídia não é carregada pelo importador. Cartões são paginados em 24 itens; uma única prévia lê intervalos de até 1 MiB, com até duas leituras simultâneas. Não há geração automática de miniaturas.

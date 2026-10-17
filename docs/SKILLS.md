@@ -12,3 +12,14 @@ Verificadas as seis pastas em `.agents/skills`: todas contêm `SKILL.md` legíve
 | video-processing | Revisada; processamento não implementado nesta missão | FFprobe na Missão 1; FFmpeg e validação de exportação posteriormente |
 
 As seis compartilham um processo genérico; ainda não especificam casos de teste ou modelos de ameaça detalhados. Cada missão deve concretizar seus critérios verificáveis. Não houve avanço para a Missão 1.
+
+## Aplicação na Missão 1
+
+| Skill | Evidência concreta |
+| --- | --- |
+| architecture-guardian | media-core independente, fronteira de IPC por ID, sem persistência/fila prematuras |
+| ui-ux-designer | biblioteca responsiva, busca, status, paginação, progresso real e erros por arquivo |
+| security-auditor | seletor backend, canonicalização, ACL app-scoped, leitura limitada, subprocesso sem shell e CSP |
+| qa-automation | testes de estado/UI, contrato IPC no Playwright e núcleo com FFprobe real e mídia sintética |
+| project-memory | README, arquitetura, decisões, segurança, roadmap, instruções FFprobe e relatório da missão |
+| video-processing | parsing FFprobe (rotação/SAR/FPS/áudio), timeout e protocolos limitados; sem renderização nesta missão |

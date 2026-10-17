@@ -9,3 +9,6 @@
 
 ## Estado após preparação da Missão 0
 Fundação implementada em branch separada; lint, testes unitários e build web executados. Aceitação desktop Windows e smoke de navegador pendentes por limitações documentadas em MISSION_0_REPORT.md. Missão 1 não iniciada.
+
+## Missão 1
+Importação múltipla/recursiva, deduplicação por caminho, catálogo em memória, análise local FFprobe e prévia sob demanda implementados em branch exclusiva. Testes/limitações e resultado de CI constam no relatório da missão e no PR. Missão 2 não iniciada; edição, presets, persistência e renderização permanecem fora deste escopo.

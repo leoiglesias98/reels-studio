@@ -1,0 +1,290 @@
+import { useState } from "react";
+import { formatDuration, formatSize } from "./types";
+import type { LibraryState } from "./useLibrary";
+const labels = {
+  pending: "Pendente",
+  analyzing: "Analisando",
+  ready: "Analisado",
+  error: "Erro",
+};
+export function Library({ state }: { state: LibraryState }) {
+  const { items, busy, diagnostic, client, selected, setSelected } = state;
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState("all");
+  const [page, setPage] = useState(0);
+  const [previewError, setPreviewError] = useState(false);
+  const filtered = items.filter(
+    (item) =>
+      item.name.toLocaleLowerCase().includes(search.toLocaleLowerCase()) &&
+      (filter === "all" || item.status === filter),
+  );
+  const maxPage = Math.max(0, Math.ceil(filtered.length / 24) - 1);
+  const currentPage = Math.min(page, maxPage);
+  const visible = filtered.slice(currentPage * 24, currentPage * 24 + 24);
+  const selectedItem = items.find((item) => item.id === selected);
+  const pending = items.length;
+  return (
+    <div className="library">
+      {!client.available && (
+        <div className="notice">
+          Prévia web da interface. Abra o aplicativo desktop para selecionar e
+          analisar seus vídeos locais.
+        </div>
+      )}
+      <div className="library-toolbar">
+        <button
+          className="primary"
+          disabled={!client.available || !!busy}
+          onClick={() => void state.importVideos(false)}
+        >
+          Importar vídeos
+        </button>
+        <button
+          className="secondary"
+          disabled={!client.available || !!busy}
+          onClick={() => void state.importVideos(true)}
+        >
+          Importar pasta
+        </button>
+        <button
+          className="secondary"
+          disabled={!client.available || !!busy || !pending}
+          onClick={() => void state.analyzeAll()}
+        >
+          Analisar todos{pending ? ` (${pending})` : ""}
+        </button>
+        <label className="auto">
+          <input
+            type="checkbox"
+            checked={state.autoAnalyze}
+            disabled={!!busy}
+            onChange={(event) => state.setAutoAnalyze(event.target.checked)}
+          />{" "}
+          Analisar ao importar
+        </label>
+      </div>
+      <div
+        className={`probe-diagnostic ${diagnostic?.available ? "available" : ""}`}
+      >
+        <span>
+          {!client.available
+            ? "FFprobe: disponível somente no desktop"
+            : !diagnostic
+              ? "Verificando FFprobe…"
+              : diagnostic.available
+                ? `FFprobe pronto · ${diagnostic.message}`
+                : diagnostic.message}
+        </span>
+        {client.available && (
+          <button
+            className="link"
+            disabled={!!busy}
+            onClick={() => void state.refreshDiagnostic()}
+          >
+            Verificar novamente
+          </button>
+        )}
+      </div>
+      <div className="library-summary">
+        <span>
+          <strong>{items.length}</strong> vídeos na lista
+        </span>
+        <span>
+          {items.filter((i) => i.status === "ready").length} analisados
+        </span>
+        <span>{items.filter((i) => i.status === "error").length} com erro</span>
+        <span>Originais preservados</span>
+      </div>
+      <p className="import-summary">
+        Última seleção: {state.importStats.added} novos ·{" "}
+        {state.importStats.duplicates} repetidos · {state.importStats.skipped}{" "}
+        ignorados · {state.importStats.errors} falhas de importação
+      </p>
+      <div className="operation-status" role="status" aria-live="polite">
+        {busy === "analyze"
+          ? `Analisando ${state.progress.done} de ${state.progress.total}…`
+          : state.message}
+      </div>
+      {busy === "analyze" && (
+        <progress
+          aria-label="Progresso da análise"
+          max={state.progress.total || 1}
+          value={state.progress.done}
+        />
+      )}
+      {state.importErrors.length > 0 && (
+        <details className="notice">
+          <summary>
+            Falhas na importação (últimas {state.importErrors.length})
+          </summary>
+          <ul>
+            {state.importErrors.map((error, index) => (
+              <li key={index}>{error}</li>
+            ))}
+          </ul>
+        </details>
+      )}
+      <div className="library-filters">
+        <label>
+          Buscar vídeo
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(0);
+            }}
+            placeholder="Nome do arquivo"
+          />
+        </label>
+        <label>
+          Status
+          <select
+            value={filter}
+            onChange={(e) => {
+              setFilter(e.target.value);
+              setPage(0);
+            }}
+          >
+            <option value="all">Todos</option>
+            {Object.entries(labels).map(([key, value]) => (
+              <option key={key} value={key}>
+                {value}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      {!items.length ? (
+        <div className="panel library-empty">
+          <div className="empty-icon" aria-hidden="true">
+            ▤
+          </div>
+          <h2>Sua biblioteca está vazia</h2>
+          <p>
+            Selecione arquivos ou uma pasta inteira. A descoberta é progressiva,
+            sem limite artificial de vídeos.
+          </p>
+          <p>
+            MP4, MOV, MKV, WebM e outros contêineres locais. Cada arquivo terá
+            seu próprio resultado de análise.
+          </p>
+        </div>
+      ) : !visible.length ? (
+        <p>Nenhum vídeo corresponde aos filtros.</p>
+      ) : (
+        <div className="media-grid">
+          {visible.map((item) => (
+            <article className="media-card" key={item.id}>
+              <div className="media-art">
+                <span aria-hidden="true">▷</span>
+                <span>{item.metadata?.orientation || "Vídeo local"}</span>
+                <span className={`status status-${item.status}`}>
+                  {labels[item.status]}
+                </span>
+              </div>
+              <h2 title={item.name}>{item.name}</h2>
+              <p className="file-folder" title={item.folder}>
+                {item.folder}
+              </p>
+              <span className="file-size">{formatSize(item.size)}</span>
+              {item.metadata && (
+                <dl className="media-metadata">
+                  <dt>Duração</dt>
+                  <dd>{formatDuration(item.metadata.duration)}</dd>
+                  <dt>Resolução</dt>
+                  <dd>
+                    {item.metadata.width} × {item.metadata.height}
+                  </dd>
+                  <dt>Proporção</dt>
+                  <dd>{item.metadata.aspect_ratio.toFixed(3)}:1</dd>
+                  <dt>FPS</dt>
+                  <dd>{item.metadata.fps?.toFixed(2) ?? "Indisponível"}</dd>
+                  <dt>Codec</dt>
+                  <dd>{item.metadata.codec}</dd>
+                  <dt>Áudio</dt>
+                  <dd>{item.metadata.has_audio ? "Sim" : "Não"}</dd>
+                </dl>
+              )}
+              {item.error && <p className="file-error">{item.error}</p>}
+              <div className="card-actions">
+                <button
+                  className="link"
+                  aria-label={`Pré-visualizar ${item.name}`}
+                  disabled={item.status !== "ready"}
+                  onClick={() => {
+                    setSelected(item.id);
+                    setPreviewError(false);
+                  }}
+                >
+                  Pré-visualizar
+                </button>
+                <button
+                  className="link remove"
+                  disabled={!!busy}
+                  onClick={() => void state.remove(item.id)}
+                  aria-label={`Remover ${item.name} da lista`}
+                >
+                  Remover da lista
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+      {filtered.length > 0 && (
+        <div className="pagination">
+          <button
+            className="secondary"
+            disabled={currentPage === 0}
+            onClick={() => setPage(currentPage - 1)}
+          >
+            Anterior
+          </button>
+          <span>
+            Página {currentPage + 1} de {maxPage + 1} · {filtered.length} vídeos
+          </span>
+          <button
+            className="secondary"
+            disabled={currentPage === maxPage}
+            onClick={() => setPage(currentPage + 1)}
+          >
+            Próxima
+          </button>
+        </div>
+      )}
+      {selectedItem && (
+        <section
+          className="panel preview-panel"
+          aria-label={`Prévia de ${selectedItem.name}`}
+        >
+          <div className="preview-title">
+            <h2>{selectedItem.name}</h2>
+            <button className="secondary" onClick={() => setSelected(null)}>
+              Fechar prévia
+            </button>
+          </div>
+          {previewError ? (
+            <p role="alert">
+              Prévia indisponível neste navegador ou codec. A análise técnica
+              continua disponível.
+            </p>
+          ) : (
+            <video
+              key={selectedItem.id}
+              controls
+              preload="metadata"
+              src={client.preview(selectedItem.id)}
+              onError={() => setPreviewError(true)}
+              aria-label={`Vídeo ${selectedItem.name}`}
+            />
+          )}
+          <p>
+            A compatibilidade da prévia depende do contêiner e dos codecs do
+            WebView2. Um vídeo é carregado por vez, em trechos locais.
+          </p>
+        </section>
+      )}
+    </div>
+  );
+}

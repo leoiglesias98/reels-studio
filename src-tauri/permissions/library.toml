@@ -1,0 +1,4 @@
+[[permission]]
+identifier = "allow-library"
+description = "Seleciona vídeos com diálogo nativo; importa, analisa e remove somente registros da sessão."
+commands.allow = ["probe_status", "begin_import", "import_next", "analyze_video", "remove_video"]
