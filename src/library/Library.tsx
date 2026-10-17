@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { formatDuration, formatSize } from "./types";
 import type { LibraryState } from "./useLibrary";
 const labels = {
@@ -13,6 +13,17 @@ export function Library({ state }: { state: LibraryState }) {
   const [filter, setFilter] = useState("all");
   const [page, setPage] = useState(0);
   const [previewError, setPreviewError] = useState(false);
+  const previewRef = useRef<HTMLElement>(null);
+  const previewOpener = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    if (selected) {
+      previewRef.current?.focus();
+      previewRef.current?.scrollIntoView?.({
+        block: "start",
+        behavior: "smooth",
+      });
+    }
+  }, [selected]);
   const filtered = items.filter(
     (item) =>
       item.name.toLocaleLowerCase().includes(search.toLocaleLowerCase()) &&
@@ -212,7 +223,8 @@ export function Library({ state }: { state: LibraryState }) {
                   className="link"
                   aria-label={`Pré-visualizar ${item.name}`}
                   disabled={item.status !== "ready"}
-                  onClick={() => {
+                  onClick={(event) => {
+                    previewOpener.current = event.currentTarget;
                     setSelected(item.id);
                     setPreviewError(false);
                   }}
@@ -256,11 +268,19 @@ export function Library({ state }: { state: LibraryState }) {
       {selectedItem && (
         <section
           className="panel preview-panel"
+          ref={previewRef}
+          tabIndex={-1}
           aria-label={`Prévia de ${selectedItem.name}`}
         >
           <div className="preview-title">
             <h2>{selectedItem.name}</h2>
-            <button className="secondary" onClick={() => setSelected(null)}>
+            <button
+              className="secondary"
+              onClick={() => {
+                setSelected(null);
+                previewOpener.current?.focus();
+              }}
+            >
               Fechar prévia
             </button>
           </div>

@@ -30,15 +30,16 @@ impl Drop for ImportGuard {
     }
 }
 #[tauri::command]
-async fn probe_status(session: State<'_, Arc<Session>>) -> probe::Diagnostic {
-    let Ok(_permit) = session.probe_gate.acquire().await else {
-        return probe::Diagnostic {
-            available: false,
-            message: "Sessão indisponível.".into(),
-        };
-    };
-    probe::diagnostic().await
+async fn probe_status(session: State<'_, Arc<Session>>) -> Result<probe::Diagnostic, String> {
+    let session = session.inner().clone();
+    let _permit = session
+        .probe_gate
+        .acquire()
+        .await
+        .map_err(|_| "Sessão indisponível.".to_string())?;
+    Ok(probe::diagnostic().await)
 }
+
 #[tauri::command]
 async fn begin_import(folder: bool, session: State<'_, Arc<Session>>) -> Result<bool, String> {
     let session = session.inner().clone();

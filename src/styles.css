@@ -633,3 +633,10 @@ video:focus-visible {
     grid-template-columns: 1fr 1fr;
   }
 }
+.preview-panel {
+  scroll-margin-top: 24px;
+}
+.preview-panel:focus-visible {
+  outline: 3px solid #b7c5ff;
+  outline-offset: 4px;
+}

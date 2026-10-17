@@ -145,9 +145,16 @@ describe("biblioteca local", () => {
     const preview = screen.getByRole("region", {
       name: "Prévia de primeiro.mp4",
     });
+    expect(preview).toHaveFocus();
     expect(
       within(preview).getByLabelText("Vídeo primeiro.mp4"),
     ).toHaveAttribute("preload", "metadata");
+    await userEvent.click(
+      within(preview).getByRole("button", { name: "Fechar prévia" }),
+    );
+    expect(
+      screen.getByRole("button", { name: /Pré-visualizar primeiro/ }),
+    ).toHaveFocus();
   });
   it("permite importar sem FFprobe e repetir análise após instalar a ferramenta", async () => {
     const client = makeClient();
