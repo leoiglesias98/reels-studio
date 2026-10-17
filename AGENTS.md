@@ -1,0 +1,3 @@
+# Reels Studio — Instruções para o Codex
+
+Leia docs/PROJECT.md, docs/ARCHITECTURE.md e docs/SECURITY.md antes de alterar código. Trabalhe em missões pequenas; explique decisões, riscos e trade-offs. Não adicione telemetria, serviços pagos, publicação automática ou dependências sem necessidade. Nunca inclua segredos, vídeos privados ou bancos locais no Git. Preserve a arquitetura local-first Windows. Valide caminhos, arquivos e entradas externas. Ao concluir: informe arquivos alterados, comandos executados, resultados reais dos testes e pendências; nunca declare testes não executados como aprovados. Registre decisões em docs/DECISIONS.md e atualize documentação relacionada. Não efetue merge automaticamente. Use as skills em .agents/skills apenas quando pertinentes.

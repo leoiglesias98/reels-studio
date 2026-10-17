@@ -1,0 +1,8 @@
+# Roadmap
+0. Fundação: app abre localmente, documentação, testes e ferramentas.
+1. Importação e análise de mídias com FFprobe.
+2. Editor visual e prévia para lote.
+3. Presets salvos e ajustes individuais opcionais.
+4. Fila, exportação MP4, recuperação de falhas.
+5. Refino de desempenho, empacotamento Windows e documentação ilustrada.
+6. Planejamento de publicações e APIs oficiais — somente depois de validar MVP.
