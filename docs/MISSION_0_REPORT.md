@@ -53,3 +53,15 @@ CSP, permissions e configuração Tauri foram revisadas estaticamente, mas preci
 4. Revisar o diff desta branch e decidir sobre integração manual. A Missão 0 tem implementação preparada e frontend validado, mas aceitação desktop e smoke web permanecem pendentes.
 
 Próxima missão prevista no roadmap: importação/análise com FFprobe, somente após autorização posterior; não implementada aqui.
+
+## Correção do PR #2 — recursos Windows e lockfile
+
+O run 39069014196 confirmou: frontend (incluindo Playwright) aprovado; desktop-check falhou porque `src-tauri/icons/icon.ico` não existia. Essa falha acontece ao gerar recursos Windows, mesmo com empacotamento desativado.
+
+Adicionados SVG original, PNGs desktop, ICO multirresolução e ICNS em src-tauri/icons/, com instruções reproduzíveis pela CLI Tauri. `bundle.icon` agora declara explicitamente os recursos. Mantidos capability vazia, CSP e funcionalidades. Imagens são ativos do produto, não mídia privada ou resultados de build.
+
+Rust/Cargo 1.99.1 foram instalados temporariamente em work/ nesta sessão, sem alterações globais. `cargo generate-lockfile --manifest-path src-tauri/Cargo.toml` resolveu 407 pacotes e gerou Cargo.lock. CI Windows e scripts locais passam `--locked`. Isso substitui a pendência anterior de gerar o lockfile.
+
+Verificações desta correção: lint aprovado; três testes Vitest aprovados; build TypeScript/Vite aprovado. Pillow decodificou PNGs, ICO e ICNS; ICO contém resoluções 16/24/32/48/64/256 e PNGs são RGBA. CLI Tauri gerou os recursos com sucesso diretamente do SVG (a tentativa inicial com ImageMagick não funcionou por falta do delegate rsvg-convert, sem impacto na geração final).
+
+`cargo check --locked --manifest-path src-tauri/Cargo.toml` foi executado e falhou (exit 101) no build de glib-sys: `glib-2.0.pc`/biblioteca de desenvolvimento GLib ausente no Debian. Não foi desabilitado nenhum teste nem suporte Windows; a compilação nativa Windows será verificada no CI do PR. A falha local de pré-requisito Linux não comprova erro no código Windows. Abertura da janela/WebView2, PowerShell e E2E desktop seguem não executados localmente.

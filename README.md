@@ -43,3 +43,7 @@ flowchart LR
 O aplicativo não contém telemetria, serviços pagos, fontes remotas, acesso ao shell ou integração de rede. O desenvolvimento e a obtenção de dependências exigem internet. Instalador, assinatura e distribuição não estão configurados.
 
 Veja [arquitetura](docs/ARCHITECTURE.md), [segurança](docs/SECURITY.md), [skills](docs/SKILLS.md) e [relatório da missão](docs/MISSION_0_REPORT.md). A execução de GitHub Actions depende das cotas/configuração da conta: o aplicativo não depende desse serviço; o workflow não usa segredos nem publica artefatos ou releases.
+
+## Recursos desktop e dependências Rust
+
+Os [ícones originais](src-tauri/icons/README.md) são versionados, incluindo o ICO exigido pelo build Windows. `src-tauri/Cargo.lock` fixa as dependências do aplicativo; use Rust estável e `npm run tauri build -- --no-bundle --locked`. Os scripts Windows e o CI também exigem esse lockfile. O mínimo histórico declarado no Cargo.toml não foi validado com as dependências transitivas atuais; utilize a toolchain estável.

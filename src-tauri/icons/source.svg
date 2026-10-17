@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>Reels Studio — monograma R com botão de reprodução</title>
+  <rect x="32" y="32" width="960" height="960" rx="220" fill="#171c2b"/>
+  <rect x="92" y="92" width="840" height="840" rx="170" fill="none" stroke="#aebeff" stroke-width="20"/>
+  <path d="M280 760V264H510C655 264 738 333 738 455C738 542 693 600 620 626L766 760H588L423 594H414V760ZM414 384V484H508C568 484 598 469 598 434C598 400 568 384 508 384Z" fill="#b7c5ff"/>
+  <path d="M450 408L490 434L450 460Z" fill="#b7c5ff"/>
+</svg>

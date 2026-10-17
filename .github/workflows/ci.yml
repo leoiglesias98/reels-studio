@@ -27,4 +27,4 @@ jobs:
           cache: npm
       - uses: dtolnay/rust-toolchain@stable
       - run: npm ci
-      - run: npm run tauri build -- --no-bundle
+      - run: npm run tauri build -- --no-bundle --locked

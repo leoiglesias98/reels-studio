@@ -12,3 +12,5 @@
 - CSP restrita na produção, capability explícita vazia e drag-and-drop nativo desativado. Vite somente em loopback.
 - Vitest/Testing Library validam navegação e estados indisponíveis; Playwright cobre somente interface web. CI Windows compila sem empacotamento, sem publicação e sem segredos.
 - Build nativo e lockfile Cargo dependem de ambiente Rust; não presumir validação Windows a partir do build web. Revisar licenças transitivas e avisos antes de distribuir.
+- 2026-10-17 (correção PR #2): recursos desktop gerados de SVG original pela CLI Tauri e versionados; `icon.ico` é obrigatório aos recursos Windows mesmo sem instalador. Lista `bundle.icon` explícita, mantendo bundle desativado e permissões/CSP intactas.
+- Cargo.lock gerado com Cargo/Rust 1.99.1 e versionado por se tratar de aplicativo. Build CI e scripts Windows usam `--locked` para impedir resolução silenciosa diferente. A instalação Rust usada nesta sessão fica apenas em work/; Windows continua validado pelo runner Windows.
