@@ -15,5 +15,5 @@ switch ($Action) {
     Push-Location src-tauri
     try { Invoke-Step "cargo" @("check", "--locked") } finally { Pop-Location }
   }
-  "build" { Invoke-Step "npm.cmd" @("run", "tauri", "build", "--", "--no-bundle", "--locked") }
+  "build" { Invoke-Step "npm.cmd" @("run", "tauri", "build", "--", "--no-bundle", "--", "--locked") }
 }

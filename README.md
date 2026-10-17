@@ -46,4 +46,4 @@ Veja [arquitetura](docs/ARCHITECTURE.md), [segurança](docs/SECURITY.md), [skill
 
 ## Recursos desktop e dependências Rust
 
-Os [ícones originais](src-tauri/icons/README.md) são versionados, incluindo o ICO exigido pelo build Windows. `src-tauri/Cargo.lock` fixa as dependências do aplicativo; use Rust estável e `npm run tauri build -- --no-bundle --locked`. Os scripts Windows e o CI também exigem esse lockfile. O mínimo histórico declarado no Cargo.toml não foi validado com as dependências transitivas atuais; utilize a toolchain estável.
+Os [ícones originais](src-tauri/icons/README.md) são versionados, incluindo o ICO exigido pelo build Windows. `src-tauri/Cargo.lock` fixa as dependências do aplicativo; use Rust estável e `npm run tauri build -- --no-bundle -- --locked`. Os scripts Windows e o CI também exigem esse lockfile. O mínimo histórico declarado no Cargo.toml não foi validado com as dependências transitivas atuais; utilize a toolchain estável.
