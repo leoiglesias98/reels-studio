@@ -6,3 +6,6 @@
 4. Fila, exportação MP4, recuperação de falhas.
 5. Refino de desempenho, empacotamento Windows e documentação ilustrada.
 6. Planejamento de publicações e APIs oficiais — somente depois de validar MVP.
+
+## Estado após preparação da Missão 0
+Fundação implementada em branch separada; lint, testes unitários e build web executados. Aceitação desktop Windows e smoke de navegador pendentes por limitações documentadas em MISSION_0_REPORT.md. Missão 1 não iniciada.

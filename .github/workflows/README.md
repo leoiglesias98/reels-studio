@@ -1,1 +1,1 @@
-O Codex configurará CI mínima na Missão 0; validar comandos e segurança antes de habilitar workflows.
+`ci.yml` verifica lint, testes, build e smoke web no Ubuntu, e compilação Tauri sem instalador no Windows. Sem segredos, deploy ou publicação. Execução remota não foi observada nesta sessão. Verifique cotas de Actions no repositório privado para manter custo zero; os mesmos checks podem ser executados localmente.
