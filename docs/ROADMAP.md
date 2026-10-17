@@ -12,3 +12,6 @@ Fundação implementada em branch separada; lint, testes unitários e build web 
 
 ## Missão 1
 Importação múltipla/recursiva, deduplicação por caminho, catálogo em memória, análise local FFprobe e prévia sob demanda implementados em branch exclusiva. Testes/limitações e resultado de CI constam no relatório da missão e no PR. Missão 2 não iniciada; edição, presets, persistência e renderização permanecem fora deste escopo.
+
+## Missão 2
+Editor visual de composição, canvas 9:16, seleção/aplicação em sessão, textos/logos e prévia local implementados em branch própria. Testes e limites de equivalência em EDITOR_MODEL.md; relatório/evidências em MISSION_2_REPORT.md. Missão 3 não iniciada: presets persistentes continuam fora do escopo, assim como exportação em massa e postagem.

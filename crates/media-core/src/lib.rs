@@ -9,6 +9,7 @@ use std::{
 };
 use walkdir::{IntoIter, WalkDir};
 
+pub mod artwork;
 pub mod probe;
 
 #[derive(Clone, Debug, Serialize)]
