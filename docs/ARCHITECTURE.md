@@ -53,3 +53,11 @@ sequenceDiagram
 Cada MediaEntry tem ID opaco à interface, nome, pasta e tamanho. O backend mantém caminho canônico e snapshot (tamanho/data de alteração). Metadata adiciona duração, resolução de exibição, SAR/proporção, orientação, FPS opcional, codec, áudio e rotação. Status e erro por item são separados dos metadados. IDs são válidos somente na sessão; presets e fila poderão referenciar um modelo persistente de asset em uma missão posterior. Não há banco, presets, fila de processamento ou renderização nesta entrega.
 
 Descoberta usa iterador recursivo sem seguir links, com até 16 descritores abertos e até 128 entradas examinadas por chamada, sem percentual fictício para pastas de tamanho desconhecido. Contagem/progresso da análise vem de respostas reais, com um FFprobe por vez. Todos os metadados ficam em memória; mídia não é carregada pelo importador. Cartões são paginados em 24 itens; uma única prévia lê intervalos de até 1 MiB, com até duas leituras simultâneas. Não há geração automática de miniaturas.
+
+## Missão 2: composição visual em sessão
+
+O módulo src/editor separa modelo/validação (`model.ts`), geometria em pixels (`scene.ts`), desenho (`paint.ts`), histórico/aplicação (`history.ts`), estado (`useEditor.ts`) e componentes de ajustes/preview/lote. O App preserva Biblioteca e editor ao navegar; vídeo/Canvas são montados somente na área ativa. O núcleo de importação/FFprobe existente permanece intacto.
+
+Um novo comando `import_artwork` abre seletor nativo e retorna somente ID/nome/dimensões/tamanho/MIME após validação pelo ArtworkCatalog em media-core. O protocolo `artwork` serve apenas IDs autorizados em PNG/JPEG, sem scope de filesystem global. Leitura de imagens tem fila assíncrona e limite próprio de duas operações, independente das leituras parciais de vídeo.
+
+Composition v1 tem canvas, área/fit/zoom/alinhamento do vídeo, cores/faixas/borda, textos e IDs de imagens. Configuração aplicada por vídeo e draft são separados; não existe exportação de mídia, banco ou preset. O plano reproduzível em pixels é a fronteira proposta para o futuro motor FFmpeg. [EDITOR_MODEL.md](EDITOR_MODEL.md) define coordenadas, ordem de desenho, clipping, fontes, histórico e testes de equivalência com suas limitações.

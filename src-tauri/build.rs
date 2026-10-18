@@ -6,6 +6,7 @@ fn main() {
             "import_next",
             "analyze_video",
             "remove_video",
+            "import_artwork",
         ]),
     ))
     .expect("Não foi possível gerar recursos Tauri");

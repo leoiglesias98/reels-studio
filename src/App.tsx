@@ -2,6 +2,10 @@ import { useState } from "react";
 import { Panel } from "./components/Panel";
 import { Library } from "./library/Library";
 import { useLibrary } from "./library/useLibrary";
+import { Editor } from "./editor/Editor";
+import { useEditor } from "./editor/useEditor";
+import { artworkClient as desktopArtwork } from "./editor/client";
+import type { ArtworkClient } from "./editor/model";
 import { desktopClient } from "./library/client";
 import type { LibraryClient } from "./library/types";
 export const pages = [
@@ -13,8 +17,10 @@ export const pages = [
 type Page = (typeof pages)[number];
 export function App({
   client = desktopClient,
-}: { client?: LibraryClient } = {}) {
+  artworkClient = desktopArtwork,
+}: { client?: LibraryClient; artworkClient?: ArtworkClient } = {}) {
   const library = useLibrary(client);
+  const editor = useEditor(library.items, artworkClient);
   const [page, setPage] = useState<Page>("Estúdio");
   return (
     <div className="app">
@@ -49,7 +55,7 @@ export function App({
             Sem uploads ou telemetria.
           </p>
         </div>
-        <small>BIBLIOTECA LOCAL · v0.1.0</small>
+        <small>EDITOR LOCAL · v0.1.0</small>
       </aside>
       <div className="workspace">
         <header>
@@ -58,19 +64,34 @@ export function App({
           </span>
           <span className="badge">LOCAL FIRST</span>
         </header>
-        <main id="conteudo" tabIndex={-1}>
-          <div className="eyebrow">REELS STUDIO / MISSÃO 1</div>
+        <main
+          id="conteudo"
+          tabIndex={-1}
+          className={
+            page === "Estúdio" && library.items.length
+              ? "studio-main"
+              : undefined
+          }
+        >
+          <div className="eyebrow">REELS STUDIO / MISSÃO 2</div>
           <h1>{page}</h1>
           <p className="intro">
             {page === "Estúdio"
-              ? "Um espaço para transformar seus vídeos em novas possibilidades."
+              ? "Uma composição própria. Todos os vídeos do seu lote."
               : page === "Biblioteca"
                 ? "Todos os seus arquivos, em um só lugar."
                 : page === "Fila"
                   ? "Acompanhe cada etapa das suas exportações."
                   : "Uma base privada para o seu fluxo de trabalho."}
           </p>
-          {page === "Estúdio" ? (
+          {page === "Estúdio" && library.items.length > 0 ? (
+            <Editor
+              items={library.items}
+              client={client}
+              state={editor}
+              onLibrary={() => setPage("Biblioteca")}
+            />
+          ) : page === "Estúdio" ? (
             <>
               <div className="hero">
                 <div>
@@ -163,7 +184,7 @@ export function App({
             <span>
               <span className="dot" /> Ambiente local e privado
             </span>
-            <span>Importação e análise local</span>
+            <span>Editor visual · processamento local</span>
           </footer>
         </main>
       </div>

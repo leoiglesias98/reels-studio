@@ -23,3 +23,14 @@ As seis compartilham um processo genérico; ainda não especificam casos de test
 | qa-automation | testes de estado/UI, contrato IPC no Playwright e núcleo com FFprobe real e mídia sintética |
 | project-memory | README, arquitetura, decisões, segurança, roadmap, instruções FFprobe e relatório da missão |
 | video-processing | parsing FFprobe (rotação/SAR/FPS/áudio), timeout e protocolos limitados; sem renderização nesta missão |
+
+## Aplicação na Missão 2
+
+| Skill | Evidência |
+| --- | --- |
+| architecture-guardian | modelo/scene/painter/history separados; nenhuma implementação prematura de renderização/presets |
+| ui-ux-designer | painéis de ajustes, preview central, seleção de lote, modos Em edição/Aplicado e guias aproximadas |
+| security-auditor | comando de imagem por seletor, limites de raster, catálogo por ID, CSP local e dados de composição validados |
+| qa-automation | preservação dos testes anteriores, regressão StrictMode, testes de lote/histórico e Playwright/equivalência |
+| project-memory | decisões, arquitetura, segurança, roadmap, especificação do modelo, relatório e screenshot não sensível |
+| video-processing | geometria reproduzível e comparação Canvas/FFmpeg com limites explícitos de texto/cor/decodificação |

@@ -1,4 +1,7 @@
-use reels_media_core::{probe, ImportBatch, Library, Scanner};
+use reels_media_core::{
+    artwork::{Artwork, ArtworkCatalog},
+    probe, ImportBatch, Library, Scanner,
+};
 use std::sync::{
     atomic::{AtomicBool, Ordering},
     Arc, Mutex,
@@ -7,6 +10,9 @@ use tauri::{Manager, State};
 
 struct Session {
     library: Mutex<Library>,
+    artwork: Mutex<ArtworkCatalog>,
+    artwork_picker: AtomicBool,
+    artwork_gate: Arc<tokio::sync::Semaphore>,
     scanner: Mutex<Option<Scanner>>,
     importing: AtomicBool,
     probe_gate: tokio::sync::Semaphore,
@@ -16,6 +22,9 @@ impl Default for Session {
     fn default() -> Self {
         Self {
             library: Mutex::new(Library::default()),
+            artwork: Mutex::new(ArtworkCatalog::default()),
+            artwork_picker: AtomicBool::new(false),
+            artwork_gate: Arc::new(tokio::sync::Semaphore::new(2)),
             scanner: Mutex::new(None),
             importing: AtomicBool::new(false),
             probe_gate: tokio::sync::Semaphore::new(1),
@@ -130,6 +139,42 @@ async fn remove_video(id: String, session: State<'_, Arc<Session>>) -> Result<()
         .remove(&id)
 }
 
+struct ArtworkGuard(Arc<Session>);
+impl Drop for ArtworkGuard {
+    fn drop(&mut self) {
+        self.0.artwork_picker.store(false, Ordering::Release);
+    }
+}
+#[tauri::command]
+async fn import_artwork(session: State<'_, Arc<Session>>) -> Result<Option<Artwork>, String> {
+    let session = session.inner().clone();
+    if session
+        .artwork_picker
+        .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
+        .is_err()
+    {
+        return Err("Uma seleção de imagem já está aberta.".into());
+    }
+    tauri::async_runtime::spawn_blocking(move || {
+        let _guard = ArtworkGuard(session.clone());
+        let path = rfd::FileDialog::new()
+            .set_title("Selecionar imagem própria — Reels Studio")
+            .add_filter("PNG ou JPEG", &["png", "jpg", "jpeg"])
+            .pick_file();
+        match path {
+            Some(path) => session
+                .artwork
+                .lock()
+                .map_err(|_| "Falha na sessão.")?
+                .register(&path)
+                .map(Some),
+            None => Ok(None),
+        }
+    })
+    .await
+    .map_err(|_| "Falha ao selecionar imagem.".to_string())?
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -139,8 +184,53 @@ pub fn run() {
             begin_import,
             import_next,
             analyze_video,
-            remove_video
+            remove_video,
+            import_artwork
         ])
+        .register_asynchronous_uri_scheme_protocol("artwork", |context, request, responder| {
+            let session = context.app_handle().state::<Arc<Session>>().inner().clone();
+            tauri::async_runtime::spawn(async move {
+                let permit = session.artwork_gate.clone().acquire_owned().await;
+                tauri::async_runtime::spawn_blocking(move || {
+                    let response = (|| -> Result<tauri::http::Response<Vec<u8>>, String> {
+                        let _permit = permit.map_err(|_| "Muitas leituras simultâneas.")?;
+                        let origin = request
+                            .headers()
+                            .get("origin")
+                            .and_then(|v| v.to_str().ok())
+                            .unwrap_or("http://tauri.localhost");
+                        if !matches!(
+                            origin,
+                            "http://tauri.localhost"
+                                | "tauri://localhost"
+                                | "http://127.0.0.1:1420"
+                        ) || request.method() != tauri::http::Method::GET
+                        {
+                            return Err("Origem ou método não permitido.".into());
+                        }
+                        let (bytes, mime) = session
+                            .artwork
+                            .lock()
+                            .map_err(|_| "Falha na sessão.")?
+                            .read(request.uri().path().trim_start_matches('/'))?;
+                        tauri::http::Response::builder()
+                            .header("Content-Type", mime)
+                            .header("Access-Control-Allow-Origin", origin)
+                            .header("Cache-Control", "no-store")
+                            .header("X-Content-Type-Options", "nosniff")
+                            .body(bytes)
+                            .map_err(|_| "Resposta inválida.".into())
+                    })();
+                    responder.respond(response.unwrap_or_else(|_| {
+                        tauri::http::Response::builder()
+                            .status(404)
+                            .header("Cache-Control", "no-store")
+                            .body(Vec::new())
+                            .unwrap()
+                    }));
+                });
+            });
+        })
         .register_asynchronous_uri_scheme_protocol("media", |context, request, responder| {
             let session = context.app_handle().state::<Arc<Session>>().inner().clone();
             let permit = session.preview_gate.clone().try_acquire_owned();

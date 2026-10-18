@@ -1,6 +1,6 @@
 # Reels Studio
 
-Estúdio desktop Windows, gratuito e privado. A Missão 1 permite importar múltiplos vídeos e pastas recursivamente, analisar automaticamente com FFprobe local e organizar os resultados na Biblioteca. A edição, os presets, a persistência e a renderização continuam reservados às próximas missões.
+Estúdio desktop Windows, gratuito e privado. A Missão 2 acrescenta um editor visual à importação e análise local de vídeos: configure enquadramento, fundos, faixas, textos e imagens autorizadas, aplique ao lote e navegue pelas prévias. Presets persistentes e renderização final continuam reservados às próximas missões.
 
 ## Início rápido no Windows
 
@@ -51,7 +51,7 @@ Vite escuta somente `127.0.0.1:1420`. No navegador, as operações nativas ficam
 
 ```mermaid
 flowchart LR
-  UI[React: Biblioteca] -->|comandos permitidos| HOST[Tauri]
+  UI[React: Biblioteca e Editor] -->|comandos permitidos| HOST[Tauri]
   HOST --> PICK[Seletor nativo]
   PICK --> SCAN[Descoberta progressiva]
   SCAN --> CATALOG[Catálogo autorizado em memória]
@@ -60,6 +60,24 @@ flowchart LR
   CATALOG -->|Range até 1 MiB| PREVIEW[Prévia de um vídeo]
 ```
 
-Sem telemetria, uploads, fontes remotas ou APIs pagas. O aplicativo não expõe shell, leitura genérica de arquivos ou servidor público. Internet é necessária para obter dependências, não para importar/analisar. A execução do CI em repositório privado depende das cotas da conta; nenhum segredo, deploy, release ou upload de mídia é configurado.
+Sem telemetria, uploads, fontes remotas ou APIs pagas. O aplicativo não expõe shell, leitura genérica de arquivos ou servidor público. Internet é necessária para obter dependências, não para importar, analisar ou editar. A execução do CI em repositório privado depende das cotas da conta; nenhum segredo, deploy, release ou upload de mídia é configurado.
 
 Consulte [arquitetura](docs/ARCHITECTURE.md), [segurança](docs/SECURITY.md), [skills](docs/SKILLS.md), [relatório da Missão 1](docs/MISSION_1_REPORT.md) e [ícones originais](src-tauri/icons/README.md). Os dois lockfiles Rust fixam a aplicação (`src-tauri/Cargo.lock`) e o núcleo testável isoladamente (`crates/media-core/Cargo.lock`). Use Rust estável; a versão mínima histórica declarada no manifesto não foi validada com todas as dependências atuais.
+
+## Missão 2 — Editor visual
+
+Depois de importar/analisar na Biblioteca, abra **Estúdio**. O editor mantém ajustes comuns enquanto você navega pelos vídeos:
+
+1. Selecione os vídeos analisados no painel do lote. Pendentes/erros continuam acessíveis na Biblioteca.
+2. Em **Vídeo**, escolha ajustar/preencher, zoom, alinhamento e deslocamento. Em **Visual**, personalize fundo, borda e faixas. **Textos** oferece título e camadas adicionais com fonte, cor, tamanho e posição. Use Enter para quebrar linhas.
+3. Em **Imagens**, autorize PNG/JPEG próprios pelo seletor nativo (até 8 MiB, 4096 px por lado e 4 megapixels). PNG animado, SVG, links e orientação EXIF não normalizada são recusados. Fonte original nunca é alterada.
+4. **Em edição** mostra os ajustes em andamento; **Aplicar a N selecionados** guarda a composição na sessão para aqueles vídeos. **Aplicado** permite conferir o snapshot de cada vídeo. Vídeos fora da seleção não recebem os ajustes.
+5. **Desfazer/Refazer** cobre as últimas 50 alterações de composição e aplicação. **Restaurar ajustes** restaura o draft; use Aplicar se quiser substituir composições já aplicadas. Tudo se perde ao fechar o aplicativo.
+
+A prévia usa vídeo real e proporção correta do canvas. Guias aproximadas de Shorts/Reels/TikTok podem ser ocultadas e não integram o resultado. Compatibilidade de mídia, antialiasing, fontes/fallback e cores podem diferir da futura exportação; veja os [limites e testes de equivalência](docs/EDITOR_MODEL.md). Não há renderização final, presets persistentes ou postagem nesta missão.
+
+![Editor da Missão 2 com mídia sintética](docs/images/mission2-editor.png)
+
+*Evidência do compositor real no Chromium, com vídeos e logo sintéticos e contrato IPC simulado. Não é captura de dados privados nem prova de E2E desktop Windows.*
+
+Os testes Playwright agora requerem FFmpeg local para gerar mídias e referências de quadros; `npm run test:e2e` mantém os testes anteriores. Para regenerar a captura não sensível: `REELS_CAPTURE=1 npm run test:e2e -- --grep "editor real"` (sintaxe de variável conforme seu shell). Fontes livres locais e licença ficam em public/fonts/. Relatório: [docs/MISSION_2_REPORT.md](docs/MISSION_2_REPORT.md).
