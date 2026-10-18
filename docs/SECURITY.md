@@ -43,7 +43,7 @@ Escopo: main 2954bca e diff de harness; fronteiras analisadas em src-tauri/src/l
 
 Hardening implementado: Actions fixadas em SHAs verificados, permissões contents: read mantidas, sem evento pull_request_target/segredos; scanners e checagem de arquivos publicáveis; runner usa argv sem shell, perfis fechados e logs locais. Caches Rust incluem registry/targets, nunca ~/.cargo inteiro/credentials, bancos ou mídia. GitHub isola cache por refs; não executar workflow privilegiado contra código não confiável. Mudança no escopo do cache exige revisão.
 
-Gitleaks 8.30.1 da release oficial teve SHA-256 verificado. Histórico alcançável da branch do baseline foi escaneado com --redact=100, sem achados. A verificação final deve ocorrer após commit; git scan não comprova conteúdo de arquivos ignorados ou alterações ainda não commitadas. Não adicione allowlist genérica nem publique valores detectados. O runner não publica logs/traces/screenshots automaticamente.
+Gitleaks 8.30.1 da release oficial teve SHA-256 verificado. Histórico alcançável da branch do baseline foi escaneado com --redact=100, sem achados. Repetição após commit 4e75333: 31 commits/~1,40 MB, sem achados. O CI também executa o scanner por commit. Git scan não comprova conteúdo de arquivos ignorados ou alterações ainda não commitadas. Não adicione allowlist genérica nem publique valores detectados. O runner não publica logs/traces/screenshots automaticamente.
 
 npm audit completo reportou 0 vulnerabilidades. cargo-audit 0.22.2, base RustSec 999ec89d5d3f10f20be14750ec8c2d8b44e0ac9b, reportou 0 vulnerabilidades classificadas como tal e **5 avisos** no host; core sem avisos:
 

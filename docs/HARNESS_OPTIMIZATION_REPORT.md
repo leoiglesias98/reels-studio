@@ -15,7 +15,7 @@ Antes de editar, foram executados os comandos existentes, guardando logs somente
 | npm run build | TypeScript/Vite aprovados, 45 módulos | 3,47 s |
 | cargo test --locked (media-core) | 12 aprovados Linux | 1,39 s |
 | npm run test:e2e | 8 aprovados, incluindo três equivalências FFmpeg | 12,23 s |
-| cargo check --locked (host) | bloqueado por glib-2.0.pc, exit 101 | 0,40 s |
+| cargo check --locked (host) | reprovado por glib-2.0.pc ausente, exit 101 | 0,40 s |
 
 Problemas observados: seis skills repetiam as mesmas cinco etapas, sem especialização; arquitetura iniciava em proposta histórica; roadmap dizia Missão 3 não iniciada apesar da branch pronta; QA sem comando agregador/estados estruturados; TypeScript não cobria tests/e2e; Actions com tags móveis, sem cache Rust ou diagnóstico estruturado. Não havia evidência de RTK, Graphify, Context7 ou MCP de navegador ativos. Playwright/rg/Git/Markdown já atendiam grande parte das necessidades.
 
@@ -143,21 +143,30 @@ Validação local do diff (Linux, Node 24; logs ignorados em work/qa):
 | npm run lint e check:repository após revisão | Aprovados; git diff --check sem erros |
 | npm run qa -- --suite e2e após revisão | 8 aprovados, 16,37 s; três equivalências Canvas/FFmpeg preservadas |
 | Cenário negativo Chromium inexistente | Bloqueado corretamente, exit 1; nenhum teste apresentado como aprovado |
-| npm run qa -- --suite security | npm audit 0 vulnerabilidades; Gitleaks sem achados no histórico então commitado; Rust core 0 avisos; host 5 avisos explícitos, sem vulnerabilidades classificadas como tal |
+| npm run qa -- --suite security | npm audit 0 vulnerabilidades; Gitleaks sem achados; repetido após commit 4e75333, 31 commits/~1,40 MB escaneados; Rust core 0 avisos; host 5 avisos explícitos, sem vulnerabilidades classificadas como tal |
 | npm run qa -- --suite desktop no Linux | Bloqueado, exit 1; não executou build Windows |
 | cargo check host Linux no baseline | Reprovado por glib-2.0.pc ausente; não corrigido com desativação de testes |
 
-A suite local completa foi executada uma vez após a implementação; após o ajuste do pré-requisito Chromium, foram repetidos apenas harness/lint/referências e E2E afetados. Nenhuma alteração em src/, Rust de produto, permissões ou lockfiles Cargo. CI do PR ainda pendente nesta revisão local; resultados remotos serão registrados após publicação.
+A suite local completa foi executada uma vez após a implementação; após o ajuste do pré-requisito Chromium, foram repetidos apenas harness/lint/referências e E2E afetados. Nenhuma alteração em src/, Rust de produto, permissões ou lockfiles Cargo. CI remoto do commit **4e75333eb8d8af936e4f57519b0bab4d02a4cdab**: [Foundation checks #21](https://github.com/leoiglesias98/reels-studio/actions/runs/39146652281), **quatro jobs aprovados** — frontend, media-core, security e desktop-check. O último executou rustfmt/testes core no Windows e build release Tauri com --no-bundle/--locked. Nenhum teste Windows foi removido. Gitleaks/auditorias executados também no CI.
+
+| Etapa observada no primeiro run | Tempo / cache |
+| --- | --- |
+| Rust core Linux | 21,09 s; miss inicial e cache salvo |
+| Rust core Windows | 82,90 s; miss inicial |
+| Build desktop Windows | 636,72 s; aprovado, cache salvo após build |
+| cargo-audit | compilação inicial aproximadamente 5 min; cache de binário salvo |
+
+O commit seguinte altera somente este relatório/SECURITY; seu CI verifica a restauração dos caches sem alterar app/toolchain/locks. Para evitar commits recursivos apenas para atualizar o próprio SHA, o resultado do SHA final e observações de hit/tempo serão registrados no corpo do [PR #6](https://github.com/leoiglesias98/reels-studio/pull/6). Este documento registra explicitamente a execução já observada, sem antecipar aprovação futura.
 
 Um subagente somente leitura começou apenas por AGENTS e seguiu os índices, confirmou branch/base e separação da Missão 3, localizou as seis skills e testes relevantes para uma hipótese de proporção no preview. Revisou estaticamente scripts/CI e encontrou o diagnóstico de Chromium ausente, corrigido com regressão e cenário negativo real. Não alterou arquivos nem executou suites duplicadas. Isso demonstra navegação em contexto isolado, **não** reinício do cliente ou autoativação de skills. Não foram configurados agentes permanentes, modelos ou credenciais.
 
 ## Contexto, desempenho e retomada
 
-Não foi medida economia de tokens/modelo/custo. Não há RTK ativo nem contador de tokens atribuível a estas mudanças. O corpus de skills cresce para ficar útil; AGENTS continua curto e roteia leitura, sem fingir redução do seu tamanho frente ao arquivo genérico anterior. Resumos de comandos preservam logs completos para diagnóstico dirigido.
+Não foi medida economia de tokens/modelo/custo. Não há RTK ativo nem contador de tokens atribuível a estas mudanças. O corpus de skills cresce para ficar útil; AGENTS continua curto e roteia leitura: passou de 3 linhas/795 bytes para 18 linhas/1.760 bytes; isso é aumento de conteúdo útil, não redução medida de contexto frente ao arquivo genérico anterior. Resumos de comandos preservam logs completos para diagnóstico dirigido.
 
-Baseline é amostra única, não benchmark. Caches CI estão configurados; ganho só poderá ser afirmado após hit real e comparação de etapas equivalentes, respeitando variação de runner. Não comparar o build da Missão 3 (SQLite) com esta main como se o código fosse idêntico. Nenhuma mudança de performance do aplicativo foi implementada/alegada; bundle do produto permaneceu ~266 kB antes de gzip na primeira verificação após mudanças.
+Baseline é amostra única, não benchmark. Caches CI tiveram miss inicial e gravação confirmados; não há ainda ganho medido neste commit documental. Hit/tempo no SHA final são registrados no PR, respeitando variação de runner e sem tratar uma comparação isolada como benchmark. Não comparar o build da Missão 3 (SQLite) com esta main como se o código fosse idêntico. Nenhuma mudança de performance do aplicativo foi implementada/alegada; bundle do produto permaneceu ~266 kB antes de gzip na primeira verificação após mudanças.
 
-Ponto de retomada: branch desta missão, base 2954bca; implementação e validação local de scripts/docs/skills/CI concluídas. Próxima ação: publicar e confirmar CI do PR. Confirmar SHA/status em vez de confiar nesta frase; o PR receberá URLs dos runs e resultados finais. Não tocar na branch 804c060 da Missão 3.
+Ponto de retomada: branch desta missão, base 2954bca; implementação e validação local de scripts/docs/skills/CI concluídas. PR #6 aberto, primeira execução completa aprovada. Próxima ação: confirmar CI do commit documental final e registrar no PR a evidência de restauração de cache. Confirmar SHA/status em vez de confiar nesta frase; não fazer merge. Não tocar na branch 804c060 da Missão 3.
 
 ## Manutenção e recomendações
 
