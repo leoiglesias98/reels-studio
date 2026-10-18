@@ -1,5 +1,5 @@
 //! Local media catalog: no writes to user files, no shell, no arbitrary-path IPC.
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::{
     collections::{HashMap, HashSet, VecDeque},
     fs::{self, File},
@@ -10,7 +10,9 @@ use std::{
 use walkdir::{IntoIter, WalkDir};
 
 pub mod artwork;
+pub mod composition;
 pub mod probe;
+pub mod storage;
 
 #[derive(Clone, Debug, Serialize)]
 pub struct MediaEntry {
@@ -90,7 +92,64 @@ fn key(path: &Path) -> PathBuf {
         path.to_owned()
     }
 }
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct SavedVideo {
+    pub id: String,
+    path: PathBuf,
+    size: u64,
+    modified: Option<SystemTime>,
+}
 impl Library {
+    pub fn snapshot(&self) -> Vec<SavedVideo> {
+        let mut files: Vec<_> = self
+            .files
+            .values()
+            .map(|f| SavedVideo {
+                id: f.view.id.clone(),
+                path: f.path.clone(),
+                size: f.view.size,
+                modified: f.modified,
+            })
+            .collect();
+        files.sort_by_key(|f| f.id.parse::<u64>().unwrap_or(0));
+        files
+    }
+    pub fn restore_saved(
+        &mut self,
+        saved: &[SavedVideo],
+    ) -> (Vec<MediaEntry>, HashMap<String, String>, Vec<String>) {
+        let mut entries = Vec::new();
+        let mut mapping = HashMap::new();
+        let mut warnings = Vec::new();
+        for file in saved {
+            let valid = fs::symlink_metadata(&file.path).is_ok_and(|m| {
+                m.is_file()
+                    && !m.file_type().is_symlink()
+                    && m.len() == file.size
+                    && m.modified().ok() == file.modified
+            });
+            if valid {
+                match self.register(&file.path) {
+                    Ok(Some(entry)) => {
+                        mapping.insert(file.id.clone(), entry.id.clone());
+                        entries.push(entry);
+                        continue;
+                    }
+                    Ok(None) => {
+                        warnings.push("Vídeo já presente; a sessão atual foi preservada.".into());
+                        continue;
+                    }
+                    Err(_) => {}
+                }
+            }
+            warnings.push(format!(
+                "{}: arquivo ausente, alterado ou incompatível; importe novamente.",
+                file.path.file_name().unwrap_or_default().to_string_lossy()
+            ));
+        }
+        (entries, mapping, warnings)
+    }
+
     pub fn register(&mut self, path: &Path) -> Result<Option<MediaEntry>, String> {
         if !local_path(path) {
             return Err("Selecione um caminho absoluto em disco local.".into());

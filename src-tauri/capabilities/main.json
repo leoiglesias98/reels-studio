@@ -6,6 +6,9 @@
     "main"
   ],
   "permissions": [
-    "allow-library"
+    "allow-library",
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "core:window:allow-destroy"
   ]
 }

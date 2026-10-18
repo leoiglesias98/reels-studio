@@ -9,3 +9,4 @@ serde_json = "1"
 tokio = { version = "1", features = ["process", "io-util", "time", "rt-multi-thread", "macros", "sync"] }
 walkdir = "2"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+rusqlite = { version = "0.38", features = ["bundled"] }

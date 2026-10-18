@@ -1,3 +1,4 @@
+mod persistence;
 use reels_media_core::{
     artwork::{Artwork, ArtworkCatalog},
     probe, ImportBatch, Library, Scanner,
@@ -10,6 +11,7 @@ use tauri::{Manager, State};
 
 struct Session {
     library: Mutex<Library>,
+    store: Mutex<Result<reels_media_core::storage::Store, String>>,
     artwork: Mutex<ArtworkCatalog>,
     artwork_picker: AtomicBool,
     artwork_gate: Arc<tokio::sync::Semaphore>,
@@ -22,6 +24,7 @@ impl Default for Session {
     fn default() -> Self {
         Self {
             library: Mutex::new(Library::default()),
+            store: Mutex::new(Err("Armazenamento ainda não inicializado.".into())),
             artwork: Mutex::new(ArtworkCatalog::default()),
             artwork_picker: AtomicBool::new(false),
             artwork_gate: Arc::new(tokio::sync::Semaphore::new(2)),
@@ -179,13 +182,23 @@ async fn import_artwork(session: State<'_, Arc<Session>>) -> Result<Option<Artwo
 pub fn run() {
     tauri::Builder::default()
         .manage(Arc::new(Session::default()))
+        .setup(|app| {
+            let state = app.state::<Arc<Session>>();
+            *state
+                .store
+                .lock()
+                .map_err(|_| "Falha ao iniciar armazenamento")? =
+                persistence::initialize(app.handle());
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             probe_status,
             begin_import,
             import_next,
             analyze_video,
             remove_video,
-            import_artwork
+            import_artwork,
+            persistence::storage_command
         ])
         .register_asynchronous_uri_scheme_protocol("artwork", |context, request, responder| {
             let session = context.app_handle().state::<Arc<Session>>().inner().clone();

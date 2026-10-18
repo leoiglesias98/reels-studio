@@ -15,3 +15,6 @@ Importação múltipla/recursiva, deduplicação por caminho, catálogo em memó
 
 ## Missão 2
 Editor visual de composição, canvas 9:16, seleção/aplicação em sessão, textos/logos e prévia local implementados em branch própria. Testes e limites de equivalência em EDITOR_MODEL.md; relatório/evidências em MISSION_2_REPORT.md. Missão 3 não iniciada: presets persistentes continuam fora do escopo, assim como exportação em massa e postagem.
+
+## Missão 3
+Modelos do usuário reutilizáveis, biblioteca com CRUD/busca, recursos PNG/JPEG incorporados, SQLite versionado/transacional e recuperação da última sessão implementados em branch exclusiva. Testes e limites em MISSION_3_REPORT.md e PERSISTENCE.md. Não inclui ajustes individuais adicionais, renderização, fila, exportação ou Missão 4.
