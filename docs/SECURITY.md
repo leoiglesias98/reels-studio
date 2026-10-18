@@ -36,3 +36,23 @@ Antes de distribuir: revisar as licenças transitivas (incluindo RFD e build FFm
 - Imagens já decodificadas são mantidas apenas na memória do preview para evitar recarga em cada controle/vídeo. Não há monitoramento contínuo de arquivos; mudanças/exclusões são detectadas em novas leituras. A futura exportação terá que revalidar todos os recursos. Snapshot por mtime/tamanho não é hash e mantém a corrida residual de arquivos já documentada na Missão 1.
 - Configuração serializável valida versão, números finitos, limites de camadas/coordenadas, cores opacas, fontes em enum e IDs. Texto é dado do Canvas/React, sem HTML, URLs ou filtro de shell. Não são persistidos caminhos ou bytes de mídia no modelo. Não há importação de JSON nem execução FFmpeg de exportação no produto nesta missão.
 - Somente assets do produto (TTF livres/ícones) e screenshot de dados sintéticos entram no Git. Vídeos e logos de usuários continuam nos locais originais, nunca são copiados ao repositório. Licença das fontes foi preservada; a revisão completa das dependências e a validação manual Windows permanecem separadas dos testes automatizados.
+
+## Auditoria da missão extra — 2026-10-18
+
+Escopo: main 2954bca e diff de harness; fronteiras analisadas em src-tauri/src/lib.rs/build.rs/permissions/capabilities/tauri.conf.json, media-core/lib.rs/artwork.rs/probe.rs e workflow/scripts. Não houve alteração da CSP, permissões ou comandos do aplicativo. Entrada local → catálogo/revalidação → subprocesso/protocolos foi revisada; limites residuais descritos acima continuam válidos. Não é pentest, revisão completa de código transitivo ou E2E Windows.
+
+Hardening implementado: Actions fixadas em SHAs verificados, permissões contents: read mantidas, sem evento pull_request_target/segredos; scanners e checagem de arquivos publicáveis; runner usa argv sem shell, perfis fechados e logs locais. Caches Rust incluem registry/targets, nunca ~/.cargo inteiro/credentials, bancos ou mídia. GitHub isola cache por refs; não executar workflow privilegiado contra código não confiável. Mudança no escopo do cache exige revisão.
+
+Gitleaks 8.30.1 da release oficial teve SHA-256 verificado. Histórico alcançável da branch do baseline foi escaneado com --redact=100, sem achados. A verificação final deve ocorrer após commit; git scan não comprova conteúdo de arquivos ignorados ou alterações ainda não commitadas. Não adicione allowlist genérica nem publique valores detectados. O runner não publica logs/traces/screenshots automaticamente.
+
+npm audit completo reportou 0 vulnerabilidades. cargo-audit 0.22.2, base RustSec 999ec89d5d3f10f20be14750ec8c2d8b44e0ac9b, reportou 0 vulnerabilidades classificadas como tal e **5 avisos** no host; core sem avisos:
+
+| Aviso | Pacote | Diagnóstico / disposição |
+| --- | --- | --- |
+| RUSTSEC-2024-0370 | proc-macro-error 1.0.4 | Sem manutenção; transitivo. Acompanhar GTK/Tauri/upstream, não trocar API por patch forçado |
+| RUSTSEC-2026-0371 | zbus_names 4.3.5 | Sem manutenção; stack DBus de plataforma. Reavaliar ao atualizar RFD/desktop Linux |
+| RUSTSEC-2026-0370 | zvariant 5.15.1 | Sem manutenção; stack DBus. Não migrar API maior no harness |
+| RUSTSEC-2026-0372 | zvariant_derive 5.15.1 | Sem manutenção; mesma família DBus |
+| RUSTSEC-2024-0429 | glib 0.18.5 | Unsoundness em VariantStrIter; corrigido upstream em >=0.20.0, incompatível com a família GTK atual. Não aparece na árvore do target x86_64-pc-windows-msvc verificada; requer revisão antes de suportar/distribuir Linux |
+
+Não foram ignorados avisos via configuração de scanner. Cargo-audit considera esses avisos informativos e pode terminar com 0; QA mostra IDs no resumo, não os chama de ausência de riscos. Não houve demonstração de exploit do Reels Studio. Revalidar versões/base/advisories após mudanças de dependências; scanner limpo não garante segurança. Full license audit, revisão de fontes transitivas, runtime WebView2 e condições hostis de filesystem continuam pendentes.

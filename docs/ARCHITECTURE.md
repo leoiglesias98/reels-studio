@@ -1,4 +1,25 @@
-# Arquitetura proposta (a validar na Missão 0)
+# Arquitetura — mapa atual
+
+## Leitura inicial
+
+Estado da main observada: Missão 2 integrada. A Missão 3 está separada no PR #5; [estado de integração](ROADMAP.md) é a referência para não confundir planejamento, branch e main.
+
+| Responsabilidade | Entrada / contrato | Abra sob demanda |
+| --- | --- | --- |
+| Shell e visual | src/App.tsx, src/styles.css, src/components | [QA e identidade](ACCEPTANCE.md#interface-e-identidade) |
+| Importação e análise | src/library → src-tauri/src/lib.rs → crates/media-core | [FFprobe Windows](FFPROBE_WINDOWS.md), [segurança](SECURITY.md) |
+| Composição | src/editor/model.ts → scene.ts → paint.ts; history/useEditor | [Contrato de coordenadas e equivalência](EDITOR_MODEL.md) |
+| Autorização nativa | build.rs, permissions, capabilities, tauri.conf.json | [Fronteiras](SECURITY.md), skill security-auditor |
+| QA/harness | scripts/qa.mjs, repository-checks.mjs, CI | [Comandos e resultados](ACCEPTANCE.md), [skills](SKILLS.md) |
+| Estado/decisões | ROADMAP.md, DECISIONS.md, relatório de cada missão | [Retomada](ROADMAP.md#retomada-de-tarefas) |
+
+A main usa catálogo/edição em memória, PNG/JPEG autorizados e FFprobe local. SQLite/presets existem somente na branch da Missão 3 enquanto ela não for integrada. Exportação/fila permanecem futuras. Model/UI/processamento são fronteiras diferentes; os testes do browser usam IPC simulado, não host Windows.
+
+## Histórico arquitetural por missão
+
+As seções abaixo preservam decisões anteriores. Não descrevem todas o estado atual; use o mapa acima e o código do checkout.
+
+### Proposta inicial (histórica)
 - Desktop: Tauri 2 + Rust, React + TypeScript (Vite).
 - Processamento: FFmpeg e FFprobe locais, sem uploads para servidores.
 - Persistência: SQLite para lotes, presets e estado de filas; arquivos ficam em pastas do usuário.

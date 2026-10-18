@@ -33,6 +33,17 @@ Se FFprobe estiver ausente, a importação continua disponível; o diagnóstico 
 
 ## Desenvolvimento e testes
 
+Comece por [AGENTS.md](AGENTS.md) para trabalho assistido, [estado/retomada](docs/ROADMAP.md) e [QA reproduzível](docs/ACCEPTANCE.md). A main observada nesta otimização contém a Missão 2; a Missão 3 está no [PR #5](https://github.com/leoiglesias98/reels-studio/pull/5) e deve ter sua integração confirmada antes de assumir SQLite/modelos.
+
+```sh
+npm run qa                       # harness + web + Rust + browser
+npm run qa -- --suite desktop    # build Windows
+npm run qa -- --suite security   # scanners instalados; sem instalação automática
+```
+
+Resultados e logs ficam em work/qa, ignorados pelo Git. Ferramenta ausente/falha não vira aprovação parcial. [Relatório de otimização e matriz do toolkit](docs/HARNESS_OPTIMIZATION_REPORT.md).
+
+
 ```sh
 npm ci
 npm run dev

@@ -1,0 +1,182 @@
+# Otimização do ambiente de desenvolvimento
+
+Missão extra, 2026-10-18. Branch codex/missao-extra-harness, base main `2954bca3e418a9c4efeecb1a072aa6c3c6f01bdc`. Produto/stack preservados; sem edição de vídeo nova, merge, release, alteração de visibilidade, APIs/modelos pagos ou serviços externos novos.
+
+## Diagnóstico e baseline
+
+A main observada contém Missões 0–2. Missão 3 está preservada em codex/missao-3-presets, SHA `804c060e17e1274896e618d6f6ef4f2d5df01289`, PR #5; não estava integrada e não foi mesclada/recriada/modificada por este trabalho. Seu CI aprovado não é evidência de persistência na main. Confirme o estado atual em ROADMAP/Git antes de retomar.
+
+Antes de editar, foram executados os comandos existentes, guardando logs somente em work/harness-baseline. Amostra única, mesmo ambiente Linux, Node 24.19.0, Chromium local, Rust já instalado no diretório de trabalho:
+
+| Verificação inicial | Resultado | Tempo observado |
+| --- | --- | ---: |
+| npm run lint | aprovado | 2,49 s |
+| npm test | 25 testes aprovados | 4,60 s |
+| npm run build | TypeScript/Vite aprovados, 45 módulos | 3,47 s |
+| cargo test --locked (media-core) | 12 aprovados Linux | 1,39 s |
+| npm run test:e2e | 8 aprovados, incluindo três equivalências FFmpeg | 12,23 s |
+| cargo check --locked (host) | bloqueado por glib-2.0.pc, exit 101 | 0,40 s |
+
+Problemas observados: seis skills repetiam as mesmas cinco etapas, sem especialização; arquitetura iniciava em proposta histórica; roadmap dizia Missão 3 não iniciada apesar da branch pronta; QA sem comando agregador/estados estruturados; TypeScript não cobria tests/e2e; Actions com tags móveis, sem cache Rust ou diagnóstico estruturado. Não havia evidência de RTK, Graphify, Context7 ou MCP de navegador ativos. Playwright/rg/Git/Markdown já atendiam grande parte das necessidades.
+
+## Referência externa e limites de adoção
+
+Toolkit: [soumatheusgomes/vibe-coding-toolkit](https://github.com/soumatheusgomes/vibe-coding-toolkit/tree/de66fe371a49f5a4d3b521759e5c401f390b6424), revisão **de66fe371a49f5a4d3b521759e5c401f390b6424**, licença MIT. Lidos README, catálogo/instalação, overview/playbook, prompt 12, guias por domínio, avaliação de harness e mapa de templates. A cópia ficou em work/, ignorada. Nenhum script/template executável externo foi rodado nem toolkit vendorizado. Procedimentos locais foram escritos para esta arquitetura; referências não ampliam autorização do usuário.
+
+Fonte principal: [prompt 12 nessa revisão](https://github.com/soumatheusgomes/vibe-coding-toolkit/blob/de66fe371a49f5a4d3b521759e5c401f390b6424/docs/prompts/12-existing-project-setup.md). As exigências do usuário prevalecem sobre exemplos como instalar tudo, pedir aprovações redundantes ou usar uma stack web diferente.
+
+### Matriz completa do catálogo de ferramentas
+
+Cada linha dos 22 guias e da matriz de escopo foi avaliada. Status descreve nossa adoção, não certifica o upstream. Evidências são arquivos/comandos desta missão ou ausência explicitamente registrada.
+
+| Componente | Classificação | Benefício / decisão | Risco e evidência |
+| --- | --- | --- | --- |
+| 01 Superpowers | Reutilizado de forma equivalente | Escopo, plano, aceitação, execução e verificação proporcionais no AGENTS/QA | Não instalar processo concorrente; nenhum plugin ativado |
+| 02 Subagentes/waves | Reutilizado de forma equivalente | Contexto isolado/revisão somente se útil/autorizado; sem roster | Não confundir subcontexto com novo cliente; escopo/evidência abaixo |
+| 03 RTK | Recomendado para etapa futura | Avaliado, ausente; summaries/logs direcionados já reduzem ruído de comandos | Hooks desta superfície não verificados; nenhuma promessa de tokens economizados |
+| 04 Ponytail | Reutilizado de forma equivalente | Menor solução completa, sem scaffold ou dependências produtivas | AGENTS e diff sem alterações de app |
+| 05 Caveman | Reutilizado de forma equivalente | Comunicação direta em português e relatórios concisos | Não instalar dialeto/plugin; não alegar métricas sem observação |
+| 06 ESLint/Biome/gates | Melhorado nesta missão | ESLint existente, Node scripts, tsc E2E, verificadores/testes locais | Não importar 350 linhas ou regras Next/Drizzle arbitrárias; lint/build executados |
+| 07 Graphify | Recomendado para etapa futura | rg e mapa de contratos suficientes nesta escala | Nenhum grafo/extração semântica ou envio externo; adotar só com dor medida |
+| 08 Obsidian | Não aplicável ao Reels Studio | Memória já no Git privado, sem vault externo | Evita duplicação/exportação de dados |
+| 09 Claude memory | Reutilizado de forma equivalente | ROADMAP/DECISIONS/relatórios com invalidação por SHA | Cliente atual Codex; não copiar memória/config Claude |
+| 10 Hooks | Não aplicável ao escopo atual | Nenhum hook necessário ao fluxo explícito npm/Git | Sem interceptores, permissões amplas ou Git blockers novos |
+| 11 agent-browser | Reutilizado de forma equivalente | Playwright já automatiza browser/mídia/asserts | CLI novo duplicaria runtime; browser real não prova host |
+| 12 Context7 | Bloqueado por dependência | Não há ferramenta/plugin ativo exposto; fontes oficiais/instaladas usadas | Não criar conexão/conta automaticamente; reavaliar quando disponível |
+| 13 Anthropic skills | Reutilizado de forma equivalente | Formato SKILL e especialização próprias; Markdown/Mermaid atuais | Office/Artifacts/Claude API sem necessidade; licenças variam por skill |
+| 14 Chrome DevTools MCP | Recomendado para etapa futura | Playwright cobre fluxo/rede; profiler pode ser útil com hipótese real | MCP ausente, não adicionar browser/porta/sessão pessoal sem necessidade |
+| 15 Codex workflow | Melhorado nesta missão | AGENTS curto, seis skills, contexto sob demanda e retomada | CLI 0.159.2 inspecionado; nova autenticação/cliente não configurados |
+| 16 Vercel skills | Reutilizado de forma equivalente | Orientações React/composição/UX avaliadas e limites refletidos nas skills locais | Não copiar recomendações RSC/Next nem catálogo inteiro; fontes abaixo |
+| 17 next-dev-loop / next-bundle-optimizer | Não aplicável ao Reels Studio | Não existe Next/Turbopack/_next/mcp | Vite/Playwright/bundle existente mantidos, sem migração |
+| 18 supabase-postgres-best-practices | Não aplicável ao Reels Studio | Não há PostgreSQL; Missão 3 usa SQLite em outra branch | Nenhum Supabase/Drizzle/serviço instalado |
+| 19 gh-fix-ci | Reutilizado de forma equivalente | Papel qa-automation + conector GitHub lê SHA/job/log e valida fix | Skill upstream pressupõe gh autenticado/aprovações próprias; sem login novo |
+| 20 differential-review | Reutilizado de forma equivalente | Rastreamento local de entradas/callers/limites e scanner; não copiar pacote | Fonte CC-BY-SA-4.0 e agente namespaced específico; evidência sanitizada em SECURITY |
+| 21 shadcn | Não aplicável ao Reels Studio | CSS/componentes próprios adequados; identidade preservada | Nenhum registry/CLI/Tailwind novo |
+| 22 Sentry MCP | Não aplicável ao Reels Studio | Sem serviço de telemetria escolhido; diagnóstico local/CI | Não criar organização, SDK, OAuth ou uploads |
+
+### Extensões e skills nomeadas no catálogo
+
+| Item | Classificação e justificativa | Evidência/risco |
+| --- | --- | --- |
+| vercel-react-best-practices | Reutilizado de forma equivalente nas orientações React pertinentes | Next/dynamic, RSC, SWR/analytics não introduzidos |
+| vercel-composition-patterns | Reutilizado de forma equivalente na skill de UI/arquitetura | Sem providers/component library prematuros |
+| web-design-guidelines / writing-guidelines | Reutilizado de forma equivalente | Critérios de foco/estados e documentos canônicos; nenhum fetch remoto de regras em execução |
+| vercel-react-view-transitions | Não aplicável nesta tarefa | Não se pediu animação/API experimental |
+| vercel-optimize / deploy-to-vercel / vercel-cli-with-tokens | Não aplicável | Desktop local, sem projeto Vercel/deploy/tokens |
+| vercel-react-native-skills | Não aplicável | Windows Tauri não é React Native/Expo |
+| find-skills | Recomendado para necessidade futura comprovada | Catálogos consultados manualmente, sem executar npx skills@latest |
+| skill-creator / webapp-testing / frontend-design | Reutilizado de forma equivalente | Seis SKILL locais, Playwright e identidade própria; sem pacote duplicado |
+| docx/pdf/pptx/xlsx, web-artifacts-builder, canvas-design, algorithmic-art, theme-factory | Não aplicável ao escopo | Não há entrega Office/Artifacts ou redesenho nesta missão; não assumir licença única |
+| brand-guidelines/internal-comms/doc-coauthoring/slack-gif-creator | Não aplicável | Identidade e docs internas já atendidas; nenhuma comunicação externa |
+| mcp-builder / claude-api | Não aplicável | Nenhum servidor customizado, modelo/API/credencial novos |
+| aia-harness | Não aplicável nesta missão | Gerador Claude de agentes/hooks/settings redundante com adaptação manual enxuta |
+| ui-ux-pro-max, hookify, pr-review-toolkit, commit-commands, claude-code-setup, feature-dev, code-review, claude-md-management | Não aplicável como instalação | Extras do playbook Claude; sem lacuna recorrente que justifique ativação/config duplicada. QA/revisão/retomada atendidos pelo fluxo local |
+| Modelos/roteamento de esforço/proxy | Não aplicável como configuração | Preservado modelo/autenticação da sessão; sem provedor/API/billing novo |
+| Gitleaks e cargo-audit | Implementado nesta missão | Scanners oficiais pinned local/CI, versão/checksum/base registrados; avisos não suprimidos |
+
+### Prompts e templates: destinação sem duplicar documentos
+
+| Prompt | Destinação neste projeto |
+| --- | --- |
+| 01 sanitation | Diagnóstico/baseline e mudanças incrementais; sem refatoração de produto cosmética |
+| 02 warnings | Zero avisos ESLint baseline; manter severidade, não criar burndown fictício |
+| 03 multi-agent review | Revisão por risco/evidência; sem painel obrigatório |
+| 04 brainstorm/plan | Plano da missão/critério verificável, sem aprovações redundantes |
+| 05 waves | Trabalho dependente serializado, dono único de lockfiles/Git |
+| 06 memory | ROADMAP, decisões e relatórios existentes |
+| 07 ESLint completo | Configuração atual preservada, suporte a scripts adicionado |
+| 08 quality gates | Verificador específico e testes próprios; regras web incompatíveis omitidas |
+| 09 large files | Não refatorar app só por contagem; nenhuma falha concreta exigiu isso |
+| 10 machine | Fora do escopo global; ferramentas somente em work/, sem permissões/contas novas |
+| 11 Next bootstrap | Não aplicável; não recriar projeto |
+| 12 existing project | Referência principal adaptada, não instalação indiscriminada |
+| 13 security review | Procedimento na security-auditor/SECURITY, evidência sensível em work/ |
+| 14 harness evaluation | Testes próprios de descoberta estrutural/estados/falhas; cliente comportamental só se observado |
+
+| Destino do manifesto do toolkit | Fonte canônica reutilizada |
+| --- | --- |
+| README.md | README.md (uso/instalação) |
+| PRODUCT.md | docs/PROJECT.md, sem renomear por case |
+| AGENTS.md | AGENTS.md |
+| CLAUDE.md | Não criado: nenhum cliente Claude adotado |
+| docs/architecture.md | docs/ARCHITECTURE.md |
+| docs/design.md | docs/ACCEPTANCE.md#interface-e-identidade e src/styles.css |
+| docs/onboarding.md | README.md e docs/FFPROBE_WINDOWS.md |
+| docs/quality.md | docs/ACCEPTANCE.md e scripts/qa.mjs |
+| docs/setup.md | Este relatório, com versões/matriz/evidências |
+
+Templates de config/MCP/hooks, regras Next/Drizzle, agentes recursivos e ambiente global foram avaliados como não aplicáveis ou adiados pelas linhas acima; nenhum gerador executado. Handoff é seção do relatório + procedimento no ROADMAP, sem criar outro índice paralelo.
+
+## Fontes públicas inspecionadas e licenças
+
+| Fonte | Revisão inspecionada | Resultado |
+| --- | --- | --- |
+| vercel-labs/agent-skills | 063bee94c3f4df8453406c830b0a7df0f2860278 | React/composição declaram MIT no frontmatter; LICENSE raiz não localizado. Não copiadas/instaladas; licença por pacote requer revisão antes de vendorizar |
+| openai/skills (gh-fix-ci) | 49f948faa9258a0c61caceaf225e179651397431 | LICENSE.txt da skill Apache-2.0; workflow gh/python avaliado, equivalência local em QA/conector |
+| trailofbits/skills (differential-review) | 5c99c03fb8a9ea568432ecbcba5d86e9f4ac2bf0 | LICENSE CC-BY-SA-4.0; suporte a agente específico não é portátil automaticamente; pacote não copiado |
+| remotion-dev/skills | 1441a11e95db35443bd76bb318386c0d3ca00053 | Multimedia/Mediabunny/Remotion não são o núcleo FFprobe Rust. LICENSE explícita não localizada nos arquivos raiz inspecionados; não copiar nem adotar stack |
+| Toolkit | de66fe371a49f5a4d3b521759e5c401f390b6424 | MIT; bibliografia versionada, nenhum script executado |
+
+React/TypeScript/Tauri, FFmpeg, testes, segurança, docs/design, CI, contexto e desempenho ficam cobertos pelas seis skills melhoradas e pelos instrumentos existentes. Novas skills externas: **zero**. Não foi alegada execução de skill só por ler seu arquivo. Riscos/licenças não foram generalizados para todo um marketplace.
+
+## Alterações implementadas e segurança
+
+- AGENTS indexado; seis SKILL.md especializadas com gatilho, limites e evidência. Não há hooks, modelos, novas APIs ou camada permanente de agentes.
+- ROADMAP separa main/PR/Missão 3 e oferece retomada; ARCHITECTURE inicia no mapa atual e rotula histórico; ACCEPTANCE centraliza QA/identidade; SKILLS indexa ativação e fontes.
+- scripts/qa.mjs usa Node 24, suites fechadas e argv sem shell. Logs/JSON/Markdown ficam em work/qa, com SHA/dirty e estados distintos. Etapas independentes continuam após falha/bloqueio; exit 1 para qualquer solicitado sem aprovação.
+- scripts/repository-checks.mjs verifica referências locais/âncoras Markdown simples, frontmatter do formato adotado, JSON, arquivos indevidos e política básica de Actions. Não é parser Markdown/YAML completo, scanner de segredos ou prova de comportamento do cliente. Sete testes com fixtures temporárias verificam seus caminhos de erro e execução/exit code.
+- TypeScript inclui tests/e2e; Node globals do ESLint só para scripts; nenhum pacote produtivo adicionado. Scripts Windows mantidos e QA integrado.
+- Playwright conserva oito cenários e gera JSON/screenshot/trace só em falha; outputs ignorados e sem upload automático.
+- CI com mesmos comandos, Actions fixadas em SHAs verificados, cache Rust por SO/rustc/lock, concorrência por branch e job de segurança sem segredos. Testes Windows não removidos. Cache nunca equivale a aprovação.
+- CSP/capabilities/IPC/código de processamento do aplicativo **não alterados**. Revisão defensiva e cinco avisos Rust existentes em SECURITY.md. Não foi forçada migração GTK/Tauri.
+
+Gitleaks 8.30.1: release oficial linux_x64, SHA-256 **551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb**, tag em 83d9cd684c87d95d656c1458ef04895a7f1cbd8e, MIT. cargo-audit 0.22.2, Apache-2.0 OU MIT, compilado locked sem binary-scanning não utilizado. Ferramentas locais somente em work/. Base RustSec inicialmente 999ec89d5d3f10f20be14750ec8c2d8b44e0ac9b; auditorias futuras consultam base atual. CLI Codex 0.159.2 observado, sem instalar/alterar autenticação, modelo ou permissões.
+
+## Validação após alterações
+
+Validação local do diff (Linux, Node 24; logs ignorados em work/qa):
+
+| Verificação | Resultado real |
+| --- | --- |
+| npm run qa (local) | Aprovado: referências/skills/JSON/Actions, lint, 25 testes React, TypeScript/build web, rustfmt dos dois manifests, 12 testes Rust e 8 Playwright |
+| npm run test:harness após revisão | 7 testes Node aprovados, incluindo argv/erros e Chromium ausente |
+| npm run lint e check:repository após revisão | Aprovados; git diff --check sem erros |
+| npm run qa -- --suite e2e após revisão | 8 aprovados, 16,37 s; três equivalências Canvas/FFmpeg preservadas |
+| Cenário negativo Chromium inexistente | Bloqueado corretamente, exit 1; nenhum teste apresentado como aprovado |
+| npm run qa -- --suite security | npm audit 0 vulnerabilidades; Gitleaks sem achados no histórico então commitado; Rust core 0 avisos; host 5 avisos explícitos, sem vulnerabilidades classificadas como tal |
+| npm run qa -- --suite desktop no Linux | Bloqueado, exit 1; não executou build Windows |
+| cargo check host Linux no baseline | Reprovado por glib-2.0.pc ausente; não corrigido com desativação de testes |
+
+A suite local completa foi executada uma vez após a implementação; após o ajuste do pré-requisito Chromium, foram repetidos apenas harness/lint/referências e E2E afetados. Nenhuma alteração em src/, Rust de produto, permissões ou lockfiles Cargo. CI do PR ainda pendente nesta revisão local; resultados remotos serão registrados após publicação.
+
+Um subagente somente leitura começou apenas por AGENTS e seguiu os índices, confirmou branch/base e separação da Missão 3, localizou as seis skills e testes relevantes para uma hipótese de proporção no preview. Revisou estaticamente scripts/CI e encontrou o diagnóstico de Chromium ausente, corrigido com regressão e cenário negativo real. Não alterou arquivos nem executou suites duplicadas. Isso demonstra navegação em contexto isolado, **não** reinício do cliente ou autoativação de skills. Não foram configurados agentes permanentes, modelos ou credenciais.
+
+## Contexto, desempenho e retomada
+
+Não foi medida economia de tokens/modelo/custo. Não há RTK ativo nem contador de tokens atribuível a estas mudanças. O corpus de skills cresce para ficar útil; AGENTS continua curto e roteia leitura, sem fingir redução do seu tamanho frente ao arquivo genérico anterior. Resumos de comandos preservam logs completos para diagnóstico dirigido.
+
+Baseline é amostra única, não benchmark. Caches CI estão configurados; ganho só poderá ser afirmado após hit real e comparação de etapas equivalentes, respeitando variação de runner. Não comparar o build da Missão 3 (SQLite) com esta main como se o código fosse idêntico. Nenhuma mudança de performance do aplicativo foi implementada/alegada; bundle do produto permaneceu ~266 kB antes de gzip na primeira verificação após mudanças.
+
+Ponto de retomada: branch desta missão, base 2954bca; implementação e validação local de scripts/docs/skills/CI concluídas. Próxima ação: publicar e confirmar CI do PR. Confirmar SHA/status em vez de confiar nesta frase; o PR receberá URLs dos runs e resultados finais. Não tocar na branch 804c060 da Missão 3.
+
+## Manutenção e recomendações
+
+1. Após missão, rode apenas suites pertinentes de ACCEPTANCE; confirme CI do SHA final e registre falhas reais/limites. Não recrie documentação ou conte testes anteriores como novos.
+2. Ao retomar, use ROADMAP antes de código. Ao integrar Missão 3, reconcilie mapas/relatórios a partir daquela branch, sem reimplementar presets neste PR.
+3. Atualizações de Actions/Gitleaks/cargo-audit/toolkit: resolver versão/SHA/checksum oficial, ler diff/licença, executar regressão/testes do harness, atualizar referência e base de segurança. Não executar instaladores remotos desconhecidos.
+4. Manter Node 24, rustfmt/toolchain suportados e lockfiles. Atualizar dependências compatíveis por necessidade/avisos; warnings transitivos exigem acompanhamento upstream, não suppressions globais.
+5. Cache é descartável e depende de SO/toolchain/lock. Invalide quando necessário; nunca inclua credenciais/bancos/mídia. Sem economia prometida ou quota garantida.
+6. Context7/DevTools/RTK/Graphify ficam para necessidade comprovada e cliente compatível. Não criar contas/tokens nem configurar modelos/proxies pagos.
+7. Pendente manual: cliente Codex realmente reiniciado/autoativação de skills, WebView2/seletores, fontes/codecs diversos, desempenho em hardware modesto, auditoria completa de licenças transitivas e suporte GTK/Linux. Verificações estáticas não substituem esses casos.
+
+```mermaid
+flowchart TD
+  Entry[AGENTS curto] --> State[ROADMAP e estado real]
+  State --> Domain[Skill pertinente]
+  Domain --> Contract[Contrato e callers]
+  Contract --> Change[Alteração delimitada]
+  Change --> QA[Suite local e CI]
+  QA --> Evidence[Resultados e limites]
+  Evidence --> Memory[Decisão e retomada]
+  Memory --> State
+```

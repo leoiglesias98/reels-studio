@@ -1,15 +1,24 @@
 ---
 name: architecture-guardian
-description: Guarde a arquitetura local-first; valide mudanças estruturais e evite dependências desnecessárias.
+description: Acione ao mudar contratos React/Tauri/Rust, modelos serializados, dependências, persistência ou limites entre camadas.
 ---
 
 # architecture-guardian
 
-Guarde a arquitetura local-first; valide mudanças estruturais e evite dependências desnecessárias.
+## Quando usar
 
-## Processo
-1. Leia AGENTS.md e os documentos relacionados em docs/.
-2. Declare objetivos, limitações e critérios verificáveis.
-3. Execute somente o trabalho pertinente à skill.
-4. Registre resultados concretos, testes efetivamente executados, riscos e pendências.
-5. Não altere a branch main nem faça merge automaticamente.
+Acione ao mudar contratos React/Tauri/Rust, modelos serializados, dependências, persistência ou limites entre camadas. As regras comuns permanecem em [AGENTS.md](../../../AGENTS.md); abra apenas referências pertinentes.
+
+## Procedimento
+
+- Leia [arquitetura](../../../docs/ARCHITECTURE.md), o contrato afetado e seus consumidores. Não transforme esta skill em uma revisão visual.
+- Mapeie entrada → validação → estado → efeito nativo. React apresenta/coordena; o host autoriza arquivos; media-core concentra lógica testável sem GTK.
+- Mantenha Composition/model, scene, painter e futuro processamento separados. Examine src/editor/model.ts e docs/EDITOR_MODEL.md quando o contrato visual mudar.
+- Para IPC: compare src-tauri/build.rs, permissões, capability, handler e cliente. Dependência usada no host deve estar no seu Cargo.toml, não apenas transitivamente no núcleo.
+- Dependência nova exige necessidade, licença, efeito nos dois lockfiles e alternativa existente. Não adote outra stack para seguir um exemplo externo.
+- Persistência/fila só quando autorizadas: descubra o estado real da missão. Não inferir SQLite na main pela existência de um PR.
+- Registre decisões duráveis em docs/DECISIONS.md, sem copiar todo o código para a memória.
+
+## Evidência de conclusão
+
+Contrato/callers identificados, decisão e alternativas proporcionais, testes da fronteira executados ou bloqueio explícito. Layout e cores pertencem à ui-ux-designer; riscos adversariais à security-auditor.

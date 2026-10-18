@@ -1,17 +1,31 @@
-# Roadmap
-0. Fundação: app abre localmente, documentação, testes e ferramentas.
-1. Importação e análise de mídias com FFprobe.
-2. Editor visual e prévia para lote.
-3. Presets salvos e ajustes individuais opcionais.
-4. Fila, exportação MP4, recuperação de falhas.
-5. Refino de desempenho, empacotamento Windows e documentação ilustrada.
-6. Planejamento de publicações e APIs oficiais — somente depois de validar MVP.
+# Estado das missões e continuidade
 
-## Estado após preparação da Missão 0
-Fundação implementada em branch separada; lint, testes unitários e build web executados. Aceitação desktop Windows e smoke de navegador pendentes por limitações documentadas em MISSION_0_REPORT.md. Missão 1 não iniciada.
+## Estado verificado
 
-## Missão 1
-Importação múltipla/recursiva, deduplicação por caminho, catálogo em memória, análise local FFprobe e prévia sob demanda implementados em branch exclusiva. Testes/limitações e resultado de CI constam no relatório da missão e no PR. Missão 2 não iniciada; edição, presets, persistência e renderização permanecem fora deste escopo.
+Na preparação da missão extra, a main está em `2954bca` (Missão 2). Data de revisão: 2026-10-18. Sempre confira Git/PR antes de retomar; esta tabela é uma evidência datada, não sincronização automática.
 
-## Missão 2
-Editor visual de composição, canvas 9:16, seleção/aplicação em sessão, textos/logos e prévia local implementados em branch própria. Testes e limites de equivalência em EDITOR_MODEL.md; relatório/evidências em MISSION_2_REPORT.md. Missão 3 não iniciada: presets persistentes continuam fora do escopo, assim como exportação em massa e postagem.
+| Trabalho | Estado observado | Evidência / próximo passo |
+| --- | --- | --- |
+| Missão 0 — fundação | Integrada | [Relatório](MISSION_0_REPORT.md), PR #2 |
+| Missão 1 — importação/análise | Integrada | [Relatório](MISSION_1_REPORT.md), PR #3 |
+| Missão 2 — editor visual | Integrada | [Relatório](MISSION_2_REPORT.md), [contrato visual](EDITOR_MODEL.md), PR #4 |
+| Missão 3 — modelos/SQLite | Implementada em outra branch; **não integrada à main observada** | [PR #5](https://github.com/leoiglesias98/reels-studio/pull/5), branch codex/missao-3-presets, SHA 804c060. CI aprovado nessa branch; confirmar revisão/integração antes de assumir persistência |
+| Missão extra — harness | Branch exclusiva, entrega em revisão | [Relatório e retomada desta missão](HARNESS_OPTIMIZATION_REPORT.md) |
+| Missão 4 — fila/exportação | Não iniciada por esta missão | Depende da integração/revisão da Missão 3 e de instrução explícita |
+
+## Retomada de tarefas
+
+1. Leia AGENTS.md e esta tabela. Rode `git status --short`, `git branch --show-current`, `git log -3 --oneline`. Registre SHA e alterações alheias antes de editar.
+2. Consulte o PR/branch e o relatório da tarefa, com ferramentas autorizadas. Confirme base/head/estado; main, branch de trabalho e conversa podem divergir. Não faça merge só para atualizar memória.
+3. Localize o contrato pelo mapa de ARCHITECTURE.md e o domínio em SKILLS.md. Abra somente os documentos e callers necessários. Histórico antigo não é uma instrução atual.
+4. Confira processos/portas/outputs próprios antes de repetir testes. Não mate processos ou apague dados cuja origem desconhece. Reproduza a falha quando viável.
+5. Escolha suite em ACCEPTANCE.md, critérios e próximo passo. Bloqueio em uma integração não impede trabalho independente autorizado.
+6. Ao interromper, atualize o ponto de retomada do relatório da missão. Ao integrar, atualize esta tabela e o mapa atual; preserve evidências históricas com seus SHAs.
+
+### Registro mínimo de retomada
+
+No relatório existente da tarefa, mantenha: objetivo/escopo; branch/base/head; arquivos ou contratos alterados; conclusões verificadas; comandos e resultados reais; bloqueio/causa; **próxima ação executável**. Inclua PR/run quando disponíveis. Não retenha transcrições, caminhos pessoais, tokens, bancos, mídia real ou logs brutos. A retomada deve confirmar o estado, não confiar cegamente no registro.
+
+## Direção do produto
+
+0. Fundação; 1. importação e análise; 2. editor e prévia; 3. modelos reutilizáveis; 4. fila/exportação/recuperação; 5. desempenho/empacotamento; 6. publicações por APIs oficiais após MVP. Novas funcionalidades exigem missão própria. Esta missão extra não inicia renderização nem altera o produto.
