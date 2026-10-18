@@ -18,7 +18,7 @@ Gravação automática serializada após 700 ms, botão manual e status de suces
 - composition.rs: validação independente de modelo/sessão e remapeamento de recursos; storage.rs: esquema, migrações, SQL parametrizado, revisão, transações/checkpoint e 11 testes novos de persistência.
 - lib.rs: snapshots internos de vídeos e restauração com fingerprint/canonicalização; artwork.rs: registro de BLOBs validados, deduplicação de recursos carregados e protocolo existente reutilizado.
 - src-tauri/src/persistence.rs: adaptador IPC tipado, diretório privado, recursos autorizados e remapeamento de registros.
-- src-tauri/src/lib.rs/build.rs, Cargo.lock, permissions/library.toml e capabilities/main.json: inicialização, comando explícito e permissões mínimas de evento/fechamento.
+- src-tauri/src/lib.rs/build.rs, Cargo.toml/Cargo.lock, permissions/library.toml e capabilities/main.json: inicialização, comando explícito e permissões mínimas de evento/fechamento.
 - src/presets/client.ts/usePresets.ts/Models.tsx: contratos, estado/serialização, autosave/restauração, biblioteca, confirmações e fechamento; Presets.test.tsx: sete novos testes.
 - src/App.tsx/App.test.tsx, editor/useEditor.ts/Editor.tsx, library/useLibrary.ts e styles.css: integração/preservação do editor e da Biblioteca; asserção de armazenamento antigo atualizada para o estado real.
 - tests/e2e/presets.spec.ts: dois novos fluxos; editor-fixtures.ts e library.spec.ts: adaptadores anteriores reconhecem os novos comandos/eventos; testes anteriores mantidos.
@@ -52,6 +52,8 @@ Testes anteriores de geometria, lote, importação, FFprobe e equivalência Canv
 - Primeiro teste de modelo procurava rótulo Cor do fundo em vez de Cor de fundo; corrigido.
 - A comparação inicial capturava Canvas antes do efeito de pintura terminar. O teste agora espera pixels reais do logo e vídeo antes da captura e mantém comparação exata após reabrir. PNGs temporários de diagnóstico ficaram apenas em work/, não no Git.
 - A cópia anterior inicialmente rotacionaria em cada autosave; foi corrigida para manter o checkpoint anterior à primeira gravação desta abertura. Cobertura de múltiplos autosaves e recuperação adicionada.
+
+- Primeira execução do build Windows no CI (`39083661689`, SHA `5846492`) falhou com E0432: o host usava serde_json sem dependência direta no seu Cargo.toml. Corrigido adicionando a dependência já utilizada no núcleo e atualizando o lockfile do host. Os 21 testes Rust Windows tinham passado antes dessa falha; o build não foi marcado como aprovado. A nova execução será conferida e registrada no PR.
 
 ## Segurança e limitações
 

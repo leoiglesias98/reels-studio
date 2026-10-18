@@ -2896,6 +2896,7 @@ dependencies = [
  "reels-media-core",
  "rfd",
  "serde",
+ "serde_json",
  "tauri",
  "tauri-build",
  "tokio",
