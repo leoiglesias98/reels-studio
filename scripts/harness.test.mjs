@@ -1,3 +1,8 @@
+import {
+  failureDiagnostics,
+  sanitizeDiagnostic,
+  emitDiagnostics,
+} from "./qa-diagnostics.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -154,5 +159,101 @@ test("Chromium ausente bloqueia QA e override inválido não usa fallback silenc
   assert.match(
     browserPrerequisite("/missing", "/installed/chromium", exists),
     /Chromium ausente/,
+  );
+});
+
+test("diagnóstico preserva falha real e remove dados privados/attachments do Playwright", (t) => {
+  const { root, put } = fixture(t);
+  put(
+    "work/qa/playwright-results.json",
+    JSON.stringify({
+      suites: [
+        {
+          specs: [
+            {
+              file: "presets.spec.ts",
+              line: 164,
+              tests: [
+                {
+                  results: [
+                    {
+                      status: "failed",
+                      errors: [
+                        {
+                          message:
+                            "\u001b[31mError: expect(received).toEqual(expected)\u001b[0m\nExpected: true\nReceived: false\nCall log:\nprivate DOM must never appear",
+                        },
+                      ],
+                      attachments: [
+                        {
+                          path: "/private/secret-video.mp4",
+                          body: "private attachment",
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    }),
+  );
+  const text = failureDiagnostics(
+    root,
+    "playwright",
+    join(root, "unused.log"),
+    {},
+  );
+  assert.match(text, /presets.spec.ts:164/);
+  assert.match(text, /Expected: true/);
+  assert.match(text, /Received: false/);
+  assert.doesNotMatch(text, /private DOM|private attachment|secret-video/);
+});
+test("diagnósticos de subprocessos não publicam tokens, paths, mídias ou comandos Actions", async (t) => {
+  const { root } = fixture(t);
+  const log = join(root, "failure.log");
+  const outcome = await runCommand(
+    process.execPath,
+    [
+      "-e",
+      'console.error("Error: fixture-credential-value /home/person/private/video.mp4"); process.exitCode=7',
+    ],
+    log,
+    process.env,
+  );
+  const text = failureDiagnostics(root, "rust-core", log, {
+    TEST_TOKEN: "fixture-credential-value",
+  });
+  assert.equal(outcome.code, 7);
+  assert.match(text, /Error:/);
+  assert.doesNotMatch(text, /fixture-credential-value|person|video.mp4/);
+  assert.doesNotMatch(
+    sanitizeDiagnostic(
+      'Error: "private name" user@example.invalid data:image/png;base64,AAAA ' +
+        "ghp_" +
+        "X".repeat(36),
+      {},
+    ),
+    /private name|user@|AAAA|ghp_/,
+  );
+  const lines = [];
+  emitDiagnostics("Error: failure\n::error::untrusted", (line) =>
+    lines.push(line),
+  );
+  assert.ok(lines.every((line) => line.startsWith("QA | ")));
+  assert.ok(lines.every((line) => !line.startsWith("::")));
+});
+test("JSON do Playwright ausente ou inválido usa erro real do log, sem despejar contexto", (t) => {
+  const { root, put } = fixture(t);
+  put(
+    "failure.log",
+    "DOM private contents\nError: browserType.launch: failed\n",
+  );
+  put("work/qa/playwright-results.json", "{");
+  assert.equal(
+    failureDiagnostics(root, "playwright", join(root, "failure.log"), {}),
+    "Error: browserType.launch: failed",
   );
 });

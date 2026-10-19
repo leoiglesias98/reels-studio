@@ -30,3 +30,9 @@ Missão 3: cargo test também executa SQLite real com bancos temporários isolad
 ## Integração do PR #6 com main e3dcad2 — 2026-10-19
 
 Os comandos são descobertos por suite, sem lista fixa de arquivos: Vitest inclui Presets.test.tsx; cargo test do media-core inclui storage.rs e composition.rs; Playwright inclui presets.spec.ts e os adaptadores atualizados. SQLite bundled usa o compilador C do Ubuntu/MSVC do Windows. Os dois lockfiles novos invalidam as chaves exatas de cache; o prefixo só reaproveita dependências e Cargo revalida fingerprints. Nenhum teste foi removido ou excluído, e nenhum banco/sidecar entra no cache. A cobertura é de 32 React, 23 Rust Linux (21 esperados no Windows, dois casos Unix) e 10 Playwright, além dos 7 testes do harness. Resultados executados/CI por SHA no relatório da otimização e no PR.
+
+## FFmpeg Windows e diagnósticos de falha
+
+Chocolatey foi substituído pelo instalador portátil CI scripts/install-ci-ffmpeg.ps1: GyanD/codexffmpeg 9.0.2, URL/versionamento e SHA-256 fixos (metadata da release e download conferidos), TLS e retries limitados. Só ffmpeg.exe/ffprobe.exe são extraídos em RUNNER_TEMP; ambos precisam executar e corresponder à versão antes de adicionar GITHUB_PATH. Checksum, download ou versão inválidos reprovam o job. Não instala no aplicativo, não baixa script remoto, não altera permissões e não publica binários. Origem/licença: build Essentials do provedor Windows apontado por ffmpeg.org, para testes somente; revisar antes de futura redistribuição.
+
+Falha do harness agora imprime diagnóstico sanitizado e tabela no log do job, sem depender de work/qa sobreviver ao runner. Cabeçalhos de erro/asserção são limitados; DOM, excerpts, attachments, mídia e traces não são enviados. Cada linha tem prefixo para impedir comandos de workflow vindos da saída. Nenhuma sanitização autoriza testes com dados pessoais.

@@ -62,7 +62,9 @@ jobs:
           key: desktop-${{ runner.os }}-${{ steps.rust.outputs.cachekey }}-${{ hashFiles('**/Cargo.lock') }}
           restore-keys: desktop-${{ runner.os }}-${{ steps.rust.outputs.cachekey }}-
       - run: npm ci
-      - run: choco install ffmpeg --no-progress -y
+      - name: Install verified portable FFmpeg and FFprobe
+        shell: pwsh
+        run: ./scripts/install-ci-ffmpeg.ps1
       - run: npm run qa -- --suite rust
       - run: npm run qa -- --suite desktop
   security:

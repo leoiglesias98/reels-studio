@@ -31,7 +31,7 @@ Cada suite grava work/qa/SUITE/report.json, summary.md e um log por etapa. JSON 
 
 O arquivo é atualizado após cada etapa; se houver interrupção, os restantes continuam not_run. Falhas/bloqueios não impedem etapas independentes da mesma suite. Um aviso de cargo-audit pode coexistir com exit 0: IDs ficam no resumo, e riscos conhecidos em SECURITY.md. Um scanner aprovado não certifica segurança.
 
-No CI, o mesmo runner escreve resumo sanitizado em GITHUB_STEP_SUMMARY, inclusive em falha concluída. Não são enviados automaticamente logs brutos, screenshots, traces, vídeos ou bancos a artifacts. Para depurar, leia o log local relevante com buscas específicas; Playwright mantém JSON em work/qa/playwright-results.json e screenshot/trace somente em falha em test-results/. As mídias são sintéticas; uso de mídia pessoal em testes é proibido.
+No CI, o mesmo runner imprime sua tabela e escreve resumo sanitizado em GITHUB_STEP_SUMMARY, inclusive em falha concluída (finally). Falhas têm diagnóstico limitado de asserção/local do JSON Playwright ou cabeçalhos de erro do subprocesso; paths/strings/dados/credenciais são redigidos, sem DOM, anexos ou logs brutos. O JSON Playwright antigo é removido antes de executar, para não reportar outra execução. Não são enviados automaticamente logs brutos, screenshots, traces, vídeos ou bancos a artifacts. Para depurar, leia o log local relevante com buscas específicas; Playwright mantém JSON em work/qa/playwright-results.json e screenshot/trace somente em falha em test-results/. As mídias são sintéticas; uso de mídia pessoal em testes é proibido.
 
 ## Escolher a menor verificação suficiente
 

@@ -1,3 +1,8 @@
+import {
+  failureDiagnostics,
+  emitDiagnostics,
+  sanitizeDiagnostic,
+} from "./qa-diagnostics.mjs";
 import { spawn } from "node:child_process";
 import {
   existsSync,
@@ -7,6 +12,7 @@ import {
   appendFileSync,
   openSync,
   closeSync,
+  rmSync,
 } from "node:fs";
 import { dirname, resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -266,70 +272,86 @@ export async function main(args = process.argv.slice(2)) {
   };
   process.chdir(root);
   save();
-  for (const result of report.results) {
-    const reason = await needs(result.id);
-    if (reason) {
-      Object.assign(result, { status: "blocked", reason });
-      save();
-      console.log(`${result.id}: blocked — ${reason}`);
-      continue;
-    }
-    let [command, commandArgs] = definitions[result.id];
-    result.command = [
-      command,
-      ...commandArgs.map((arg) =>
-        arg.startsWith(out)
-          ? "work/qa/" + suite + "/" + arg.slice(out.length + 1)
-          : arg,
-      ),
-    ];
-    if (command === "npm") {
-      [command, ...commandArgs] = [...npm, ...commandArgs];
-    }
-    const start = performance.now();
-    const outcome = await runCommand(
-      command,
-      commandArgs,
-      join(out, result.id + ".log"),
-      env,
-    );
-    result.seconds = (performance.now() - start) / 1000;
-    result.exit_code = outcome.code;
-    result.status =
-      outcome.code === 0
-        ? "passed"
-        : outcome.error === "ENOENT"
-          ? "blocked"
-          : "failed";
-    if (result.status !== "passed")
-      result.reason =
-        outcome.error ??
-        `Saída ${outcome.code}; veja work/qa/${suite}/${result.id}.log`;
-    if (result.id.startsWith("audit-") && outcome.code === 0) {
-      try {
-        const text = readFileSync(join(out, result.id + ".log"), "utf8");
-        const audit = JSON.parse(
-          text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1),
-        );
-        const notices = Object.values(audit.warnings ?? {})
-          .flat()
-          .map((w) => w.advisory.id);
-        result.notices = notices;
-        if (notices.length)
-          result.reason = `${notices.length} avisos: ${notices.join(", ")}; veja docs/SECURITY.md`;
-      } catch {
-        result.reason =
-          "Auditoria terminou sem erro; conferir avisos no log local";
+  try {
+    for (const result of report.results) {
+      const reason = await needs(result.id);
+      if (reason) {
+        Object.assign(result, { status: "blocked", reason });
+        save();
+        console.log(`${result.id}: blocked — ${reason}`);
+        continue;
       }
+      let [command, commandArgs] = definitions[result.id];
+      result.command = [
+        command,
+        ...commandArgs.map((arg) =>
+          arg.startsWith(out)
+            ? "work/qa/" + suite + "/" + arg.slice(out.length + 1)
+            : arg,
+        ),
+      ];
+      if (command === "npm") {
+        [command, ...commandArgs] = [...npm, ...commandArgs];
+      }
+      if (result.id === "playwright")
+        rmSync(join(root, "work/qa/playwright-results.json"), { force: true });
+      const start = performance.now();
+      const outcome = await runCommand(
+        command,
+        commandArgs,
+        join(out, result.id + ".log"),
+        env,
+      );
+      result.seconds = (performance.now() - start) / 1000;
+      result.exit_code = outcome.code;
+      result.status =
+        outcome.code === 0
+          ? "passed"
+          : outcome.error === "ENOENT"
+            ? "blocked"
+            : "failed";
+      if (result.status !== "passed")
+        result.reason =
+          outcome.error ??
+          `Saída ${outcome.code}; veja work/qa/${suite}/${result.id}.log`;
+      if (result.id.startsWith("audit-") && outcome.code === 0) {
+        try {
+          const text = readFileSync(join(out, result.id + ".log"), "utf8");
+          const audit = JSON.parse(
+            text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1),
+          );
+          const notices = Object.values(audit.warnings ?? {})
+            .flat()
+            .map((w) => w.advisory.id);
+          result.notices = notices;
+          if (notices.length)
+            result.reason = `${notices.length} avisos: ${notices.join(", ")}; veja docs/SECURITY.md`;
+        } catch {
+          result.reason =
+            "Auditoria terminou sem erro; conferir avisos no log local";
+        }
+      }
+      if (result.status !== "passed") {
+        result.diagnostics = failureDiagnostics(
+          root,
+          result.id,
+          join(out, result.id + ".log"),
+          env,
+        );
+        emitDiagnostics(result.diagnostics);
+      }
+      save();
+      console.log(
+        `${result.id}: ${result.status} (${result.seconds.toFixed(2)}s)`,
+      );
     }
+  } finally {
     save();
-    console.log(
-      `${result.id}: ${result.status} (${result.seconds.toFixed(2)}s)`,
-    );
+    console.log(summarize(report));
+    if (process.env.GITHUB_STEP_SUMMARY)
+      appendFileSync(process.env.GITHUB_STEP_SUMMARY, summarize(report));
+    console.log(`Relatório: work/qa/${suite}/summary.md`);
   }
-  if (process.env.GITHUB_STEP_SUMMARY)
-    appendFileSync(process.env.GITHUB_STEP_SUMMARY, summarize(report));
-  console.log(`Relatório: work/qa/${suite}/summary.md`);
   return exitCode(report.results);
 }
 if (
@@ -341,6 +363,6 @@ if (
       process.exitCode = code;
     })
     .catch((error) => {
-      console.error(error.message);
+      emitDiagnostics(sanitizeDiagnostic(error.message));
       process.exitCode = 1;
     });

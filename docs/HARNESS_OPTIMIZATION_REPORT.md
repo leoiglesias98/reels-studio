@@ -1,5 +1,23 @@
 # Otimização do ambiente de desenvolvimento
 
+## Correção das falhas do CI 39280751268 — 2026-10-19
+
+A execução de 95a8ecd terminou com security/media-core aprovados e frontend/desktop-check reprovados. Windows: Chocolatey recebeu HTTP 503 no feed community; a etapa retornou sem FFmpeg utilizável e Rust bloqueou corretamente, exit 1. Frontend: Playwright falhou em 21,48 s, mas a versão anterior do harness reteve stdout/stderr/JSON apenas no runner efêmero. O log baixado não contém a asserção e não há artifact desses arquivos; não é possível recuperar a causa original a partir desse log. Não foi inventada uma causa.
+
+Correções iniciais:
+
+- Instalador CI Windows portátil em scripts/install-ci-ffmpeg.ps1: GyanD/codexffmpeg 9.0.2, provedor Windows referenciado pelo site FFmpeg; URL imutável de release e SHA-256 fixados, curl/TLS com quatro retries limitados, extração apenas de ffmpeg.exe e ffprobe.exe, verificação de execução/versão e GITHUB_PATH. Sem Chocolatey/admin/instalador remoto executável ou download pelo aplicativo.
+- ZIP oficial baixado e SHA-256 conferido neste ambiente: **60f467265b1e312373dbcd92200c2618a74850f98d3d078e94296bb3fa2047ba**. Mesmo digest da metadata oficial GitHub da release. Paths internos e licença inspecionados; binários Windows não foram executados no Linux. Arquivo somente em work/, não redistribuído com produto.
+- QA imprime sua tabela inclusive em falha e emite diagnóstico limitado do JSON Playwright (local de teste/asserção e erro), com fallback para cabeçalhos de erro do subprocesso. Remove ANSI/controles, valores de variáveis sensíveis, formatos conhecidos de credencial, strings citadas, paths, URLs/emails e dados opacos/mídia. Prefixo por linha impede comandos Actions vindos do subprocesso. DOM/call log/source excerpts/anexos não são publicados, nem mídias/traces/artifacts. Logs brutos continuam ignorados. Saída e resumo não convertem exit não zero em sucesso; JSON antigo é removido antes do Playwright para evitar diagnóstico obsoleto.
+- Sanitização é defesa para testes exclusivamente sintéticos, não autorização para processar dados privados ou prova universal de remoção de qualquer segredo desconhecido.
+
+Reprodução inicial: CI=true com Chromium do sistema passou os 10 E2E. Instalar o Chromium 156.0.8078.4 exato do CI em work/ foi bloqueado por HTTP 403 Domain forbidden do ambiente. Não houve bypass da política; a reprodução exata seguirá no GitHub Actions com os novos diagnósticos. Nenhuma asserção/retry de testes ou código do produto foi alterado nesta etapa.
+
+Validação das mudanças de diagnóstico: 10 testes do harness (três regressões novas: erro Playwright sem anexos/DOM, subprocesso realmente reprovado com redação e proteção de comandos Actions, JSON inválido com fallback), lint e referências. O primeiro lint encontrou no-control-regex no sanitizador; corrigido usando stripVTControlCharacters do Node e filtragem de caracteres, mantendo a regra habilitada. Resultados do novo CI e investigação E2E serão registrados no PR #6 pelo SHA efetivamente executado, sem atribuir a ele aprovações antigas.
+
+Ponto de retomada desta correção: publicar instalador/diagnóstico, consultar o primeiro erro E2E no novo CI, corrigir sua causa se reproduzida e confirmar quatro jobs finais. Preservar main e3dcad2, presets/SQLite/sessão e Missão 4 não iniciada. Se a falha não reproduzir, registrar essa limitação sem afirmar causa demonstrada.
+
+
 ## Atualização do PR #6 após a integração da Missão 3 — 2026-10-19
 
 Base atual incorporada: **main e3dcad262f80db4b3f2749b928ea8ff5c3cd1bcc**, que integrou o PR #5. Branch mantida: codex/missao-extra-harness. O material de 18/10 abaixo é histórico; seus números/estado da main não substituem este registro nem comprovam o CI desta atualização.
