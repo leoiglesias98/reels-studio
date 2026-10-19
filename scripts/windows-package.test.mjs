@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
+import { spawnSync } from "node:child_process";
 import { inspectPe, stagePackage, validatePackage, hash } from "./windows-package.mjs";
 
 function pe(dll = "kernel32.dll", delay = false) {
@@ -95,4 +96,18 @@ test("avisos suportam versões Cargo com build metadata sem expor paths locais",
   const inventory = readFileSync(join(args.out, "LICENCAS/DEPENDENCIAS.json"), "utf8");
   assert.equal(inventory.includes("private-runner-path"), false);
   assert.ok(inventory.includes("toml-1.1.8+spec-1.1.0.crate"));
+});
+test("abridor Windows explica extração incompleta em pasta com espaços, acento e metacaracteres", { skip: process.platform !== "win32" }, (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "reels-launcher-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const root = join(dir, "Reels teste & ! espaço"); mkdirSync(root);
+  const launcher = join(root, "Abrir Reels Studio.cmd");
+  writeFileSync(launcher, readFileSync(new URL("../distribution/windows/Abrir Reels Studio.cmd", import.meta.url)));
+  const result = spawnSync(join(process.env.SystemRoot, "System32", "cmd.exe"),
+    ["/d", "/s", "/c", `""${launcher}""`],
+    { windowsVerbatimArguments: true, input: "\r\n", encoding: "utf8", timeout: 10000 });
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /Extraia todo o ZIP/);
+  // No EXE is present: this verifies CMD quoting/preflight, never launches the GUI.
 });

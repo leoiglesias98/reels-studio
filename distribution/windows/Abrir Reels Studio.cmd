@@ -8,7 +8,7 @@ if not exist "%RS_ROOT%Reels Studio.exe" (
   exit /b 1
 )
 rem Detection recommended by Microsoft for Evergreen WebView2 on x64 Windows.
-powershell.exe -NoLogo -NoProfile -NonInteractive -Command "$id='{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'; foreach($key in @('HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\','HKCU:\Software\Microsoft\EdgeUpdate\Clients\')) { $v=$null; $pv=(Get-ItemProperty -LiteralPath ($key+$id) -Name pv -ErrorAction SilentlyContinue).pv; if([version]::TryParse($pv,[ref]$v) -and $v -gt [version]'0.0.0.0') { exit 0 } }; exit 2"
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -NonInteractive -Command "$id='{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'; foreach($key in @('HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\','HKCU:\Software\Microsoft\EdgeUpdate\Clients\')) { $v=$null; $pv=(Get-ItemProperty -LiteralPath ($key+$id) -Name pv -ErrorAction SilentlyContinue).pv; if([version]::TryParse($pv,[ref]$v) -and $v -gt [version]'0.0.0.0') { exit 0 } }; exit 2"
 if errorlevel 1 (
   echo WebView2 Runtime nao detectado. Instale Evergreen Runtime X64 da Microsoft:
   echo https://developer.microsoft.com/microsoft-edge/webview2/

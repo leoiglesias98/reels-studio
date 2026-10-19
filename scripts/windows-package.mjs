@@ -208,7 +208,10 @@ export function stagePackage({ repo, executable, metadata, out, commit, runUrl }
     [join(repo, "docs/WINDOWS_TEST_GUIDE.md"), "LEIA-ME.txt"],
     [join(repo, "distribution/windows/FFMPEG.txt"), "Ferramentas/ffmpeg/COMO-INSTALAR.txt"],
     [join(repo, "public/fonts/LICENSE.txt"), "LICENCAS/Fontes-OFL.txt"],
-  ]) copyFileSync(source, join(out, target));
+  ]) {
+    if (target.endsWith(".cmd")) writeFileSync(join(out, target), readFileSync(source, "utf8").replace(/\r?\n/g, "\r\n"));
+    else copyFileSync(source, join(out, target));
+  }
   collectNotices(repo, metadata, out);
   const manifest = {
     schema: 1, product: "Reels Studio", version: "0.1.0-test", commit, runUrl,
