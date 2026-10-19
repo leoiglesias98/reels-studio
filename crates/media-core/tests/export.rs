@@ -649,7 +649,11 @@ async fn ffmpeg_failure_is_sanitized_and_does_not_remove_unexpected_files() {
     .await
     .unwrap_err();
     let message = format!("{error:?}");
-    assert!(message.contains("FFmpeg falhou"));
+    // Windows reports a directory output as EACCES; Unix reports EISDIR.
+    // Both must stay classified, without forwarding stderr or the source path.
+    assert!(
+        matches!(&error, render::RenderError::Failed(text) if text.starts_with("FFmpeg falhou") || text.starts_with("Sem permissão de gravação/leitura"))
+    );
     assert!(!message.contains("private-source-name"));
     assert!(source.exists());
     assert!(stage.cleanup(&dest).is_err());

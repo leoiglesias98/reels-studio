@@ -44,7 +44,7 @@ Quarto caso MP4 (texto multiline com alinhamento à direita e clipping): 98,3313
 
 `npm run qa -- --suite security`: aprovado com avisos explícitos. npm audit 0 vulnerabilidades; Gitleaks histórico sem achados; cargo-audit 0 vulnerabilidades classificadas como tal, 1 aviso no core / 6 no host. Novo RUSTSEC-2026-0192 (ttf-parser 0.25.1 sem manutenção) e cinco avisos anteriores listados em SECURITY.md, sem supressão. Licenças diretas conferidas nos manifests; análise completa transitiva antes de distribuir.
 
-`cargo check --locked --manifest-path src-tauri/Cargo.toml`: **bloqueado neste Linux**, exit101 por glib-2.0.pc/GTK/WebKit ausentes. Não declarar host compilado a partir do rustfmt ou testes core. Build e testes Windows ficam nos jobs reais do CI; status/URLs serão registrados após envio. Seletores/Explorer/WebView2 manual não executados neste ambiente.
+`cargo check --locked --manifest-path src-tauri/Cargo.toml`: **bloqueado neste Linux**, exit101 por glib-2.0.pc/GTK/WebKit ausentes. Não declarar host compilado a partir do rustfmt ou testes core. Primeiro CI do [PR #7](https://github.com/leoiglesias98/reels-studio/pull/7), [run 39297052818](https://github.com/leoiglesias98/reels-studio/actions/runs/39297052818): frontend, media-core e security aprovados. Windows compilou/executou core, com 18 unitários e 10/11 testes de exportação aprovados. Uma asserção exigia o diagnóstico genérico de saída inválida; Windows classifica diretório como Permission denied/EACCES, Linux como Is a directory/EISDIR. Teste corrigido para exigir uma das duas categorias sanitizadas, mantendo preservação de fonte/arquivos inesperados e proibição de paths brutos. Build Tauri foi bloqueado por essa etapa, não declarado aprovado; nova execução será conferida. Seletores/Explorer/WebView2 manual não executados neste ambiente.
 
 Nenhum vídeo, banco, sidecar, executável, build, log ou trace entra no commit. Screenshots versionados são sintéticos; artefatos CI são limitados aos dois arquivos do gerador fixo. Branch/PR sem merge automático.
 
@@ -61,7 +61,7 @@ Nenhum vídeo, banco, sidecar, executável, build, log ou trace entra no commit.
 
 ## Retomada
 
-Consultar git status, branch e este relatório antes de continuar. QA local aprovado; revisar diff e scanner de conteúdo pendente antes de commit/push. Criar PR para main e verificar CI Windows/Linux/evidência sintética, corrigindo regressões do mesmo escopo. Não fazer merge nem iniciar Missão 5.
+Consultar git status, branch e este relatório antes de continuar. Implementação bb5a1b2 publicada em codex/missao-4-exportacao; PR #7 aberto. QA local e scanner do diff staged aprovados, sem segredos. Acompanhar nova execução após correção da asserção Windows e validar build/evidência sintética, corrigindo regressões do mesmo escopo. Não fazer merge nem iniciar Missão 5.
 
 ## Evidência de interface
 
