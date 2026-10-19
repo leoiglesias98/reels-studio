@@ -90,7 +90,7 @@ Chromium):
 | Playwright direcionado `--grep 'M5:'` após esses últimos ajustes | **3/3 aprovados**, incluindo enquadramento na área segura e cancelamento com rótulo final |
 | `npm run qa -- --suite security` | Exit 0; npm audit zero vulnerabilidades, Gitleaks sem achados; cargo-audit mantém 1 aviso core/6 host documentados em SECURITY.md |
 | `npm run qa -- --suite desktop` neste host | **Bloqueado** por plataforma Linux; exit 1 esperado, sem declarar build Windows local aprovado |
-| Windows/CI do head publicado | A consultar e registrar abaixo; não confundir com resultados locais |
+| Windows/CI do código publicado e8cce72 | Aprovado, inclusive Rust, Tauri release e MP4 sintético decodificado; links abaixo |
 
 Nenhuma expectativa, tolerância, timeout ou teste Windows foi removido para aprovar.
 Os quatro casos MP4 M4 e três PNG históricos continuam; seis casos MP4 novos
@@ -176,7 +176,7 @@ conservadoras de altura; antialiasing e compressão continuam com tolerâncias m
   DECISIONS, ROADMAP, SKILLS, ACCEPTANCE e este relatório. Documentos históricos
   das missões anteriores e guia/distribuição do PR #8 foram preservados.
 
-Próxima ação: conferir head/PR/CI reais; investigar qualquer falha antes da entrega.
+Próxima ação após revisão: proprietário validar GUI/hardware com o pacote privado abaixo; conferir novos checks do PR se houver outro commit.
 Depois da revisão, proprietário valida GUI/hardware com as instruções acima.
 Não integrar PR automaticamente, não alterar privacidade e não iniciar Missão 6.
 
@@ -202,7 +202,9 @@ também falhou; não gerou pacote utilizável.
   sem serializar suite, retries, aumento de timeout ou remoção de expectativa.
   Teste de fork usa somente chamadas libc async-signal-safe no filho e o recolhe
   antes das asserções. É específico Linux: total passa a 41 nativos no Linux,
-  permanecendo 40 no Windows, com todos os testes aplicáveis executados.
+  e 38 casos aplicáveis no Windows (21 unitários, 14 exportação/fila e 3 mídia).
+  Além do fork, timeout/symlink Unix já eram específicos de plataforma.
+  Nenhum teste Windows foi removido.
 
 Revisão adicional de desempenho, separada do cenário normal: oito caixas mínimas
 com 1.200 caracteres cada (overflow avisado e exportação recusada), 20 pinturas
@@ -215,4 +217,110 @@ lint, TypeScript/build e distribuição) aprovado; Rust **41/41** Linux aprovado
 Playwright completo **24/24** aprovado; harness atualizado **13/13** aprovado e
 checagem do repositório aprovada. O teste determinístico de herança do lock teve
 falha antes e aprovação depois. Não há alteração de schema, dependência ou perfil
-FFmpeg nessa correção. A próxima execução CI deve confirmar Windows e pacote.
+FFmpeg nessa correção. Windows e pacote foram confirmados na execução do código e8cce72 registrada abaixo.
+
+
+## Entrega publicada e resultados CI do código
+
+[PR #9 para main](https://github.com/leoiglesias98/reels-studio/pull/9), aberto,
+sem merge/auto-merge. Commits de produto: 1013f08 + e8cce72. O PR #8 continua
+preservado como base não integrada; main não foi alterada por esta tarefa.
+
+Head de código validado: `e8cce72e212dab6f310cfaac912fd1f56e415ceb`.
+
+| Workflow / job | Resultado |
+| --- | --- |
+| [Foundation checks 39343921553](https://github.com/leoiglesias98/reels-studio/actions/runs/39343921553) — frontend | Aprovado: web/lint/TS/React/harness/distribuição e Playwright/equivalência |
+| Mesmo run — media-core Linux | Aprovado: rustfmt, Rust incluindo regressão do lock; exportação sintética e decodificação integral |
+| Mesmo run — security | Aprovado pelos scanners; avisos conhecidos 1 core/6 host permanecem, sem supressão |
+| Mesmo run — desktop-check Windows | Aprovado: Rust aplicável, Tauri release locked (162,67 s nesta execução), MP4 sintético e decodificação integral |
+| [Windows private test package 39343917231](https://github.com/leoiglesias98/reels-studio/actions/runs/39343917231) | Aprovado: build Windows x64, **7/7** testes do empacotador, inspeção PE/allowlist/licenças/manifesto e ZIP **494 arquivos** verificado |
+
+Artifact privado: **reels-studio-windows-x64-test**, ID `12231020137`,
+7.994.079 bytes, expira **2026-10-26 23:55:05 UTC**.
+[Baixar pelo GitHub autenticado](https://github.com/leoiglesias98/reels-studio/actions/runs/39343917231/artifacts/12231020137).
+O primeiro ZIP é o envelope do artifact GitHub; siga as duas extrações do guia.
+
+- SHA-256 do ZIP interno de distribuição: `bbec2de6b63e9e8417c10e2885a42289c9b58244f139162ef9ebec5ab0cbd7c1`.
+- SHA-256 do executável: `221e7c51eb91f45a142aef80819912aa49159c2ba87d57456b09ac40eded3d60`.
+- Hash do envelope do artifact (diferente do ZIP interno): `276ff6536e2819c65582345eab649e97fc596c474f8d993b99771f3c9e216cf0`.
+
+Sem FFmpeg/FFprobe redistribuído, bancos, mídia pessoal, logs ou traces no pacote.
+WebView2 e ferramentas locais seguem o guia oficial do PR #8; não se instala
+Node/Rust no PC do proprietário. SmartScreen: confira origem/hash e instruções do
+guia; não desative proteções. Não há assinatura Authenticode nesta versão de teste.
+As seis fontes são do pacote Debian fonts-liberation 1:2.1.5-3; a licença instalada
+foi conferida como SIL OFL 1.1 e coincide com a licença preservada no repositório.
+
+O commit seguinte registra somente documentação. Não muda código/assets/configuração
+do pacote e8cce72. Os checks do PR continuam exigidos para esse commit; o estado
+atual final e o link da execução ficam também no corpo do PR, evitando confundir
+artifact anterior, código validado e revisão de documentação.
+
+Runs de push Foundation cancelados automaticamente pelos correspondentes runs de
+pull_request seguem a política de concorrência existente; não são falhas ocultadas.
+A primeira execução falhou e foi diagnosticada acima; a execução corrigida passou.
+Abertura interativa, seletores/SmartScreen/WebView2 e desempenho no i5/HDD permanecem
+**não testados por este agente** e precisam da verificação do proprietário.
+
+Arquivos específicos da Missão 5 (comparação d9b4b47..e8cce72, além dos commits do
+PR #8 preservados):
+
+```text
+.github/workflows/windows-test-package.yml
+README.md
+crates/media-core/examples/font_metrics.rs
+crates/media-core/src/composition.rs
+crates/media-core/src/lib.rs
+crates/media-core/src/queue.rs
+crates/media-core/src/queue/runner.rs
+crates/media-core/src/render/layers.rs
+crates/media-core/src/storage.rs
+crates/media-core/src/typography.rs
+crates/media-core/tests/export.rs
+docs/ACCEPTANCE.md
+docs/ARCHITECTURE.md
+docs/DECISIONS.md
+docs/EDITOR_MODEL.md
+docs/EXPORT.md
+docs/MISSION_5_REPORT.md
+docs/PERSISTENCE.md
+docs/ROADMAP.md
+docs/SECURITY.md
+docs/SKILLS.md
+docs/images/mission5-editor.png
+public/fonts/LiberationMono-Bold.ttf
+public/fonts/LiberationMono-Regular.ttf
+public/fonts/LiberationSans-Bold.ttf
+public/fonts/LiberationSerif-Bold.ttf
+public/fonts/README.md
+scripts/harness.test.mjs
+scripts/qa-diagnostics.mjs
+scripts/repository-checks.mjs
+src-tauri/src/export.rs
+src/App.tsx
+src/editor/Controls.tsx
+src/editor/Editor.tsx
+src/editor/LayerOverlay.tsx
+src/editor/Preview.tsx
+src/editor/font-metrics.json
+src/editor/interaction.test.ts
+src/editor/manipulation.ts
+src/editor/model.test.ts
+src/editor/model.ts
+src/editor/paint.ts
+src/editor/scene.ts
+src/editor/typography.ts
+src/editor/useEditor.ts
+src/export/Export.test.tsx
+src/export/Queue.tsx
+src/export/client.ts
+src/export/useExport.test.ts
+src/export/useExport.ts
+src/styles.css
+tests/e2e/editor.spec.ts
+tests/e2e/equivalence.spec.ts
+tests/e2e/export-equivalence.spec.ts
+tests/e2e/mission5.spec.ts
+tests/e2e/presets.spec.ts
+```
