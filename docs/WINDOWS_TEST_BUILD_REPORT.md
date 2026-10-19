@@ -116,7 +116,7 @@ SQLite/mídia sintética, renderer de equivalência e Playwright:
 | Rust media-core | 34 aprovados: 19 unitários (inclui SQLite), 11 fila/render, 4 importação/análise |
 | Playwright/Chromium | 15 aprovados, incluindo MP4 real/equivalência e regressão de modelos |
 | Harness Node | 11 aprovados na revisão final dos testes |
-| Empacotador Node | 5 aprovados no Linux; 1 exclusivo Windows não executado no Linux; 6 aprovados no primeiro CI Windows |
+| Empacotador Node | Revisão final: 5 aprovados no Linux e 2 exclusivos Windows não executados no Linux; 7 aprovados no Windows, sem skips |
 | Lint, tsc/Vite, rustfmt core/host e política de repositório | Aprovados |
 | npm audit e Gitleaks (histórico e diff preparado) | Aprovados, nenhum achado |
 | cargo-audit | Executado com exit 0; avisos existentes: 1 core, 6 host, detalhados em SECURITY.md; não foram suprimidos |
@@ -136,7 +136,51 @@ sintético 1080×1920 H.264/AAC; FFmpeg/FFprobe 9.0.2 verificados no runner.
 Execuções duplicadas/obsoletas foram canceladas pela concorrência existente,
 não tratadas como testes aprovados ou falhas do produto.
 
-Próxima ação: confirmar o novo workflow de pacote Windows, upload e identificador
-do artifact. Não declarar abertura
-interativa, seletores nativos, SmartScreen ou exportação no PC do proprietário
-como testados apenas com base em compilação/Playwright.
+## Entrega Windows confirmada
+
+Revisão do pacote: `4a85747d8b417c9bb011887e4c5c6df94ce15235`.
+
+| Execução / saída | Resultado observado |
+| --- | --- |
+| [Windows private test package 39334747835](https://github.com/leoiglesias98/reels-studio/actions/runs/39334747835) | **Aprovado**, build release 2m22s após cache; host MSVC x64; 7 testes, 7 aprovados, zero skips |
+| Inspeção do executável | AMD64, Windows GUI, imports somente de componentes Windows; VCRUNTIME140/MSVCP140, SQLite e loader dinâmico externos não necessários |
+| ZIP real | **494 arquivos** conferidos por nome/hash, incluindo manifesto; nenhum extra ou arquivo ausente |
+| [Foundation checks 39334755623](https://github.com/leoiglesias98/reels-studio/actions/runs/39334755623) | **frontend, media-core, desktop-check e security aprovados**, inclusive Windows/MP4 sintético |
+| Artifact | **reels-studio-windows-x64-test**, ID **12226372978**, 6.483.185 bytes (ZIP externo do GitHub), não expirado na entrega |
+| Retenção | 7 dias; expiração registrada: **2026-10-26 22:30:41 UTC** |
+
+**[Baixar artifact pelo GitHub privado](https://github.com/leoiglesias98/reels-studio/actions/runs/39334747835/artifacts/12226372978)**.
+É necessário entrar com conta autorizada ao repositório. O download contém
+`ReelsStudio-Windows-x64-test.zip` e `SHA256SUMS.txt`; extraia o ZIP externo e o
+interno conforme o [passo a passo](WINDOWS_TEST_GUIDE.md).
+
+SHA256 do **ZIP interno** `ReelsStudio-Windows-x64-test.zip`:
+
+```text
+b3e14484db90b7c2aba1e7fb9a609ffa6d498c18f55e82c0dffd20adafcb36ce
+```
+
+SHA256 do executável `Reels Studio.exe`:
+
+```text
+9bad3772418b5a59b38331047fdf513d458809fa58901c72796dddb37d23c512
+```
+
+O digest automático do artifact GitHub refere-se ao ZIP **externo**, portanto
+não deve ser confundido com o checksum do ZIP interno acima. A validação
+estrutural foi executada no runner Windows antes do upload. Não houve abertura
+interativa do aplicativo, teste de SmartScreen, seletores/Explorer ou teste no
+PC do proprietário; isso continua como validação manual, com poucos vídeos
+próprios, destino NTFS, presets e reabertura da sessão.
+
+O commit posterior de encerramento atualiza somente este relatório; o pacote
+corresponde à revisão indicada e mantém o mesmo código/scripts/guia. Não houve
+merge, release pública, mudança de privacidade ou Missão 5. Se o artifact expirar,
+o proprietário pode usar **Re-run all jobs** nessa execução para gerar outro e
+usar seu novo checksum; workflow_dispatch também estará disponível na interface
+depois de o workflow existir na branch padrão, mediante revisão/merge separado.
+
+Próxima ação: proprietário seguir o guia, conferir dependências/hash e validar
+manualmente abrir → importar/analisar 2–3 vídeos → editar/carregar modelo →
+exportar → reproduzir MP4 → fechar/reabrir e conferir sessão. Reportar somente
+versão do Windows, commit, etapa e mensagem; não enviar mídias/bancos/traces privados.
