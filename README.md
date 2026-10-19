@@ -2,7 +2,11 @@
 
 Estúdio desktop Windows, gratuito e privado. Importe/análise vídeos, configure composições com texto e imagens, salve modelos no SQLite local e exporte MP4s reais com FFmpeg. A Missão 4 acrescenta seleção na Biblioteca, destino autorizado e fila persistente com progresso, cancelamento e reinício do começo.
 
-## Início rápido no Windows
+## Testar no Windows sem ferramentas de desenvolvimento
+
+Baixe o artifact privado **reels-studio-windows-x64-test** do workflow **Windows private test package**. O ZIP inclui executável x64, abridor, instruções, manifesto e licenças; expira em sete dias. Não há release pública. Siga o [passo a passo de download, dependências e primeiro lote](docs/WINDOWS_TEST_GUIDE.md). WebView2 Runtime e FFmpeg/FFprobe são obtidos separadamente de fontes verificadas. Node/Rust/MSVC não são necessários no computador de teste. [Build e limites de validação](docs/WINDOWS_TEST_BUILD_REPORT.md).
+
+## Desenvolvimento no Windows
 
 Instale Node.js 24 LTS, Rust estável MSVC, Visual Studio Build Tools com «Desktop development with C++», Windows SDK e Microsoft Edge WebView2 Runtime ([requisitos Tauri 2](https://v2.tauri.app/start/prerequisites/)).
 
@@ -33,7 +37,7 @@ Se FFprobe estiver ausente, a importação continua disponível; o diagnóstico 
 
 ## Desenvolvimento e testes
 
-Comece por [AGENTS.md](AGENTS.md) para trabalho assistido, [estado/retomada](docs/ROADMAP.md) e [QA reproduzível](docs/ACCEPTANCE.md). Base desta entrega: main `d30b614`, com Missões 0–3 e harness integrados. A Missão 4 fica em branch/PR próprios até revisão, sem merge automático. Os perfis de QA incluem seus testes de persistência e reabertura.
+Comece por [AGENTS.md](AGENTS.md) para trabalho assistido, [estado/retomada](docs/ROADMAP.md) e [QA reproduzível](docs/ACCEPTANCE.md). Main verificada nesta preparação: `dc2abde`, com Missões 0–4 e harness integrados. Ajustes de distribuição ficam em branch/PR próprios, sem merge automático. Os perfis de QA incluem os testes de persistência, reabertura e fila.
 
 ```sh
 npm run qa                       # harness + web + Rust + browser
@@ -71,7 +75,7 @@ flowchart LR
   CATALOG -->|Range até 1 MiB| PREVIEW[Prévia de um vídeo]
 ```
 
-Sem telemetria, uploads no aplicativo, fontes remotas ou APIs pagas. O aplicativo não expõe shell, leitura genérica de arquivos ou servidor público. Internet é necessária para obter dependências, não para importar, analisar ou editar. A execução do CI em repositório privado depende das cotas da conta; não há segredo, deploy ou release. Apenas MP4/JSON gerados por filtros sintéticos são publicados como evidência de CI (3 dias), nunca mídias do usuário ou traces.
+Sem telemetria, uploads no aplicativo, fontes remotas ou APIs pagas. O aplicativo não expõe shell, leitura genérica de arquivos ou servidor público. Internet é necessária para obter dependências, não para importar, analisar ou editar. A execução do CI em repositório privado depende das cotas da conta; não há segredo, deploy ou release. MP4/JSON gerados por filtros sintéticos são evidência de CI (3 dias). O pacote de teste autorizado nesta entrega tem retenção de 7 dias; nunca inclui mídias do usuário, traces ou bancos.
 
 Consulte [arquitetura](docs/ARCHITECTURE.md), [segurança](docs/SECURITY.md), [skills](docs/SKILLS.md), [relatório da Missão 1](docs/MISSION_1_REPORT.md) e [ícones originais](src-tauri/icons/README.md). Os dois lockfiles Rust fixam a aplicação (`src-tauri/Cargo.lock`) e o núcleo testável isoladamente (`crates/media-core/Cargo.lock`). Use Rust estável; a versão mínima histórica declarada no manifesto não foi validada com todas as dependências atuais.
 

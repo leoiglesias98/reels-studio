@@ -13,7 +13,8 @@
     "tauri": "tauri",
     "qa": "node scripts/qa.mjs",
     "check:repository": "node scripts/repository-checks.mjs",
-    "test:harness": "node --test scripts/harness.test.mjs"
+    "test:harness": "node --test scripts/harness.test.mjs",
+    "test:distribution": "node --test scripts/windows-package.test.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.12.4",

@@ -1,0 +1,89 @@
+# Preparação do primeiro teste Windows
+
+## Escopo e retomada
+
+Base main `dc2abde1d1d3fa3b50ebf52eb6783fdc99f4e77a`, Missões 0–4 e harness
+integrados. Branch `codex/distribuicao-windows-teste`. Sem alteração do código,
+permissões, lockfiles ou configuração do produto. Sem merge, release pública,
+mudança de privacidade ou Missão 5. [Guia do proprietário](WINDOWS_TEST_GUIDE.md).
+
+## Entrega técnica
+
+- `.github/workflows/windows-test-package.yml`: Windows x64 MSVC/CRT estático,
+  Actions fixadas, contents read, guarda para este repositório privado, sem secrets.
+  Gatilho push na branch de distribuição e execução manual após integração.
+- `scripts/windows-package.mjs`: seleção explícita de arquivos, licenças/inventário
+  sanitizado, manifesto com SHA/URL e hashes, validação PE AMD64 GUI e dependências.
+- `scripts/zip-windows-package.ps1`: ZIP e reabertura/verificação de todos os
+  nomes e hashes; rejeita extras, duplicatas e traversal. Publica apenas ZIP e checksum.
+- `distribution/windows`: abridor CMD sem admin, sem mudar ExecutionPolicy ou
+  registro; detecta WebView2 e PATH local opcional de FFmpeg/FFprobe.
+- `scripts/windows-package.test.mjs`: arquitetura/imports normais e adiados,
+  arquivos extras, adulteração, ausência, traversal, links e destino existente.
+  QA web inclui esses testes. Harness cobre política de todos os workflows.
+- README, arquitetura, segurança, decisões, QA e roadmap atualizados; documentação
+  histórica das Missões 0–4 preservada.
+
+Artifact: **reels-studio-windows-x64-test**, retenção **7 dias**. Contém
+`ReelsStudio-Windows-x64-test.zip` e `SHA256SUMS.txt`. O ZIP contém EXE, abridor,
+LEIA-ME, espaço/instrução para ferramentas externas, manifesto e licenças.
+Não contém mídia, banco, .env, PDB, código-fonte, Node/Rust ou dados pessoais.
+
+## Dependências e licenças
+
+Frontend/fontes/SQLite são embarcados; SQLite não exige instalação. CRT estático
+evita exigir Visual C++ Redistributable: o CI verifica imports e recusa DLLs não
+pertencentes ao Windows, inclusive VCRUNTIME/MSVCP140, SQLite e loader dinâmico.
+Essa inspeção não garante compatibilidade com toda versão/política do Windows.
+
+WebView2 Runtime é externo, com orientação oficial; o loader MSVC é estático.
+Seu `WebView2LoaderStatic.lib` x64 (webview2-com-sys 0.39.1) foi comparado byte a
+byte ao SDK Microsoft.Web.WebView2 **1.0.3800.47** do NuGet oficial:
+https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.3800.47/microsoft.web.webview2.1.0.3800.47.nupkg .
+SHA256 do pacote SDK: `56c9f26bdd07916a2d1949fb58a5c7e434dfa1173577dca879206050c4e718db`.
+SHA256 do loader: `89c6b872783b8f6c3cedbff618adb42082d455c615453ae10cfc753f1e8f25d8`.
+Texto Microsoft original acompanha o ZIP; nenhum SDK/binário extra é versionado.
+
+Licenças npm/Cargo são copiadas dos pacotes já fixados. Exceções sem texto na
+crate: webview2-rs MIT da revisão edc2caf886175ccaebe86078c9cfe1ae2a187328;
+alloc-stdlib BSD do upstream Dropbox 0a81fd6928ea3b33c8cd484aa4575d50ffb98012;
+MPL2 original do cssparser 0.37.0, também aplicável a selectors. Inventário inclui
+URLs das fontes correspondentes públicas e avisos MPL; inclui transitivas de
+build, portanto é conservador, não uma afirmação de tudo que está ligado no EXE.
+Atualizações que mudem essas exceções/loader exigem revisão, não aceite silencioso.
+
+FFmpeg/FFprobe **não são redistribuídos**. O guia indica o ZIP original Gyan 9.0.2
+(fornecedor ligado pelo site oficial FFmpeg), SHA256 fixo e extração completa,
+incluindo licenças/avisos e referências de fontes do fornecedor. Libx264 implica
+componentes GPL; não assumir licença apenas LGPL nem copiar só dois EXEs para
+redistribuição. O proprietário faz seu download para uso local; não há instalador
+remoto executado ou download no aplicativo. O script CI de FFmpeg anterior fica intacto.
+
+## Preservação e limites
+
+`src/`, `src-tauri/`, `crates/`, `public/` e lockfiles permanecem idênticos à main
+de base. Mesmo identifier `com.reelsstudio.desktop`, `studio.sqlite3` v2 e
+`queue.sqlite3` v1 no appLocalDataDir; modelos, imagens, restauração e fila não
+são movidos, resetados ou incluídos no pacote. O executável é portátil, os dados
+continuam por usuário. Faça backup com o aplicativo fechado antes de testes.
+
+Sem assinatura paga/certificado/telemetria. SmartScreen pode alertar; guia orienta
+conferir origem/hash/Defender, nunca desativar proteções ou contornar políticas.
+Artifact é acessível às pessoas autorizadas ao repositório, não exclusivamente a
+uma única pessoa; não compartilhar o download. CI privado pode consumir a cota
+de minutos/armazenamento da conta; não foram contratados serviços.
+
+## Resultados
+
+QA local completo aprovado: lint, React, build web, rustfmt core/host, Rust com
+SQLite/mídia sintética, renderer de equivalência e Playwright. Após ajustes do
+empacotador, QA web repetido e aprovado; testes novos incluem versões Cargo com
+build metadata e ausência de paths locais no inventário. Licenças reais foram
+coletadas com um PE sintético (493 arquivos), sem confundir isso com build Windows.
+Uma primeira checagem do índice Git no sandbox foi bloqueada; repetida com a
+permissão de rede/subprocessos do ambiente, passou. Nenhum teste foi removido.
+
+Próxima ação: publicar branch/PR e confirmar o workflow Windows, upload e
+identificador do artifact. Não declarar abertura
+interativa, seletores nativos, SmartScreen ou exportação no PC do proprietário
+como testados apenas com base em compilação/Playwright.

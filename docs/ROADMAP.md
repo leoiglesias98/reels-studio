@@ -2,7 +2,7 @@
 
 ## Estado verificado
 
-Main sincronizada para a Missão 4: `d30b614d0c4e488a371df483e346c3ad2ea1ebc6`, com Missões 0–3 e harness integrados. Revisão em 2026-10-19. A branch `codex/missao-4-exportacao` ainda requer revisão/merge autorizado; confira Git/PR antes de retomar.
+Main sincronizada para o teste Windows: `dc2abde1d1d3fa3b50ebf52eb6783fdc99f4e77a`, com Missões 0–4 e harness integrados. Revisão em 2026-10-19. Ajustes de distribuição estão em `codex/distribuicao-windows-teste`; confira Git/PR antes de retomar.
 
 | Trabalho | Estado observado | Evidência / próximo passo |
 | --- | --- | --- |
@@ -11,7 +11,8 @@ Main sincronizada para a Missão 4: `d30b614d0c4e488a371df483e346c3ad2ea1ebc6`, 
 | Missão 2 — editor visual | Integrada | [Relatório](MISSION_2_REPORT.md), [contrato visual](EDITOR_MODEL.md), PR #4 |
 | Missão 3 — modelos/SQLite | Integrada | [PR #5](https://github.com/leoiglesias98/reels-studio/pull/5), main e3dcad2; [relatório](MISSION_3_REPORT.md) e [persistência/recuperação](PERSISTENCE.md). CRUD/busca de modelos, PNG/JPEG incorporados, SQLite versionado/transacional e restauração da sessão preservados |
 | Missão extra — harness | Integrada na main d30b614, preservando a Missão 3 | [Relatório e retomada desta missão](HARNESS_OPTIMIZATION_REPORT.md) |
-| Missão 4 — fila/exportação | Implementada no [PR #7](https://github.com/leoiglesias98/reels-studio/pull/7), em revisão, sem merge | QA local e CI da revisão 60f3f3a aprovados, inclusive build/MP4 Windows; [contrato](EXPORT.md), [relatório e retomada](MISSION_4_REPORT.md). Validação manual Windows pendente |
+| Missão 4 — fila/exportação | Integrada, main dc2abde; [PR #7](https://github.com/leoiglesias98/reels-studio/pull/7) | [Contrato](EXPORT.md), [relatório histórico](MISSION_4_REPORT.md). Validação manual no PC do proprietário pendente |
+| Primeiro teste Windows | Preparação em branch/PR de distribuição | [Guia](WINDOWS_TEST_GUIDE.md), [build, CI e retomada](WINDOWS_TEST_BUILD_REPORT.md); não é a Missão 5 |
 | Missão 5 | Não iniciada | Fora do escopo desta entrega |
 
 ## Retomada de tarefas
@@ -29,4 +30,4 @@ No relatório existente da tarefa, mantenha: objetivo/escopo; branch/base/head; 
 
 ## Direção do produto
 
-0. Fundação; 1. importação e análise; 2. editor e prévia; 3. modelos reutilizáveis; 4. fila/exportação/recuperação; 5. desempenho/empacotamento; 6. publicações por APIs oficiais após MVP. Novas funcionalidades exigem missão própria. Esta missão extra não inicia renderização nem altera o produto.
+0. Fundação; 1. importação e análise; 2. editor e prévia; 3. modelos reutilizáveis; 4. fila/exportação/recuperação; 5. desempenho/empacotamento amplo; 6. publicações por APIs oficiais após MVP. Novas funcionalidades exigem missão própria. O pacote privado de teste atual é um ajuste de distribuição autorizado, sem iniciar a Missão 5 nem alterar o produto.

@@ -1,0 +1,73 @@
+name: Windows private test package
+on:
+  push:
+    branches: [codex/distribuicao-windows-teste]
+    paths:
+      - '.github/workflows/windows-test-package.yml'
+      - 'distribution/**'
+      - 'scripts/*windows-package*'
+      - 'docs/WINDOWS_TEST_GUIDE.md'
+      - 'package*.json'
+      - 'src/**'
+      - 'src-tauri/**'
+      - 'crates/**'
+      - 'public/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: windows-private-package-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  package:
+    # No public release or artifact from a public repository/fork.
+    if: github.event.repository.private == true && github.repository == 'leoiglesias98/reels-studio'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: '-C target-feature=+crt-static'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable snapshot
+        id: rust
+        with:
+          toolchain: stable
+          targets: x86_64-pc-windows-msvc
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.cargo/registry
+            src-tauri/target
+          key: package-static-crt-${{ runner.os }}-${{ steps.rust.outputs.cachekey }}-${{ hashFiles('**/Cargo.lock') }}
+      - run: npm ci
+      - run: npm run test:distribution
+      - name: Build actual Windows x64 executable with static CRT
+        run: npm run tauri build -- --no-bundle --target x86_64-pc-windows-msvc -- --locked
+      - name: Stage allowlisted files and validate PE dependencies
+        shell: pwsh
+        env:
+          PACKAGE_COMMIT: ${{ github.sha }}
+          PACKAGE_RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          New-Item -ItemType Directory -Path work -Force | Out-Null
+          cargo metadata --locked --manifest-path src-tauri/Cargo.toml --filter-platform x86_64-pc-windows-msvc --format-version 1 | Set-Content -LiteralPath work/windows-metadata.json -Encoding utf8
+          if ($LASTEXITCODE -ne 0) { throw 'Cargo metadata falhou' }
+          node scripts/windows-package.mjs src-tauri/target/x86_64-pc-windows-msvc/release/reels-studio.exe work/windows-metadata.json work/windows-test-stage $env:PACKAGE_COMMIT $env:PACKAGE_RUN
+          if ($LASTEXITCODE -ne 0) { throw 'Validacao do pacote falhou' }
+      - name: ZIP and verify every archived file against manifest
+        shell: pwsh
+        run: ./scripts/zip-windows-package.ps1 -Stage work/windows-test-stage -OutputDirectory work/windows-test-artifact
+      - name: Upload private test ZIP only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: reels-studio-windows-x64-test
+          path: |
+            work/windows-test-artifact/ReelsStudio-Windows-x64-test.zip
+            work/windows-test-artifact/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0

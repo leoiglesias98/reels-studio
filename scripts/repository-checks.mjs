@@ -127,17 +127,18 @@ export function checkRepository(root, files = trackedFiles(root)) {
     for (const issue of validateSkill(readFileSync(path, "utf8"), name))
       issues.push(`${file}: ${issue}`);
   }
-  const workflow = resolve(root, ".github/workflows/ci.yml");
-  if (existsSync(workflow)) {
+  for (const workflowFile of files.filter((file) => /^\.github\/workflows\/[^/]+\.ya?ml$/.test(file))) {
+    const workflow = resolve(root, workflowFile);
+    if (!existsSync(workflow)) continue;
     const text = readFileSync(workflow, "utf8");
     for (const m of text.matchAll(/uses:\s*([^\s#]+)/g))
       if (
         !m[1].startsWith("./") &&
         !/^[\w.-]+\/[\w./-]+@[a-f0-9]{40}$/.test(m[1])
       )
-        issues.push("ci.yml: Action externa sem SHA completo");
+        issues.push(`${workflowFile}: Action externa sem SHA completo`);
     if (/pull_request_target|secrets\s*\.|secrets:\s*inherit/.test(text))
-      issues.push("ci.yml: evento privilegiado/segredos fora do escopo");
+      issues.push(`${workflowFile}: evento privilegiado/segredos fora do escopo`);
   }
   return issues;
 }
