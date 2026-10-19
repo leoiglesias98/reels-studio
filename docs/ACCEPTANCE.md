@@ -21,7 +21,7 @@ Scanners opcionais: Gitleaks 8.30.1 e cargo-audit 0.22.2 foram avaliados nesta m
 ## Resultados e diagnóstico
 
 Distribuição Windows tem verificação adicional no workflow **Windows private test
-package**: compilação MSVC x64 release/CRT estático, testes do empacotador,
+package**: compilação MSVC x64 release/VCRuntime estático padrão Tauri, testes do empacotador,
 imports PE/arquitetura/subsystem, allowlist, manifesto e reabertura/hash de cada
 entrada do ZIP. `npm run test:distribution` roda os testes isolados em qualquer
 host Node 24. A Foundation checks permanece completa, inclusive Windows/Rust,

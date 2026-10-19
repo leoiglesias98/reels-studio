@@ -89,7 +89,7 @@ ser salvo após compilação bem-sucedida, antes da inspeção; isso não muda o
 dos testes nem permite upload de pacote reprovado.
 
 A execução seguinte [39329349578](https://github.com/leoiglesias98/reels-studio/actions/runs/39329349578)
-demorou mais de 30 minutos no build separado e foi substituída, sem aprovação
+demorou mais de 20 minutos no build separado e foi substituída, sem aprovação
 nem artifact. Revisão do código e schema **já fixados** confirmou que Tauri
 2.7.3/CLI ativa `build.windows.staticVCRuntime=true` por padrão. A flag extra
 `+crt-static` e o diretório de target separado eram desnecessários para esta

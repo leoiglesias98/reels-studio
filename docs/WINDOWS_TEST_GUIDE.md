@@ -20,7 +20,9 @@ o pacote e essas dependências; o aplicativo processa seus vídeos localmente.
 5. No Explorador, clique com o botão direito no download → **Extrair Tudo**.
    Dentro dele estarão `ReelsStudio-Windows-x64-test.zip` e `SHA256SUMS.txt`.
 6. Confira o SHA-256 do ZIP antes de executá-lo. Na pasta extraída, clique com
-   o botão direito → **Abrir no Terminal** e execute este comando do Windows:
+   o botão direito → **Abrir no Terminal** e escolha **PowerShell**. No Windows 10
+   sem Terminal, segure **Shift**, clique com o botão direito no espaço vazio da
+   pasta e use **Abrir janela do PowerShell aqui**. Execute este comando do Windows:
 
 ```powershell
 Get-FileHash -LiteralPath .\ReelsStudio-Windows-x64-test.zip -Algorithm SHA256
@@ -70,7 +72,9 @@ SHA-256 esperado do ZIP completo:
 ```
 
 1. Baixe esse ZIP original. Não baixe DLLs avulsas nem use sites de “correção de DLL”.
-2. Na pasta de download, use **Abrir no Terminal** e confira:
+2. Na pasta de download, abra **PowerShell** pelo mesmo procedimento da etapa 1
+   (**Abrir no Terminal → PowerShell** ou **Shift + botão direito** no Windows 10)
+   e confira:
 
 ```powershell
 Get-FileHash -LiteralPath .\ffmpeg-9.0.2-essentials_build.zip -Algorithm SHA256
