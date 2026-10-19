@@ -75,6 +75,18 @@ de minutos/armazenamento da conta; não foram contratados serviços.
 
 ## Resultados
 
+Primeira execução real de pacote, [39327328305](https://github.com/leoiglesias98/reels-studio/actions/runs/39327328305):
+MSVC/CRT estático compilou em 12m25s e os seis testes do empacotador passaram no
+Windows. A inspeção recusou `combase.dll` por falta na lista inicial, apesar de
+ser componente do Windows. Lista corrigida para COM/WinRT, DPI e acessibilidade
+do sistema; imports externos continuam recusados, com diagnóstico agregado.
+Referências Microsoft: https://learn.microsoft.com/en-us/windows/win32/api/roapi/nf-roapi-roinitialize ,
+https://learn.microsoft.com/en-us/windows/win32/api/shellscalingapi/nf-shellscalingapi-getdpiformonitor
+e https://learn.microsoft.com/en-us/windows/win32/api/dispatcherqueue/nf-dispatcherqueue-createdispatcherqueuecontroller .
+Nenhum artifact foi publicado nessa execução reprovada. Cache do build passa a
+ser salvo após compilação bem-sucedida, antes da inspeção; isso não muda o resultado
+dos testes nem permite upload de pacote reprovado.
+
 QA local completo aprovado: lint, React, build web, rustfmt core/host, Rust com
 SQLite/mídia sintética, renderer de equivalência e Playwright. Após ajustes do
 empacotador, QA web repetido e aprovado; testes novos incluem versões Cargo com

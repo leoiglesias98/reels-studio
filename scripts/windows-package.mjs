@@ -11,14 +11,14 @@ export const hash = (buffer) => createHash("sha256").update(buffer).digest("hex"
 // and unexpected third-party imports instead of shipping a possibly broken EXE.
 const systemDlls = new Set([
   "advapi32.dll", "bcrypt.dll", "bcryptprimitives.dll", "cabinet.dll",
-  "cfgmgr32.dll", "comctl32.dll", "comdlg32.dll", "crypt32.dll", "cryptbase.dll",
+  "cfgmgr32.dll", "combase.dll", "comctl32.dll", "comdlg32.dll", "coremessaging.dll", "crypt32.dll", "cryptbase.dll",
   "d2d1.dll", "d3d11.dll", "d3d12.dll", "dcomp.dll", "dbghelp.dll", "dnsapi.dll",
   "dwmapi.dll", "dwrite.dll", "dxgi.dll", "gdi32.dll", "imm32.dll", "iphlpapi.dll",
   "kernel32.dll", "kernelbase.dll", "msimg32.dll", "msvcrt.dll", "msvcp_win.dll",
-  "ncrypt.dll", "netapi32.dll", "normaliz.dll", "ntdll.dll", "ole32.dll",
+  "ncrypt.dll", "netapi32.dll", "normaliz.dll", "ntdll.dll", "ole32.dll", "oleacc.dll",
   "oleaut32.dll", "powrprof.dll", "propsys.dll", "psapi.dll", "rpcrt4.dll",
-  "secur32.dll", "setupapi.dll", "shell32.dll", "shlwapi.dll", "user32.dll",
-  "userenv.dll", "ucrtbase.dll", "uxtheme.dll", "version.dll", "windowscodecs.dll",
+  "secur32.dll", "setupapi.dll", "shcore.dll", "shell32.dll", "shlwapi.dll", "uiautomationcore.dll", "user32.dll",
+  "userenv.dll", "ucrtbase.dll", "uxtheme.dll", "version.dll", "windows.ui.dll", "windowscodecs.dll",
   "winhttp.dll", "wininet.dll", "winmm.dll", "winspool.drv", "wintrust.dll",
   "wldap32.dll", "ws2_32.dll", "wtsapi32.dll", "wsock32.dll",
 ]);
@@ -83,13 +83,13 @@ export function inspectPe(buffer) {
       }
       name = name.toLowerCase();
       if (!/^[a-z0-9_.-]{1,259}$/.test(name)) throw new Error("Nome de DLL inválido");
-      if (!systemDlls.has(name) && !/^(api-ms-win-|ext-ms-win-)[a-z0-9-]+\.dll$/.test(name))
-        throw new Error(`Dependência não incluída no Windows: ${name}`);
       imports.add(name);
     }
     if (!terminated) throw new Error("Tabela de imports sem terminador");
   }
   if (!imports.size) throw new Error("Executável sem imports verificáveis");
+  const unexpected = [...imports].filter((name) => !systemDlls.has(name) && !/^(api-ms-win-|ext-ms-win-)[a-z0-9-]+\.dll$/.test(name));
+  if (unexpected.length) throw new Error(`Dependência não incluída no Windows: ${unexpected.sort().join(", ")}`);
   return { architecture: "AMD64", subsystem: "Windows GUI", imports: [...imports].sort() };
 }
 export function packageFiles(root) {

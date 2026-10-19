@@ -37,7 +37,8 @@ jobs:
         with:
           toolchain: stable
           targets: x86_64-pc-windows-msvc
-      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        id: buildcache
         with:
           path: |
             ~/.cargo/registry
@@ -47,6 +48,14 @@ jobs:
       - run: npm run test:distribution
       - name: Build actual Windows x64 executable with static CRT
         run: npm run tauri build -- --no-bundle --target x86_64-pc-windows-msvc -- --locked
+      - name: Cache successful compilation independently of package validation
+        if: steps.buildcache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.cargo/registry
+            src-tauri/target
+          key: ${{ steps.buildcache.outputs.cache-primary-key }}
       - name: Stage allowlisted files and validate PE dependencies
         shell: pwsh
         env:

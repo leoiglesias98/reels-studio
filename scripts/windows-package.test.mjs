@@ -25,6 +25,8 @@ function pe(dll = "kernel32.dll", delay = false) {
 test("PE exige AMD64 GUI e inspeciona imports normais e adiados", () => {
   assert.deepEqual(inspectPe(pe()).imports, ["kernel32.dll"]);
   assert.deepEqual(inspectPe(pe("user32.dll", true)).imports, ["user32.dll"]);
+  for (const dll of ["combase.dll", "shcore.dll", "coremessaging.dll"])
+    assert.deepEqual(inspectPe(pe(dll)).imports, [dll]);
   const x86 = pe(); x86.writeUInt16LE(0x14c, 132);
   assert.throws(() => inspectPe(x86), /AMD64/);
   const console = pe(); console.writeUInt16LE(3, 220);
