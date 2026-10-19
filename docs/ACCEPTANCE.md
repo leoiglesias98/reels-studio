@@ -8,7 +8,7 @@ Node.js 24 e npm, `npm ci`, Rust estável com cargo/rustfmt e compilador C (SQLi
 npm run qa                     # web + Rust + e2e; sem build desktop nem scanners opcionais
 npm run qa -- --suite web       # links/skills/JSON/política, testes do harness, lint, React, build com tsc
 npm run qa -- --suite rust      # rustfmt core/host, testes reais media-core
-npm run qa -- --suite e2e       # browser + mídia sintética + equivalência FFmpeg
+npm run qa -- --suite e2e       # compila renderer Rust + browser + equivalência MP4 real
 npm run qa -- --suite desktop   # build release Tauri locked; exige Windows
 npm run qa -- --suite security  # npm audit, Gitleaks e cargo-audit dos dois lockfiles
 npm run qa -- --suite all       # tudo solicitado; bloqueio/falha => exit 1
@@ -31,7 +31,7 @@ Cada suite grava work/qa/SUITE/report.json, summary.md e um log por etapa. JSON 
 
 O arquivo é atualizado após cada etapa; se houver interrupção, os restantes continuam not_run. Falhas/bloqueios não impedem etapas independentes da mesma suite. Um aviso de cargo-audit pode coexistir com exit 0: IDs ficam no resumo, e riscos conhecidos em SECURITY.md. Um scanner aprovado não certifica segurança.
 
-No CI, o mesmo runner imprime sua tabela e escreve resumo sanitizado em GITHUB_STEP_SUMMARY, inclusive em falha concluída (finally). Falhas têm diagnóstico limitado de asserção/local do JSON Playwright ou cabeçalhos de erro do subprocesso; paths/strings/dados/credenciais são redigidos, sem DOM, anexos ou logs brutos. O JSON Playwright antigo é removido antes de executar, para não reportar outra execução. Não são enviados automaticamente logs brutos, screenshots, traces, vídeos ou bancos a artifacts. Para depurar, leia o log local relevante com buscas específicas; Playwright mantém JSON em work/qa/playwright-results.json e screenshot/trace somente em falha em test-results/. As mídias são sintéticas; uso de mídia pessoal em testes é proibido.
+No CI, o mesmo runner imprime sua tabela e escreve resumo sanitizado em GITHUB_STEP_SUMMARY, inclusive em falha concluída (finally). Falhas têm diagnóstico limitado de asserção/local do JSON Playwright ou cabeçalhos de erro do subprocesso; paths/strings/dados/credenciais são redigidos, sem DOM, anexos ou logs brutos. O JSON Playwright antigo é removido antes de executar, para não reportar outra execução. Não são enviados automaticamente logs brutos, screenshots, traces, vídeos pessoais ou bancos a artifacts. Exceção autorizada na Missão 4: somente MP4/JSON produzidos pelo gerador sintético fixo, com retenção de 3 dias; veja EXPORT.md. Para depurar, leia o log local relevante com buscas específicas; Playwright mantém JSON em work/qa/playwright-results.json e screenshot/trace somente em falha em test-results/. As mídias são sintéticas; uso de mídia pessoal em testes é proibido.
 
 ## Escolher a menor verificação suficiente
 
@@ -43,6 +43,7 @@ No CI, o mesmo runner imprime sua tabela e escreve resumo sanitizado em GITHUB_S
 | Tauri/permissões/dependência host | desktop Windows + rust + security | validação manual no WebView2; revisar host Cargo.toml/lock |
 | Geometria/fontes/cores | web + e2e equivalence | ampliar casos sintéticos se muda contrato/tolerância |
 | Persistência (Missão 3 integrada) | testes temporários de salvar/reabrir/migrar/falhar | SQLite real no Rust; IPC simulado no browser não prova persistência nativa |
+| Renderização/fila | rust + web + e2e + desktop Windows | MP4 sintético real, codec/duração/áudio, cancelamento/colisões/recuperação e evidência CI |
 | CI/cache | testes do runner + execução remota real | confirmar hit/miss e mesmo SHA; cache não substitui testes |
 
 Corrija regressão demonstrada antes de ampliar testes. Depois de checks pertinentes aprovados, repita somente com mudança, falha ou hipótese concreta. Não enfraqueça expectativas/Windows para aprovar. Um PR precisa de base/head/run reais, não status de execução anterior.

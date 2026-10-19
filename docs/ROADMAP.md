@@ -2,7 +2,7 @@
 
 ## Estado verificado
 
-Na atualização do PR #6, a main está em `e3dcad262f80db4b3f2749b928ea8ff5c3cd1bcc`, com a Missão 3 integrada pelo PR #5. Data de revisão: 2026-10-19. Sempre confira Git/PR antes de retomar; esta tabela é uma evidência datada, não sincronização automática.
+Main sincronizada para a Missão 4: `d30b614d0c4e488a371df483e346c3ad2ea1ebc6`, com Missões 0–3 e harness integrados. Revisão em 2026-10-19. A branch `codex/missao-4-exportacao` ainda requer revisão/merge autorizado; confira Git/PR antes de retomar.
 
 | Trabalho | Estado observado | Evidência / próximo passo |
 | --- | --- | --- |
@@ -10,8 +10,9 @@ Na atualização do PR #6, a main está em `e3dcad262f80db4b3f2749b928ea8ff5c3cd
 | Missão 1 — importação/análise | Integrada | [Relatório](MISSION_1_REPORT.md), PR #3 |
 | Missão 2 — editor visual | Integrada | [Relatório](MISSION_2_REPORT.md), [contrato visual](EDITOR_MODEL.md), PR #4 |
 | Missão 3 — modelos/SQLite | Integrada | [PR #5](https://github.com/leoiglesias98/reels-studio/pull/5), main e3dcad2; [relatório](MISSION_3_REPORT.md) e [persistência/recuperação](PERSISTENCE.md). CRUD/busca de modelos, PNG/JPEG incorporados, SQLite versionado/transacional e restauração da sessão preservados |
-| Missão extra — harness | PR #6 em revisão, atualizado com a Missão 3 | [Relatório e retomada desta missão](HARNESS_OPTIMIZATION_REPORT.md) |
-| Missão 4 — fila/exportação | Não iniciada por esta missão | Exige instrução explícita; não iniciada na resolução do PR #6 |
+| Missão extra — harness | Integrada na main d30b614, preservando a Missão 3 | [Relatório e retomada desta missão](HARNESS_OPTIMIZATION_REPORT.md) |
+| Missão 4 — fila/exportação | Implementada no [PR #7](https://github.com/leoiglesias98/reels-studio/pull/7), em revisão, sem merge | QA local e CI da revisão 60f3f3a aprovados, inclusive build/MP4 Windows; [contrato](EXPORT.md), [relatório e retomada](MISSION_4_REPORT.md). Validação manual Windows pendente |
+| Missão 5 | Não iniciada | Fora do escopo desta entrega |
 
 ## Retomada de tarefas
 

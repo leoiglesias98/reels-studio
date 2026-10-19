@@ -1,0 +1,618 @@
+[
+  {
+    "name": "landscape",
+    "config": {
+      "version": 1,
+      "canvas": {
+        "width": 1080,
+        "height": 1920
+      },
+      "background": "#111827",
+      "video": {
+        "frame": {
+          "x": 0.04,
+          "y": 0.21,
+          "width": 0.92,
+          "height": 0.58
+        },
+        "fit": "contain",
+        "zoom": 1,
+        "alignX": 0.5,
+        "alignY": 0.5,
+        "offsetX": 0,
+        "offsetY": 0,
+        "border": {
+          "width": 0,
+          "color": "#b7c5ff"
+        }
+      },
+      "bands": {
+        "top": {
+          "enabled": false,
+          "height": 0.18,
+          "color": "#28334d"
+        },
+        "bottom": {
+          "enabled": false,
+          "height": 0.16,
+          "color": "#28334d"
+        }
+      },
+      "texts": [
+        {
+          "id": "title",
+          "text": "Meu estilo sintético",
+          "font": "sans",
+          "size": 72,
+          "color": "#ffffff",
+          "align": "center",
+          "x": 0.1,
+          "y": 0.05,
+          "width": 0.8,
+          "height": 0.14
+        }
+      ],
+      "images": []
+    },
+    "aspect": 1.7777777777777777,
+    "expected": {
+      "frame": {
+        "x": 43,
+        "y": 403,
+        "width": 994,
+        "height": 1114
+      },
+      "rect": {
+        "width": 994,
+        "height": 559,
+        "x": 43,
+        "y": 681
+      },
+      "visible": {
+        "x": 43,
+        "y": 681,
+        "width": 994,
+        "height": 559
+      }
+    }
+  },
+  {
+    "name": "portrait",
+    "config": {
+      "version": 1,
+      "canvas": {
+        "width": 1080,
+        "height": 1920
+      },
+      "background": "#111827",
+      "video": {
+        "frame": {
+          "x": 0.04,
+          "y": 0.21,
+          "width": 0.92,
+          "height": 0.58
+        },
+        "fit": "cover",
+        "zoom": 1,
+        "alignX": 0.5,
+        "alignY": 0.5,
+        "offsetX": 0,
+        "offsetY": 0,
+        "border": {
+          "width": 0,
+          "color": "#b7c5ff"
+        }
+      },
+      "bands": {
+        "top": {
+          "enabled": false,
+          "height": 0.18,
+          "color": "#28334d"
+        },
+        "bottom": {
+          "enabled": false,
+          "height": 0.16,
+          "color": "#28334d"
+        }
+      },
+      "texts": [
+        {
+          "id": "title",
+          "text": "Meu estilo sintético",
+          "font": "sans",
+          "size": 72,
+          "color": "#ffffff",
+          "align": "center",
+          "x": 0.1,
+          "y": 0.05,
+          "width": 0.8,
+          "height": 0.14
+        }
+      ],
+      "images": []
+    },
+    "aspect": 0.5625,
+    "expected": {
+      "frame": {
+        "x": 43,
+        "y": 403,
+        "width": 994,
+        "height": 1114
+      },
+      "rect": {
+        "width": 994,
+        "height": 1767,
+        "x": 43,
+        "y": 77
+      },
+      "visible": {
+        "x": 43,
+        "y": 403,
+        "width": 994,
+        "height": 1114
+      }
+    }
+  },
+  {
+    "name": "square",
+    "config": {
+      "version": 1,
+      "canvas": {
+        "width": 1080,
+        "height": 1920
+      },
+      "background": "#111827",
+      "video": {
+        "frame": {
+          "x": 0.04,
+          "y": 0.21,
+          "width": 0.92,
+          "height": 0.58
+        },
+        "fit": "contain",
+        "zoom": 0.5,
+        "alignX": 0,
+        "alignY": 1,
+        "offsetX": 0,
+        "offsetY": 0,
+        "border": {
+          "width": 0,
+          "color": "#b7c5ff"
+        }
+      },
+      "bands": {
+        "top": {
+          "enabled": false,
+          "height": 0.18,
+          "color": "#28334d"
+        },
+        "bottom": {
+          "enabled": false,
+          "height": 0.16,
+          "color": "#28334d"
+        }
+      },
+      "texts": [
+        {
+          "id": "title",
+          "text": "Meu estilo sintético",
+          "font": "sans",
+          "size": 72,
+          "color": "#ffffff",
+          "align": "center",
+          "x": 0.1,
+          "y": 0.05,
+          "width": 0.8,
+          "height": 0.14
+        }
+      ],
+      "images": []
+    },
+    "aspect": 1,
+    "expected": {
+      "frame": {
+        "x": 43,
+        "y": 403,
+        "width": 994,
+        "height": 1114
+      },
+      "rect": {
+        "width": 497,
+        "height": 497,
+        "x": 43,
+        "y": 1020
+      },
+      "visible": {
+        "x": 43,
+        "y": 1020,
+        "width": 497,
+        "height": 497
+      }
+    }
+  },
+  {
+    "name": "zoom",
+    "config": {
+      "version": 1,
+      "canvas": {
+        "width": 1080,
+        "height": 1920
+      },
+      "background": "#111827",
+      "video": {
+        "frame": {
+          "x": 0.04,
+          "y": 0.21,
+          "width": 0.92,
+          "height": 0.58
+        },
+        "fit": "cover",
+        "zoom": 1.35,
+        "alignX": 0,
+        "alignY": 0.5,
+        "offsetX": 0.1,
+        "offsetY": -0.1,
+        "border": {
+          "width": 0,
+          "color": "#b7c5ff"
+        }
+      },
+      "bands": {
+        "top": {
+          "enabled": false,
+          "height": 0.18,
+          "color": "#28334d"
+        },
+        "bottom": {
+          "enabled": false,
+          "height": 0.16,
+          "color": "#28334d"
+        }
+      },
+      "texts": [
+        {
+          "id": "title",
+          "text": "Meu estilo sintético",
+          "font": "sans",
+          "size": 72,
+          "color": "#ffffff",
+          "align": "center",
+          "x": 0.1,
+          "y": 0.05,
+          "width": 0.8,
+          "height": 0.14
+        }
+      ],
+      "images": []
+    },
+    "aspect": 1.7777777777777777,
+    "expected": {
+      "frame": {
+        "x": 43,
+        "y": 403,
+        "width": 994,
+        "height": 1114
+      },
+      "rect": {
+        "width": 2674,
+        "height": 1504,
+        "x": 142,
+        "y": 97
+      },
+      "visible": {
+        "x": 142,
+        "y": 403,
+        "width": 895,
+        "height": 1114
+      }
+    }
+  },
+  {
+    "name": "negative-tie",
+    "config": {
+      "version": 1,
+      "canvas": {
+        "width": 1080,
+        "height": 1920
+      },
+      "background": "#111827",
+      "video": {
+        "frame": {
+          "x": 0.04,
+          "y": 0.21,
+          "width": 0.92,
+          "height": 0.58
+        },
+        "fit": "cover",
+        "zoom": 1,
+        "alignX": 0.5,
+        "alignY": 0.5,
+        "offsetX": -0.5,
+        "offsetY": -0.25,
+        "border": {
+          "width": 0,
+          "color": "#b7c5ff"
+        }
+      },
+      "bands": {
+        "top": {
+          "enabled": false,
+          "height": 0.18,
+          "color": "#28334d"
+        },
+        "bottom": {
+          "enabled": false,
+          "height": 0.16,
+          "color": "#28334d"
+        }
+      },
+      "texts": [
+        {
+          "id": "title",
+          "text": "Meu estilo sintético",
+          "font": "sans",
+          "size": 72,
+          "color": "#ffffff",
+          "align": "center",
+          "x": 0.1,
+          "y": 0.05,
+          "width": 0.8,
+          "height": 0.14
+        }
+      ],
+      "images": []
+    },
+    "aspect": 3,
+    "expected": {
+      "frame": {
+        "x": 43,
+        "y": 403,
+        "width": 994,
+        "height": 1114
+      },
+      "rect": {
+        "width": 3342,
+        "height": 1114,
+        "x": -1628,
+        "y": 125
+      },
+      "visible": {
+        "x": 43,
+        "y": 403,
+        "width": 994,
+        "height": 836
+      }
+    }
+  },
+  {
+    "name": "off-canvas",
+    "config": {
+      "version": 1,
+      "canvas": {
+        "width": 1080,
+        "height": 1920
+      },
+      "background": "#111827",
+      "video": {
+        "frame": {
+          "x": 0.04,
+          "y": 0.21,
+          "width": 0.92,
+          "height": 0.58
+        },
+        "fit": "contain",
+        "zoom": 1,
+        "alignX": 1,
+        "alignY": 1,
+        "offsetX": 0.5,
+        "offsetY": 0.5,
+        "border": {
+          "width": 0,
+          "color": "#b7c5ff"
+        }
+      },
+      "bands": {
+        "top": {
+          "enabled": false,
+          "height": 0.18,
+          "color": "#28334d"
+        },
+        "bottom": {
+          "enabled": false,
+          "height": 0.16,
+          "color": "#28334d"
+        }
+      },
+      "texts": [
+        {
+          "id": "title",
+          "text": "Meu estilo sintético",
+          "font": "sans",
+          "size": 72,
+          "color": "#ffffff",
+          "align": "center",
+          "x": 0.1,
+          "y": 0.05,
+          "width": 0.8,
+          "height": 0.14
+        }
+      ],
+      "images": []
+    },
+    "aspect": 2.5,
+    "expected": {
+      "frame": {
+        "x": 43,
+        "y": 403,
+        "width": 994,
+        "height": 1114
+      },
+      "rect": {
+        "width": 994,
+        "height": 398,
+        "x": 540,
+        "y": 1676
+      },
+      "visible": {
+        "x": 540,
+        "y": 1676,
+        "width": 497,
+        "height": 0
+      }
+    }
+  },
+  {
+    "name": "anamorphic",
+    "config": {
+      "version": 1,
+      "canvas": {
+        "width": 1080,
+        "height": 1920
+      },
+      "background": "#111827",
+      "video": {
+        "frame": {
+          "x": 0.04,
+          "y": 0.21,
+          "width": 0.92,
+          "height": 0.58
+        },
+        "fit": "contain",
+        "zoom": 1,
+        "alignX": 0.5,
+        "alignY": 0.5,
+        "offsetX": 0,
+        "offsetY": 0,
+        "border": {
+          "width": 0,
+          "color": "#b7c5ff"
+        }
+      },
+      "bands": {
+        "top": {
+          "enabled": false,
+          "height": 0.18,
+          "color": "#28334d"
+        },
+        "bottom": {
+          "enabled": false,
+          "height": 0.16,
+          "color": "#28334d"
+        }
+      },
+      "texts": [
+        {
+          "id": "title",
+          "text": "Meu estilo sintético",
+          "font": "sans",
+          "size": 72,
+          "color": "#ffffff",
+          "align": "center",
+          "x": 0.1,
+          "y": 0.05,
+          "width": 0.8,
+          "height": 0.14
+        }
+      ],
+      "images": []
+    },
+    "aspect": 2.3703703703703702,
+    "expected": {
+      "frame": {
+        "x": 43,
+        "y": 403,
+        "width": 994,
+        "height": 1114
+      },
+      "rect": {
+        "width": 994,
+        "height": 419,
+        "x": 43,
+        "y": 751
+      },
+      "visible": {
+        "x": 43,
+        "y": 751,
+        "width": 994,
+        "height": 419
+      }
+    }
+  },
+  {
+    "name": "rotated",
+    "config": {
+      "version": 1,
+      "canvas": {
+        "width": 1080,
+        "height": 1920
+      },
+      "background": "#111827",
+      "video": {
+        "frame": {
+          "x": 0.04,
+          "y": 0.21,
+          "width": 0.92,
+          "height": 0.58
+        },
+        "fit": "cover",
+        "zoom": 2,
+        "alignX": 0.5,
+        "alignY": 0,
+        "offsetX": 0,
+        "offsetY": 0,
+        "border": {
+          "width": 0,
+          "color": "#b7c5ff"
+        }
+      },
+      "bands": {
+        "top": {
+          "enabled": false,
+          "height": 0.18,
+          "color": "#28334d"
+        },
+        "bottom": {
+          "enabled": false,
+          "height": 0.16,
+          "color": "#28334d"
+        }
+      },
+      "texts": [
+        {
+          "id": "title",
+          "text": "Meu estilo sintético",
+          "font": "sans",
+          "size": 72,
+          "color": "#ffffff",
+          "align": "center",
+          "x": 0.1,
+          "y": 0.05,
+          "width": 0.8,
+          "height": 0.14
+        }
+      ],
+      "images": []
+    },
+    "aspect": 0.5625,
+    "expected": {
+      "frame": {
+        "x": 43,
+        "y": 403,
+        "width": 994,
+        "height": 1114
+      },
+      "rect": {
+        "width": 1988,
+        "height": 3534,
+        "x": -454,
+        "y": 403
+      },
+      "visible": {
+        "x": 43,
+        "y": 403,
+        "width": 994,
+        "height": 1114
+      }
+    }
+  }
+]

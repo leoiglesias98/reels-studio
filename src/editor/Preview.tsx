@@ -343,7 +343,7 @@ export function Preview({
       </div>
       <p className="viewer-note">
         Guias aproximadas, não incluídas na composição. Interfaces das redes
-        variam. Cores e antialiasing podem diferir da futura exportação FFmpeg.
+        variam. Cores e antialiasing podem diferir da exportação FFmpeg.
       </p>
     </section>
   );

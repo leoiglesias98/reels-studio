@@ -2,7 +2,7 @@
 
 ## Leitura inicial
 
-Estado da main observada: Missões 0–3 integradas, main e3dcad2 (2026-10-19). O PR #6 preserva essa base; [estado de integração](ROADMAP.md) é a referência para não confundir planejamento, branch e main.
+Estado da main observada: Missões 0–3 integradas, main d30b614 (2026-10-19), com harness integrado. Missão 4 implementada em branch própria para revisão; [estado de integração](ROADMAP.md) é a referência para não confundir planejamento, branch e main.
 
 | Responsabilidade | Entrada / contrato | Abra sob demanda |
 | --- | --- | --- |
@@ -11,10 +11,11 @@ Estado da main observada: Missões 0–3 integradas, main e3dcad2 (2026-10-19). 
 | Composição | src/editor/model.ts → scene.ts → paint.ts; history/useEditor | [Contrato de coordenadas e equivalência](EDITOR_MODEL.md) |
 | Modelos e sessão durável | src/presets → src-tauri/src/persistence.rs → media-core::composition/storage | [SQLite, esquema e recuperação](PERSISTENCE.md), [relatório da Missão 3](MISSION_3_REPORT.md) |
 | Autorização nativa | build.rs, permissions, capabilities, tauri.conf.json | [Fronteiras](SECURITY.md), skill security-auditor |
+| Exportação e fila | src/export → src-tauri/src/export.rs → media-core::render/queue | [Contrato de exportação](EXPORT.md), [relatório M4](MISSION_4_REPORT.md) |
 | QA/harness | scripts/qa.mjs, repository-checks.mjs, CI | [Comandos e resultados](ACCEPTANCE.md), [skills](SKILLS.md) |
 | Estado/decisões | ROADMAP.md, DECISIONS.md, relatório de cada missão | [Retomada](ROADMAP.md#retomada-de-tarefas) |
 
-A main mantém catálogo/edição em memória durante o uso, PNG/JPEG autorizados e FFprobe local, com modelos e sessão durável em SQLite bundled. O banco guarda composições e imagens validadas, nunca os vídeos originais. Restauração revalida referências e exige reanálise. Exportação/fila permanecem futuras. Model/UI/processamento são fronteiras diferentes; os testes do browser usam IPC simulado, não host Windows.
+A main mantém catálogo/edição em memória durante o uso, PNG/JPEG autorizados e FFprobe local, com modelos e sessão durável em SQLite bundled. O banco guarda composições e imagens validadas, nunca os vídeos originais. Restauração revalida referências e exige reanálise. A Missão 4 adiciona exportação/fila separadas, descritas abaixo; studio.sqlite3 e seus contratos são preservados. Model/UI/processamento são fronteiras diferentes; os testes do browser usam IPC simulado, não host Windows.
 
 ## Histórico arquitetural por missão
 
@@ -91,3 +92,25 @@ Composition v1 tem canvas, área/fit/zoom/alinhamento do vídeo, cores/faixas/bo
 `media-core::composition` valida novamente o modelo v1 no backend, inclusive chaves desconhecidas, fontes, IDs e limites. `media-core::storage` usa SQLite bundled, esquema v2 e transações para documento+imagens. `src-tauri::persistence` resolve a pasta privada, adapta operações explícitas e remapeia recursos/IDs de vídeos. O frontend nunca escolhe paths nem envia bytes ou SQL. Apenas referências de vídeos nativamente autorizados entram no snapshot da sessão.
 
 Sessão anterior é oferecida antes de liberar edição; restauração revalida referências e exige nova análise FFprobe. Modelos são independentes do lote e não gravam vídeos. Imagens utilizadas são cópias privadas validadas, reutilizáveis mesmo sem o arquivo original. [PERSISTENCE.md](PERSISTENCE.md) especifica esquema, limites, fechamento, checkpoint e recuperação. Seções anteriores descrevem o histórico das respectivas missões.
+
+## Missão 4: exportação local e fila durável
+
+`src/export` separa contrato IPC, hook de polling serial (1 s), diálogo e painel paginado. Seleção compartilha useEditor; configurações e imagens viram snapshots independentes. `src-tauri::export` autoriza destino por RFD e recebe somente IDs/composições/operações fechadas via allow-export, sem plugins genéricos.
+
+`media-core::render` calcula geometria equivalente a scene.ts, gera camadas raster com fontes locais e executa FFmpeg com argv seguro. `render::output` valida destinos/nomes, protege fontes e publica temporários próprios. `queue` usa queue.sqlite3 v1 independente do studio.sqlite3 v2 da Missão 3; `queue::runner` é o único worker, compartilhado pelo host e testes reais. Lock de processo, WAL/FULL e recursos BLOB deduplicados garantem recuperação explícita de tarefas interrompidas.
+
+```mermaid
+flowchart LR
+  UI[Seleção / editor / modelos] -->|IDs e Composition v1| IPC[Comando export_command]
+  IPC -->|Seletor nativo| DEST[Destino autorizado]
+  IPC --> QUEUE[(queue.sqlite3 v1)]
+  QUEUE --> WORKER[Um worker Rust]
+  WORKER --> GEO[Geometria e camadas PNG]
+  GEO --> FF[FFmpeg local / progresso]
+  FF --> CHECK[FFprobe valida MP4]
+  CHECK --> PUB[Publicação segura no destino]
+  QUEUE -->|Status paginado| UI
+  SESSION[(studio.sqlite3 v2)] --> UI
+```
+
+Fechamento preserva primeiro a sessão M3 e solicita parada da fila. Não há migração destrutiva dos dados M3 ou armazenamento de vídeos. [EXPORT.md](EXPORT.md) define estados, tolerâncias, perfil, filesystem, limites de Unicode, interrupção e publicação.

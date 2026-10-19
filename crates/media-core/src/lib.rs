@@ -12,16 +12,18 @@ use walkdir::{IntoIter, WalkDir};
 pub mod artwork;
 pub mod composition;
 pub mod probe;
+pub mod queue;
+pub mod render;
 pub mod storage;
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct MediaEntry {
     pub id: String,
     pub name: String,
     pub folder: String,
     pub size: u64,
 }
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct AuthorizedFile {
     pub view: MediaEntry,
     pub path: PathBuf,
@@ -100,6 +102,16 @@ pub struct SavedVideo {
     modified: Option<SystemTime>,
 }
 impl Library {
+    pub fn authorized_snapshot(&self, id: &str) -> Result<AuthorizedFile, String> {
+        self.files
+            .get(id)
+            .cloned()
+            .ok_or_else(|| "Vídeo não está autorizado na lista de trabalho.".into())
+    }
+    pub fn protected_paths(&self) -> Vec<PathBuf> {
+        self.files.values().map(|f| f.path.clone()).collect()
+    }
+
     pub fn snapshot(&self) -> Vec<SavedVideo> {
         let mut files: Vec<_> = self
             .files

@@ -48,3 +48,7 @@ As aplicações anteriores permanecem nos relatórios [Missão 1](MISSION_1_REPO
 ## Manutenção
 
 Alterar apenas a skill responsável pela regra recorrente. Atualizar name/description somente com necessidade; referências devem continuar relativas ao repositório. Novas skills exigem lacuna recorrente comprovada, revisão de origem/licença, benefício e ausência de duplicação. Presença em marketplace, popularidade ou promessa de economia não bastam. Fontes externas são referências, não autorização para executar scripts, mudar stack, publicar ou delegar.
+
+## Aplicação na Missão 4
+
+As seis skills foram relidas conforme pedido; não exigem delegação/aprovação extra. Architecture-guardian orientou separação render/output/queue/IPC e banco independente; video-processing orientou perfil, geometria e testes do MP4 real; security-auditor orientou argv, grants de destino, proteção de fontes, cancelamento e revisão de dependências. UI-ux-designer orientou seleção compartilhada/diálogo/fila responsiva; qa-automation preservou regressões e harness com renderer real e CI Windows; project-memory atualizou estado d30b614, decisões, contrato e [relatório](MISSION_4_REPORT.md). A restrição antiga de renderização na missão de harness foi substituída pelo escopo explicitamente autorizado da Missão 4 na skill video-processing, sem ampliar para Missão 5.

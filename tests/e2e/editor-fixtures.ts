@@ -124,6 +124,27 @@ export async function mockEditorDesktop(
         ) => {
           if (command === "plugin:event|listen") return 1;
           if (command === "plugin:event|unlisten") return;
+          if (command === "export_command") {
+            const bridge = (
+              window as unknown as {
+                testExport?: (request: unknown) => Promise<unknown>;
+              }
+            ).testExport;
+            if (bridge) return bridge(args.request);
+            if (args.request?.op === "status")
+              return {
+                overview: {
+                  jobs: [],
+                  total: 0,
+                  finished: 0,
+                  waiting: 0,
+                  interrupted: 0,
+                  active: null,
+                },
+                error: null,
+              };
+            return null;
+          }
           if (command === "storage_command") {
             const bridge = (
               window as unknown as {

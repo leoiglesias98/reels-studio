@@ -17,6 +17,15 @@ jobs:
       - run: npm ci
       - run: npm run qa -- --suite web
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable branch snapshot
+        with:
+          toolchain: stable
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.cargo/registry
+            crates/media-core/target
+          key: frontend-render-${{ runner.os }}-${{ hashFiles('crates/media-core/Cargo.lock') }}
       - run: npx playwright install --with-deps chromium
       - run: npm run qa -- --suite e2e
   media-core:
@@ -40,6 +49,17 @@ jobs:
           restore-keys: core-${{ runner.os }}-${{ steps.rust.outputs.cachekey }}-
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: npm run qa -- --suite rust
+      - name: Export and fully decode project-generated synthetic MP4
+        run: cargo run --locked --manifest-path crates/media-core/Cargo.toml --example synthetic_export
+      - name: Publish synthetic export evidence only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: mission-4-synthetic-linux
+          path: |
+            work/mission4-evidence/synthetic.mp4
+            work/mission4-evidence/metadata.json
+          if-no-files-found: error
+          retention-days: 3
   desktop-check:
     runs-on: windows-latest
     steps:
@@ -67,6 +87,17 @@ jobs:
         run: ./scripts/install-ci-ffmpeg.ps1
       - run: npm run qa -- --suite rust
       - run: npm run qa -- --suite desktop
+      - name: Export and fully decode synthetic MP4 on Windows
+        run: cargo run --locked --manifest-path crates/media-core/Cargo.toml --example synthetic_export
+      - name: Publish synthetic Windows export evidence only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: mission-4-synthetic-windows
+          path: |
+            work/mission4-evidence/synthetic.mp4
+            work/mission4-evidence/metadata.json
+          if-no-files-found: error
+          retention-days: 3
   security:
     runs-on: ubuntu-latest
     steps:

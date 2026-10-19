@@ -52,6 +52,7 @@ export const presetClient: PresetClient = {
       closing = true;
       try {
         await save();
+        await invoke("export_command", { request: { op: "shutdown" } });
         await window.destroy();
       } catch {
         closing = false;

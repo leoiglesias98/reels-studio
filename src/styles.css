@@ -884,8 +884,10 @@ video:focus-visible {
   width: 100%;
   height: 100%;
 }
+/* Keep the one decoding source in the viewport. Chromium can expose readyState=4
+   yet return a transparent frame for an offscreen paused video. Canvas is the visible preview. */
 .composition-source {
-  position: absolute;
+  position: fixed;
   left: 0;
   top: 0;
   width: 1px;
@@ -1277,3 +1279,35 @@ video:focus-visible {
     padding: 14px;
   }
 }
+
+/* Local export flow: shared selection, persistent queue and real progress. */
+.export-toolbar { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:18px; margin:20px 0; border:1px solid var(--line, #343542); border-radius:16px; background: #20212b; }
+.export-toolbar > div { margin-right:auto; display:grid; gap:5px; }
+.export-toolbar > div span { color:#b2b2c5; font-size:.8rem; }
+.video-select { display:flex; align-items:center; gap:8px; padding:14px 0 6px; font-size:.8rem; color:#cac5ec; }
+.video-select input { width:auto; }
+.export-dialog { width:min(640px, calc(100vw - 32px)); max-height:90vh; overflow:auto; }
+.export-dialog p { line-height:1.6; }
+.export-dialog label { display:grid; gap:8px; margin:16px 0; }
+.export-dialog input, .export-dialog select { width:100%; min-width:0; }
+.queue-heading, .queue-job-title { display:flex; justify-content:space-between; align-items:center; gap:18px; }
+.queue-heading p, .queue-job p { color:#b5b4c9; line-height:1.6; }
+.queue-counts { display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; margin:24px 0; }
+.queue-counts > div { padding:22px 16px; border:1px solid #343542; border-radius:14px; background:#20212b; display:grid; gap:8px; }
+.queue-counts strong { font-size:2rem; color:#d9caff; }
+.queue-counts span { font-size:.8rem; color:#bbb8cc; }
+.queue-total { display:grid; gap:12px; margin:22px 0; }
+.export-queue progress { width:100%; accent-color:#baa0ff; height:10px; display:block; margin:10px 0; }
+.queue-list { display:grid; gap:14px; margin:24px 0; }
+.queue-job { padding:22px; background:#20212b; border:1px solid #343542; border-left:3px solid #7a6e9b; border-radius:14px; min-width:0; }
+.queue-job h3 { overflow-wrap:anywhere; margin:0; font-size:1rem; }
+.queue-job p { overflow-wrap:anywhere; font-size:.85rem; }
+.queue-job .status { white-space:normal; }
+.queue-completed { border-left-color:#8bd4ac; }
+.queue-failed { border-left-color:#e69aa9; }
+.queue-running { border-left-color:#c1a8ff; }
+.queue-job .model-actions { margin-top:16px; }
+@media(max-width:700px) { .queue-counts { grid-template-columns:repeat(2,1fr); } .queue-heading, .queue-job-title { align-items:flex-start; flex-direction:column; } .export-toolbar button { flex:1 1 auto; } }
+.queue-job .status { position:static; align-self:flex-start; border-radius:7px; padding:6px 10px; background:#303140; }
+.queue-completed .status { color:#9fe0b8; }
+.queue-failed .status { color:#f1a5b4; }

@@ -45,3 +45,7 @@ Na execução local: 100%, 99,9957% e 99,6347% das amostras atenderam ao limite 
 Reprodução do editor é testada com WebM VP8 sintético real e canvas 1080 × 1920. O contrato IPC é simulado no Playwright; seleção nativa e reprodução WebView2 no Windows exigem validação manual. A exportação futura deverá ampliar casos e tolerâncias antes de afirmar fidelidade de renderização final.
 
 Guias Shorts/Reels/TikTok são margens aproximadas definidas em scene.ts para ajudar a composição. As interfaces das redes variam com aparelho, app, legenda e controles. Confira a publicação final em cada destino; guias não são garantia universal nem são gravadas na composição.
+
+## Exportação implementada na Missão 4
+
+As seções anteriores preservam o histórico M2/M3. O motor agora existe em media-core::render, separado do modelo e da UI. Oito fixtures comuns testam geometria Rust/TS; quatro casos adicionais comparam MP4s reais do motor com paintScene sem alterar tolerâncias dos testes PNG anteriores. Texto/clipping/imagens são rasterizados no Rust; fallback complexo é recusado. Consulte [perfil, tolerâncias e limites atuais](EXPORT.md). Modelos e sessão M3 continuam usando Composition v1.

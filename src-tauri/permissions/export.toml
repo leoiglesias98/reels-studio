@@ -1,0 +1,4 @@
+[[permission]]
+identifier = "allow-export"
+description = "Renderiza registros autorizados na pasta escolhida, controla a fila privada e abre somente destinos registrados. Sem paths, shell ou filtros arbitrários."
+commands.allow = ["export_command"]

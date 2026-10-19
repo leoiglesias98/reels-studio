@@ -1,3 +1,4 @@
+mod export;
 mod persistence;
 use reels_media_core::{
     artwork::{Artwork, ArtworkCatalog},
@@ -11,6 +12,9 @@ use tauri::{Manager, State};
 
 struct Session {
     library: Mutex<Library>,
+    exports: Mutex<Arc<reels_media_core::queue::runner::Runner>>,
+    destination: Mutex<Option<reels_media_core::render::output::Destination>>,
+    destination_picker: AtomicBool,
     store: Mutex<Result<reels_media_core::storage::Store, String>>,
     artwork: Mutex<ArtworkCatalog>,
     artwork_picker: AtomicBool,
@@ -24,6 +28,11 @@ impl Default for Session {
     fn default() -> Self {
         Self {
             library: Mutex::new(Library::default()),
+            exports: Mutex::new(reels_media_core::queue::runner::Runner::new(Err(
+                "Fila ainda não inicializada.".into(),
+            ))),
+            destination: Mutex::new(None),
+            destination_picker: AtomicBool::new(false),
             store: Mutex::new(Err("Armazenamento ainda não inicializado.".into())),
             artwork: Mutex::new(ArtworkCatalog::default()),
             artwork_picker: AtomicBool::new(false),
@@ -111,6 +120,8 @@ async fn import_next(session: State<'_, Arc<Session>>) -> Result<ImportBatch, St
         if batch.done {
             *scanner = None;
         }
+        drop(library);
+        export::protect_library(&session);
         Ok(batch)
     })
     .await
@@ -189,6 +200,12 @@ pub fn run() {
                 .lock()
                 .map_err(|_| "Falha ao iniciar armazenamento")? =
                 persistence::initialize(app.handle());
+            *state.exports.lock().map_err(|_| "Fila indisponível")? =
+                reels_media_core::queue::runner::Runner::new(
+                    persistence::data_dir(app.handle()).and_then(|dir| {
+                        reels_media_core::queue::QueueStore::open(&dir.join("queue.sqlite3"))
+                    }),
+                );
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -198,7 +215,8 @@ pub fn run() {
             analyze_video,
             remove_video,
             import_artwork,
-            persistence::storage_command
+            persistence::storage_command,
+            export::export_command
         ])
         .register_asynchronous_uri_scheme_protocol("artwork", |context, request, responder| {
             let session = context.app_handle().state::<Arc<Session>>().inner().clone();
