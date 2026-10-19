@@ -147,7 +147,7 @@ studio v2, Session v1 e queue v1 permanecem. [Compatibilidade](PERSISTENCE.md).
 
 ```mermaid
 flowchart LR
-  Pointer[Ponteiro / teclado / campos] --> Gesture[Manipulation: draft transitório por rAF]
+  Pointer[Ponteiro / teclado / campos] --> Gesture[LayerOverlay: draft transitório por rAF]
   Gesture -->|pointerup: 1 commit| History[Histórico e autosave M3]
   History --> Model[Composition v2 / v1 compatível]
   Fonts[TTFs e avanços versionados] --> Layout[Layout TS e Rust]

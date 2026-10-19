@@ -9,7 +9,7 @@ import {
 import type { Item, LibraryClient } from "../library/types";
 import { formatDuration } from "../library/types";
 import { fitSafeArea, replaceLayer } from "./manipulation";
-import { Manipulation } from "./Manipulation";
+import { LayerOverlay } from "./LayerOverlay";
 import { FONT_FAMILIES } from "./model";
 import type { Artwork, ArtworkClient, Composition } from "./model";
 import { buildScene, safeRect, SAFE_PROFILES } from "./scene";
@@ -277,7 +277,7 @@ export function Preview({
           </svg>
         )}
         {onChange && (
-          <Manipulation
+          <LayerOverlay
             config={visual}
             assets={assets}
             selected={selected}

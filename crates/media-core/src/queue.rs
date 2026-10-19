@@ -57,9 +57,18 @@ pub struct Overview {
     pub interrupted: i64,
     pub active: Option<JobView>,
 }
+/// Explicit unlock matters on Unix: a fork child can temporarily share the open
+/// file description even with CLOEXEC, retaining flock after the owner closes it.
+struct QueueLock(File);
+impl Drop for QueueLock {
+    fn drop(&mut self) {
+        let _ = self.0.unlock();
+    }
+}
 pub struct QueueStore {
+    // Fields drop in declaration order: close SQLite before releasing ownership.
     conn: Connection,
-    _lock: File,
+    _lock: QueueLock,
 }
 fn json<T: Serialize>(v: &T) -> Result<String, String> {
     serde_json::to_string(v).map_err(|_| "Dados da fila não puderam ser serializados.".into())
@@ -98,6 +107,7 @@ impl QueueStore {
         lock.try_lock().map_err(|_| {
             "Outra instância controla a fila. Feche-a antes de exportar nesta instância."
         })?;
+        let lock = QueueLock(lock);
         let mut conn = Connection::open(path).map_err(db)?;
         conn.busy_timeout(Duration::from_secs(5)).map_err(db)?;
         let version: i64 = conn

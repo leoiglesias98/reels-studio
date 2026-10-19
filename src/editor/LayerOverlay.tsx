@@ -3,7 +3,7 @@ import type { PointerEvent } from "react";
 import type { Artwork, Composition } from "./model";
 import { layerBox, replaceLayer, transformLayer } from "./manipulation";
 import type { Layer } from "./manipulation";
-export function Manipulation({
+export function LayerOverlay({
   config,
   assets,
   selected,

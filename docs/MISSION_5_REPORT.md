@@ -179,3 +179,40 @@ conservadoras de altura; antialiasing e compressão continuam com tolerâncias m
 Próxima ação: conferir head/PR/CI reais; investigar qualquer falha antes da entrega.
 Depois da revisão, proprietário valida GUI/hardware com as instruções acima.
 Não integrar PR automaticamente, não alterar privacidade e não iniciar Missão 6.
+
+
+## Primeira execução CI e correções verificáveis
+
+Head 1013f08, [Foundation 39343325766](https://github.com/leoiglesias98/reels-studio/actions/runs/39343325766):
+frontend e segurança aprovados; media-core e desktop-check falharam. O
+[empacotamento 39343259981](https://github.com/leoiglesias98/reels-studio/actions/runs/39343259981)
+também falhou; não gerou pacote utilizável.
+
+- Windows: TypeScript escolheu `manipulation.ts` ao resolver o componente
+  `Manipulation.tsx` em filesystem sem distinção de caixa. Componente renomeado
+  para **LayerOverlay.tsx**, com basename distinto. Harness agora recusa colisões
+  equivalentes `.ts/.tsx` também no Linux e publica códigos de erro TypeScript
+  sanitizados no diagnóstico desktop. Não altera paths/permissões do produto.
+- Linux: teste histórico de reabrir fila falhou após drop do owner. Novo teste
+  determinístico mantém um filho forkado vivo antes de exec: antes da correção,
+  reabertura falha com “Outra instância controla a fila”; depois, passa. CLOEXEC
+  só fecha no exec, e fechar a cópia do FD do pai pode deixar o flock no filho.
+  **QueueLock libera explicitamente o lock após fechar SQLite**, inclusive ao
+  falhar abertura, sem liberar lock de outra instância. Teste original mantido,
+  sem serializar suite, retries, aumento de timeout ou remoção de expectativa.
+  Teste de fork usa somente chamadas libc async-signal-safe no filho e o recolhe
+  antes das asserções. É específico Linux: total passa a 41 nativos no Linux,
+  permanecendo 40 no Windows, com todos os testes aplicáveis executados.
+
+Revisão adicional de desempenho, separada do cenário normal: oito caixas mínimas
+com 1.200 caracteres cada (overflow avisado e exportação recusada), 20 pinturas
+no Chromium Linux: mediana 7,3 ms, p95 13,9 ms; primeiro layout 9,2 ms. Isso mede
+submissão Canvas, sem I/O/GPU concluída. Não é evidência no PC i5 do proprietário.
+A implementação não adiciona bibliotecas/serviços para otimização especulativa.
+
+Após essas correções, verificações locais executadas novamente: web (59 React,
+lint, TypeScript/build e distribuição) aprovado; Rust **41/41** Linux aprovado;
+Playwright completo **24/24** aprovado; harness atualizado **13/13** aprovado e
+checagem do repositório aprovada. O teste determinístico de herança do lock teve
+falha antes e aprovação depois. Não há alteração de schema, dependência ou perfil
+FFmpeg nessa correção. A próxima execução CI deve confirmar Windows e pacote.

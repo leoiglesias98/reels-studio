@@ -111,7 +111,7 @@ export function failureDiagnostics(root, id, log, env = process.env) {
       text = stripVTControlCharacters(limitedRead(log, 8 * 1024 * 1024))
         .split("\n")
         .filter((line) =>
-          /^(?:\s*(?:error(?:\[|:|\s)|Error:|TypeError:|ReferenceError:|SyntaxError:|Caused by:|npm error|test result:|failures:|.*panicked at\b|.*\bFAILED\b))/.test(
+          /^(?:\s*(?:error(?:\[|:|\s)|Error:|TypeError:|ReferenceError:|SyntaxError:|Caused by:|npm error|[^\n]*\(\d+,\d+\): error TS\d+:|test result:|failures:|.*panicked at\b|.*\bFAILED\b))/.test(
             line,
           ),
         )

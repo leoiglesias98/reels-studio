@@ -835,3 +835,41 @@ async fn wrapped_overflow_and_outside_canvas_fail_before_publication() {
         assert!(source.exists());
     }
 }
+
+#[cfg(target_os = "linux")]
+#[test]
+fn queue_drop_unlocks_even_while_a_fork_child_inherits_the_descriptor() {
+    let dir = Temp::new();
+    let db = dir.0.join("queue.sqlite3");
+    let store = QueueStore::open(&db).unwrap();
+    let mut pipe = [0; 2];
+    // Deterministic fork->exec window. Child uses only async-signal-safe libc calls.
+    assert_eq!(unsafe { libc::pipe(pipe.as_mut_ptr()) }, 0);
+    let pid = unsafe { libc::fork() };
+    assert!(pid >= 0);
+    if pid == 0 {
+        unsafe {
+            libc::close(pipe[1]);
+            let mut byte = 0u8;
+            libc::read(pipe[0], &mut byte as *mut u8 as *mut libc::c_void, 1);
+            libc::_exit(0);
+        }
+    }
+    unsafe {
+        libc::close(pipe[0]);
+    }
+    drop(store);
+    let reopened = QueueStore::open(&db);
+    // Release/reap before asserting, including on the unfixed error path.
+    unsafe {
+        let byte = 1u8;
+        libc::write(pipe[1], &byte as *const u8 as *const libc::c_void, 1);
+        libc::close(pipe[1]);
+        libc::waitpid(pid, std::ptr::null_mut(), 0);
+    }
+    assert!(
+        reopened.is_ok(),
+        "Queue owner dropped but inherited descriptor retained lock: {:?}",
+        reopened.err()
+    );
+}
