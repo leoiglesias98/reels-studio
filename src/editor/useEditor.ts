@@ -141,6 +141,40 @@ export function useEditor(items: Item[], artwork: ArtworkClient) {
     message,
     importing,
     artwork,
+    loadComposition: (value: unknown, images: Artwork[]) => {
+      const config = validateComposition(value);
+      const checked = images.map(validateArtwork);
+      const available = {
+        ...assets,
+        ...Object.fromEntries(checked.map((a) => [a.id, a])),
+      };
+      if (config.images.some((i) => !available[i.assetId]))
+        throw new Error("Imagem do modelo ausente.");
+      setAssets(available);
+      change(config);
+    },
+    hydrate: (
+      document: { draft: Composition; applied: Record<string, Composition> },
+      images: Artwork[],
+      selection: string[],
+      active: string | null,
+      ids: string[],
+    ) => {
+      const checked = images.map(validateArtwork);
+      setAssets((old) => ({
+        ...old,
+        ...Object.fromEntries(checked.map((a) => [a.id, a])),
+      }));
+      seen.current = new Set(ids);
+      setHistory({ past: [], current: document, future: [] });
+      setSelected(new Set(selection));
+      setActiveId(active);
+      setMode("draft");
+      setMessage(
+        "Sessão restaurada. Analise os vídeos novamente antes de visualizar/aplicar.",
+      );
+    },
+    activeId,
     change,
     applySelected,
     toggle,

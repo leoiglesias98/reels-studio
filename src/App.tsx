@@ -1,4 +1,8 @@
 import { useState } from "react";
+import { presetClient as desktopPresets } from "./presets/client";
+import type { PresetClient } from "./presets/client";
+import { usePresets } from "./presets/usePresets";
+import { Models, SessionStatus } from "./presets/Models";
 import { Panel } from "./components/Panel";
 import { Library } from "./library/Library";
 import { useLibrary } from "./library/useLibrary";
@@ -18,9 +22,15 @@ type Page = (typeof pages)[number];
 export function App({
   client = desktopClient,
   artworkClient = desktopArtwork,
-}: { client?: LibraryClient; artworkClient?: ArtworkClient } = {}) {
+  presetsClient = desktopPresets,
+}: {
+  client?: LibraryClient;
+  artworkClient?: ArtworkClient;
+  presetsClient?: PresetClient;
+} = {}) {
   const library = useLibrary(client);
   const editor = useEditor(library.items, artworkClient);
+  const presets = usePresets(editor, library, presetsClient);
   const [page, setPage] = useState<Page>("Estúdio");
   return (
     <div className="app">
@@ -73,7 +83,7 @@ export function App({
               : undefined
           }
         >
-          <div className="eyebrow">REELS STUDIO / MISSÃO 2</div>
+          <div className="eyebrow">REELS STUDIO / MISSÃO 3</div>
           <h1>{page}</h1>
           <p className="intro">
             {page === "Estúdio"
@@ -84,102 +94,109 @@ export function App({
                   ? "Acompanhe cada etapa das suas exportações."
                   : "Uma base privada para o seu fluxo de trabalho."}
           </p>
-          {page === "Estúdio" && library.items.length > 0 ? (
-            <Editor
-              items={library.items}
-              client={client}
-              state={editor}
-              onLibrary={() => setPage("Biblioteca")}
-            />
-          ) : page === "Estúdio" ? (
-            <>
-              <div className="hero">
-                <div>
-                  <span className="badge">SUA PRÓXIMA CRIAÇÃO COMEÇA AQUI</span>
-                  <h2>
-                    Crie em escala.
-                    <br />
-                    <em>Mantenha o controle.</em>
-                  </h2>
-                  <p>
-                    Importe seus vídeos e analise cada detalhe.
-                    <br />
-                    Tudo acontece no seu computador.
-                  </p>
-                  <button
-                    className="primary"
-                    disabled={!client.available || !!library.busy}
-                    onClick={() => {
-                      setPage("Biblioteca");
-                      void library.importVideos(false);
-                    }}
-                  >
-                    Importar vídeos
-                  </button>
-                </div>
-                <div className="frame-art" aria-hidden="true">
-                  <div className="frame back" />
-                  <div className="frame front">
-                    <span>9:16</span>
-                    <div className="play">▷</div>
-                    <div className="lines">
-                      ━━━━
+          {presetsClient.available && <SessionStatus state={presets} />}
+          <div inert={presets.initializing || presets.sessionChoice}>
+            {page === "Estúdio" && <Models state={presets} />}
+            {page === "Estúdio" &&
+            (library.items.length > 0 || !!presets.activeModel) ? (
+              <Editor
+                items={library.items}
+                client={client}
+                state={editor}
+                onLibrary={() => setPage("Biblioteca")}
+              />
+            ) : page === "Estúdio" ? (
+              <>
+                <div className="hero">
+                  <div>
+                    <span className="badge">
+                      SUA PRÓXIMA CRIAÇÃO COMEÇA AQUI
+                    </span>
+                    <h2>
+                      Crie em escala.
                       <br />
-                      ━━━
+                      <em>Mantenha o controle.</em>
+                    </h2>
+                    <p>
+                      Importe seus vídeos e analise cada detalhe.
+                      <br />
+                      Tudo acontece no seu computador.
+                    </p>
+                    <button
+                      className="primary"
+                      disabled={!client.available || !!library.busy}
+                      onClick={() => {
+                        setPage("Biblioteca");
+                        void library.importVideos(false);
+                      }}
+                    >
+                      Importar vídeos
+                    </button>
+                  </div>
+                  <div className="frame-art" aria-hidden="true">
+                    <div className="frame back" />
+                    <div className="frame front">
+                      <span>9:16</span>
+                      <div className="play">▷</div>
+                      <div className="lines">
+                        ━━━━
+                        <br />
+                        ━━━
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-              <div className="grid">
-                <Panel title="01 / Biblioteca">
-                  <p>Comece com seus arquivos locais.</p>
-                  <button
-                    className="link"
-                    onClick={() => setPage("Biblioteca")}
-                  >
-                    Explorar biblioteca →
-                  </button>
-                </Panel>
-                <Panel title="02 / Fila de exportação">
-                  <p>Nenhuma tarefa em processamento.</p>
-                  <button className="link" onClick={() => setPage("Fila")}>
-                    Ver fila →
-                  </button>
-                </Panel>
-              </div>
-            </>
-          ) : page === "Biblioteca" ? (
-            <Library state={library} />
-          ) : page === "Configurações" ? (
-            <Panel title="Privacidade por padrão">
-              <dl>
-                <dt>Armazenamento</dt>
-                <dd>Sem persistência nesta versão</dd>
-                <dt>Conexões externas do aplicativo</dt>
-                <dd>Nenhum serviço online integrado</dd>
-                <dt>Processamento de mídia</dt>
-                <dd>
-                  FFprobe local para análise · FFmpeg de renderização ainda não
-                  integrado
-                </dd>
-              </dl>
-              <p className="muted">
-                As preferências editáveis serão adicionadas quando houver
-                funções configuráveis.
-              </p>
-            </Panel>
-          ) : (
-            <Panel title="Nenhuma exportação na fila">
-              <div className="empty-icon" aria-hidden="true">
-                ☷
-              </div>
-              <p>
-                O processamento e a fila persistente serão implementados em uma
-                missão futura.
-              </p>
-              <button disabled>Exportar · indisponível</button>
-            </Panel>
-          )}
+                <div className="grid">
+                  <Panel title="01 / Biblioteca">
+                    <p>Comece com seus arquivos locais.</p>
+                    <button
+                      className="link"
+                      onClick={() => setPage("Biblioteca")}
+                    >
+                      Explorar biblioteca →
+                    </button>
+                  </Panel>
+                  <Panel title="02 / Fila de exportação">
+                    <p>Nenhuma tarefa em processamento.</p>
+                    <button className="link" onClick={() => setPage("Fila")}>
+                      Ver fila →
+                    </button>
+                  </Panel>
+                </div>
+              </>
+            ) : page === "Biblioteca" ? (
+              <Library state={library} />
+            ) : page === "Configurações" ? (
+              <Panel title="Privacidade por padrão">
+                <dl>
+                  <dt>Armazenamento</dt>
+                  <dd>SQLite local: modelos, recursos e última sessão</dd>
+                  <dt>Conexões externas do aplicativo</dt>
+                  <dd>Nenhum serviço online integrado</dd>
+                  <dt>Processamento de mídia</dt>
+                  <dd>
+                    FFprobe local para análise · FFmpeg de renderização ainda
+                    não integrado
+                  </dd>
+                </dl>
+                <p className="muted">
+                  As preferências editáveis serão adicionadas quando houver
+                  funções configuráveis.
+                </p>
+              </Panel>
+            ) : (
+              <Panel title="Nenhuma exportação na fila">
+                <div className="empty-icon" aria-hidden="true">
+                  ☷
+                </div>
+                <p>
+                  O processamento e a fila persistente serão implementados em
+                  uma missão futura.
+                </p>
+                <button disabled>Exportar · indisponível</button>
+              </Panel>
+            )}
+          </div>
           <footer>
             <span>
               <span className="dot" /> Ambiente local e privado

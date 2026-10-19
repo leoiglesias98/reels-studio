@@ -112,7 +112,29 @@ export async function mockEditorDesktop(
     Object.defineProperty(window, "isTauri", { value: true });
     Object.defineProperty(window, "__TAURI_INTERNALS__", {
       value: {
-        invoke: async (command: string, args: { id?: string }) => {
+        metadata: {
+          currentWindow: { label: "main" },
+          currentWebview: { label: "main" },
+        },
+        transformCallback: () => 1,
+        unregisterCallback: () => {},
+        invoke: async (
+          command: string,
+          args: { id?: string; request?: { op: string } },
+        ) => {
+          if (command === "plugin:event|listen") return 1;
+          if (command === "plugin:event|unlisten") return;
+          if (command === "storage_command") {
+            const bridge = (
+              window as unknown as {
+                testStore?: (request: unknown) => Promise<unknown>;
+              }
+            ).testStore;
+            if (bridge) return bridge(args.request);
+            if (args.request?.op === "list")
+              return { models: [], hasSession: false };
+            return null;
+          }
           if (command === "probe_status")
             return { available: true, message: "ffprobe · mídia sintética" };
           if (command === "begin_import") return true;

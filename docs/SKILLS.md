@@ -34,3 +34,16 @@ As seis compartilham um processo genérico; ainda não especificam casos de test
 | qa-automation | preservação dos testes anteriores, regressão StrictMode, testes de lote/histórico e Playwright/equivalência |
 | project-memory | decisões, arquitetura, segurança, roadmap, especificação do modelo, relatório e screenshot não sensível |
 | video-processing | geometria reproduzível e comparação Canvas/FFmpeg com limites explícitos de texto/cor/decodificação |
+
+## Aplicação na Missão 3
+
+As seis SKILL.md foram relidas e permanecem legíveis/compatíveis. Nenhuma exige delegação ou aprovação extra.
+
+| Skill | Evidência concreta |
+| --- | --- |
+| architecture-guardian | armazenamento isolado no núcleo, adaptador Tauri, modelo v1 preservado e migrações versionadas |
+| ui-ux-designer | biblioteca recolhível, busca/páginas, preview antes de aplicar, diálogos de confirmação e status real de sessão |
+| security-auditor | SQL parametrizado, IPC sem paths, validação dupla, BLOBs raster revalidados e exclusão de bancos/sidecars do Git |
+| qa-automation | bancos temporários reais, reabertura/migração/falhas, testes React e Playwright com comparação exata do caso sintético salvo |
+| project-memory | decisões, instruções de recuperação, arquitetura/segurança/roadmap, relatório e screenshot sintético |
+| video-processing | configuração de enquadramento/texto/logo preservada, geometria/FFmpeg de referência mantidos; nenhuma renderização antecipada |

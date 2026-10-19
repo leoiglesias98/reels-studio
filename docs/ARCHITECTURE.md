@@ -61,3 +61,11 @@ O módulo src/editor separa modelo/validação (`model.ts`), geometria em pixels
 Um novo comando `import_artwork` abre seletor nativo e retorna somente ID/nome/dimensões/tamanho/MIME após validação pelo ArtworkCatalog em media-core. O protocolo `artwork` serve apenas IDs autorizados em PNG/JPEG, sem scope de filesystem global. Leitura de imagens tem fila assíncrona e limite próprio de duas operações, independente das leituras parciais de vídeo.
 
 Composition v1 tem canvas, área/fit/zoom/alinhamento do vídeo, cores/faixas/borda, textos e IDs de imagens. Configuração aplicada por vídeo e draft são separados; não existe exportação de mídia, banco ou preset. O plano reproduzível em pixels é a fronteira proposta para o futuro motor FFmpeg. [EDITOR_MODEL.md](EDITOR_MODEL.md) define coordenadas, ordem de desenho, clipping, fontes, histórico e testes de equivalência com suas limitações.
+
+## Missão 3: modelos e sessão durável
+
+`src/presets` contém contrato IPC tipado, validação de sessão, hook de gravação serializada/debounce e biblioteca de modelos/diálogos. `useEditor` expõe hidratação e carregamento de configuração validada com recursos; `useLibrary` recebe registros restaurados como pendentes de análise. Importação, scene/painter e contrato de exportação futuro permanecem separados.
+
+`media-core::composition` valida novamente o modelo v1 no backend, inclusive chaves desconhecidas, fontes, IDs e limites. `media-core::storage` usa SQLite bundled, esquema v2 e transações para documento+imagens. `src-tauri::persistence` resolve a pasta privada, adapta operações explícitas e remapeia recursos/IDs de vídeos. O frontend nunca escolhe paths nem envia bytes ou SQL. Apenas referências de vídeos nativamente autorizados entram no snapshot da sessão.
+
+Sessão anterior é oferecida antes de liberar edição; restauração revalida referências e exige nova análise FFprobe. Modelos são independentes do lote e não gravam vídeos. Imagens utilizadas são cópias privadas validadas, reutilizáveis mesmo sem o arquivo original. [PERSISTENCE.md](PERSISTENCE.md) especifica esquema, limites, fechamento, checkpoint e recuperação. Seções anteriores descrevem o histórico das respectivas missões.
