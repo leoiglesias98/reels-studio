@@ -1,9 +1,9 @@
-# FFprobe local no Windows
+# FFmpeg e FFprobe locais no Windows
 
 FFprobe acompanha as distribuições FFmpeg. Não é necessário pagar, criar conta ou enviar vídeos a servidores. O Reels Studio não inclui nem baixa executáveis de mídia.
 
 1. Parta do site oficial https://ffmpeg.org/download.html e escolha um provedor Windows referenciado por ele. Revise a origem, a versão, os checksums publicados e a licença da distribuição escolhida antes de executá-la. Não use executáveis enviados junto de vídeos.
-2. Extraia os arquivos em uma pasta local de ferramentas sob seu controle, como `C:\Tools\ffmpeg`. A pasta `bin` deve conter `ffprobe.exe`; `ffmpeg.exe` também é necessário para os testes sintéticos, mas a aplicação nesta missão executa apenas FFprobe.
+2. Extraia os arquivos em uma pasta local de ferramentas sob seu controle, como `C:\Tools\ffmpeg`. A pasta `bin` deve conter `ffprobe.exe`; `ffmpeg.exe` é necessário para exportação e testes sintéticos. A distribuição precisa incluir libx264 e AAC.
 3. No Windows, em «Editar as variáveis de ambiente da sua conta», adicione `C:\Tools\ffmpeg\bin` ao PATH do usuário. Preserve as entradas existentes e não inclua pastas temporárias ou de mídias não confiáveis.
 4. Feche e reabra o terminal e o Reels Studio. Confira:
 
@@ -28,4 +28,8 @@ Redes UNC, URLs, playlists e links simbólicos não são aceitos. Unidades mapea
 
 ## Testes
 
-`cargo test --locked --manifest-path crates/media-core/Cargo.toml` gera duas mídias pequenas com filtros `lavfi`, testa análise real e remove apenas os diretórios temporários criados pelo teste. Não forneça vídeos pessoais; nenhuma mídia é versionada. No CI Ubuntu, FFmpeg é instalado pelo apt; no Windows, pelo Chocolatey do runner. Isso é preparação de teste, não instalação automática do produto. A redistribuição futura de FFmpeg exigirá revisão de licença específica do build.
+`cargo test --locked --manifest-path crates/media-core/Cargo.toml` gera duas mídias pequenas com filtros `lavfi`, testa análise real e remove apenas os diretórios temporários criados pelo teste. Não forneça vídeos pessoais; nenhuma mídia é versionada. No CI Ubuntu, FFmpeg é instalado pelo apt; no Windows, por ZIP portátil Gyan com versão e SHA-256 fixos, TLS, retries e extração seletiva em scripts/install-ci-ffmpeg.ps1. Isso é preparação de teste, não instalação automática do produto. A redistribuição futura de FFmpeg exigirá revisão de licença específica do build.
+
+## Exportação da Missão 4
+
+Na Fila, use Verificar FFmpeg / FFprobe para conferir ambos os executáveis e encoders. Escolha pasta NTFS local com espaço livre; FAT/exFAT não oferecem a estratégia de publicação segura adotada. Use a mesma distribuição para ambos. O aplicativo não oferece filtros/comandos personalizados, não executa binários vindos de presets e não altera antivírus ou políticas do Windows. [Fluxo, recuperação e limitações](EXPORT.md).

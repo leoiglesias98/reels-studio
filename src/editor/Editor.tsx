@@ -121,8 +121,8 @@ export function Editor({
             </div>
           )}
           <p className="export-note">
-            Composição de pré-visualização. Salve seu estilo em Meus modelos. A
-            exportação será implementada em missão futura.
+            Confira a composição, salve seu estilo em Meus modelos e use Exportar selecionados.
+            A fila recebe uma cópia dos ajustes; originais permanecem intactos.
           </p>
         </div>
         <section className="editor-batch" aria-label="Vídeos do lote">

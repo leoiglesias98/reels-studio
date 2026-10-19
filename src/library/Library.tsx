@@ -7,7 +7,19 @@ const labels = {
   ready: "Analisado",
   error: "Erro",
 };
-export function Library({ state }: { state: LibraryState }) {
+export function Library({
+  state,
+  selection,
+  toggle,
+  exportVideo,
+  canExport = false,
+}: {
+  state: LibraryState;
+  selection?: Set<string>;
+  toggle?(id: string): void;
+  exportVideo?(id: string): void;
+  canExport?: boolean;
+}) {
   const { items, busy, diagnostic, client, selected, setSelected } = state;
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
@@ -194,6 +206,18 @@ export function Library({ state }: { state: LibraryState }) {
                   {labels[item.status]}
                 </span>
               </div>
+              {toggle && (
+                <label className="video-select">
+                  <input
+                    type="checkbox"
+                    checked={selection?.has(item.id) ?? false}
+                    disabled={item.status !== "ready"}
+                    onChange={() => toggle(item.id)}
+                    aria-label={`Selecionar ${item.name} para exportar`}
+                  />{" "}
+                  Selecionar para exportar
+                </label>
+              )}
               <h2 title={item.name}>{item.name}</h2>
               <p className="file-folder" title={item.folder}>
                 {item.folder}
@@ -219,6 +243,16 @@ export function Library({ state }: { state: LibraryState }) {
               )}
               {item.error && <p className="file-error">{item.error}</p>}
               <div className="card-actions">
+                {exportVideo && (
+                  <button
+                    className="link"
+                    aria-label={`Exportar ${item.name}`}
+                    disabled={!canExport || item.status !== "ready"}
+                    onClick={() => exportVideo(item.id)}
+                  >
+                    Exportar
+                  </button>
+                )}
                 <button
                   className="link"
                   aria-label={`Pré-visualizar ${item.name}`}

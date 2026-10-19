@@ -1,13 +1,13 @@
 ---
 name: video-processing
-description: Acione ao mudar FFprobe/FFmpeg, metadados, proporções, geometria, formatos/recursos de mídia ou equivalência entre prévia e futura exportação.
+description: Acione ao mudar FFprobe/FFmpeg, metadados, proporções, geometria, formatos/recursos de mídia ou equivalência entre prévia e exportação.
 ---
 
 # video-processing
 
 ## Quando usar
 
-Acione ao mudar FFprobe/FFmpeg, metadados, proporções, geometria, formatos/recursos de mídia ou equivalência entre prévia e futura exportação. As regras comuns permanecem em [AGENTS.md](../../../AGENTS.md); abra apenas referências pertinentes.
+Acione ao mudar FFprobe/FFmpeg, metadados, proporções, geometria, formatos/recursos de mídia ou equivalência entre prévia e exportação. As regras comuns permanecem em [AGENTS.md](../../../AGENTS.md); abra apenas referências pertinentes.
 
 ## Procedimento
 
@@ -18,7 +18,7 @@ Acione ao mudar FFprobe/FFmpeg, metadados, proporções, geometria, formatos/rec
 - Fixtures: lavfi/PNG/WebM sintéticos, dimensões e áudio intencionais, arquivos temporários isolados e descarte próprio. Nunca versionar vídeos ou amostras pessoais.
 - Rode cargo test para parsing/processos e Playwright equivalence para Canvas/FFmpeg. Consulte métricas RGB/bbox e limitações antes de mudar tolerâncias; não afrouxe um teste só para aprovar.
 - Fontes/fallback, Unicode/shaping, HDR/ICC/YUV, rotação/SAR e decodificadores podem divergir; teste novos casos quando a mudança atingir essas áreas.
-- Não implemente renderização/fila, download de redes ou redistribuição de FFmpeg nesta missão de harness. Licença/origem do binário continuam decisões separadas.
+- Renderização/fila dependem do escopo autorizado da missão; a Missão 4 usa [contrato de exportação](../../../docs/EXPORT.md). Não implemente download de redes ou redistribuição de FFmpeg sem autorização específica. Licença/origem do binário continuam decisões separadas.
 
 ## Evidência de conclusão
 

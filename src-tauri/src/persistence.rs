@@ -38,7 +38,7 @@ pub enum Request {
         previous: bool,
     },
 }
-pub fn initialize(app: &tauri::AppHandle) -> Result<Store, String> {
+pub fn data_dir(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
     let dir = app
         .path()
         .app_local_data_dir()
@@ -53,7 +53,10 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<Store, String> {
     }
     std::fs::create_dir_all(&dir)
         .map_err(|_| "Não foi possível criar armazenamento local. Verifique permissão/espaço.")?;
-    Store::open(&dir.join("studio.sqlite3"))
+    Ok(dir)
+}
+pub fn initialize(app: &tauri::AppHandle) -> Result<Store, String> {
+    Store::open(&data_dir(app)?.join("studio.sqlite3"))
 }
 #[tauri::command]
 pub async fn storage_command(
@@ -171,6 +174,7 @@ fn load(store: &Store, id: i64, session: &Session, is_session: bool) -> Result<V
             .lock()
             .map_err(|_| "Sessão indisponível.")?
             .restore_saved(&loaded.videos);
+        super::export::protect_library(session);
         entries = restored;
         warnings = errors;
         let applied = loaded.body["applied"].as_object().unwrap();

@@ -1,0 +1,78 @@
+import { invoke, isTauri } from "@tauri-apps/api/core";
+import type { Composition } from "../editor/model";
+export type JobState =
+  | "queued"
+  | "running"
+  | "publishing"
+  | "awaiting_confirmation"
+  | "completed"
+  | "failed"
+  | "cancelled"
+  | "interrupted"
+  | "skipped";
+export type Job = {
+  id: number;
+  name: string;
+  output_name: string;
+  state: JobState;
+  progress: number;
+  message: string;
+  revision: number;
+};
+export type Overview = {
+  jobs: Job[];
+  total: number;
+  finished: number;
+  waiting: number;
+  interrupted: number;
+  active: Job | null;
+};
+export type Status = { overview: Overview; error: string | null };
+export type Diagnostic = { available: boolean; message: string };
+export type Selection = { id: string; body: Composition };
+export type Policy = "rename" | "skip" | "ask";
+export type Action =
+  | { op: "cancel" | "retry" | "open_folder"; id: number }
+  | { op: "confirm_replace"; id: number; revision: number }
+  | { op: "retry_interrupted" }
+  | { op: "clear_finished"; confirm: true };
+export type ExportClient = {
+  available: boolean;
+  status(offset: number): Promise<Status>;
+  diagnostic(): Promise<Diagnostic>;
+  pickDestination(): Promise<{ label: string } | null>;
+  enqueue(
+    jobs: Selection[],
+    pattern: string,
+    policy: Policy,
+  ): Promise<{ added: number }>;
+  action(request: Action): Promise<void>;
+};
+const call = <T>(request: object): Promise<T> =>
+  invoke("export_command", { request });
+export const exportClient: ExportClient = {
+  available: isTauri(),
+  status: (offset) => call({ op: "status", offset }),
+  diagnostic: () => call({ op: "diagnostic" }),
+  pickDestination: () => call({ op: "pick_destination" }),
+  enqueue: (jobs, pattern, policy) =>
+    call({ op: "enqueue", jobs, pattern, policy }),
+  action: call,
+};
+export function validatePattern(value: string) {
+  if (
+    !value.trim() ||
+    value.length > 140 ||
+    /[<>:"/\\|?*]/.test(value) ||
+    [...value].some((c) => c.charCodeAt(0) < 32) ||
+    /[ .]$/.test(value) ||
+    /\{[^}]*\}/g.test(
+      value.replaceAll("{nome}", "video").replaceAll("{indice}", "1"),
+    ) ||
+    /[{}]/.test(value.replaceAll("{nome}", "video").replaceAll("{indice}", "1"))
+  )
+    throw new Error(
+      "Nome inválido. Use {nome}, {indice} e caracteres permitidos pelo Windows, sem caminhos.",
+    );
+  return value;
+}

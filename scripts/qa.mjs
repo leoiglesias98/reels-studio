@@ -19,7 +19,7 @@ import { fileURLToPath } from "node:url";
 export const suites = {
   web: ["harness", "harness-tests", "lint", "react", "web-build"],
   rust: ["rust-format-core", "rust-format-host", "rust-core"],
-  e2e: ["playwright"],
+  e2e: ["render-fixture-build", "playwright"],
   desktop: ["desktop-build"],
   security: ["npm-audit", "gitleaks", "audit-core", "audit-host"],
 };
@@ -161,7 +161,11 @@ export async function main(args = process.argv.slice(2)) {
       return "npm CLI indisponível";
     if (id === "desktop-build" && process.platform !== "win32")
       return "Este perfil valida Windows; execute no Windows/CI. Host Linux requer GTK/WebKit separados";
-    if (id.startsWith("rust-") || id.startsWith("audit-")) {
+    if (
+      id.startsWith("rust-") ||
+      id === "render-fixture-build" ||
+      id.startsWith("audit-")
+    ) {
       if (!(await probe("cargo", ["--version"], env)))
         return "Cargo não disponível no PATH";
       if (
@@ -209,6 +213,17 @@ export async function main(args = process.argv.slice(2)) {
     "rust-format-host": [
       "cargo",
       ["fmt", "--manifest-path", "src-tauri/Cargo.toml", "--check"],
+    ],
+    "render-fixture-build": [
+      "cargo",
+      [
+        "build",
+        "--locked",
+        "--manifest-path",
+        "crates/media-core/Cargo.toml",
+        "--example",
+        "render_fixture",
+      ],
     ],
     "rust-core": [
       "cargo",

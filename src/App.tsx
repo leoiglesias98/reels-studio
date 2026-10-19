@@ -1,4 +1,9 @@
 import { useState } from "react";
+import { exportClient as desktopExports } from "./export/client";
+import type { ExportClient } from "./export/client";
+import { useExport } from "./export/useExport";
+import { ExportDialog } from "./export/ExportDialog";
+import { Queue } from "./export/Queue";
 import { presetClient as desktopPresets } from "./presets/client";
 import type { PresetClient } from "./presets/client";
 import { usePresets } from "./presets/usePresets";
@@ -23,14 +28,18 @@ export function App({
   client = desktopClient,
   artworkClient = desktopArtwork,
   presetsClient = desktopPresets,
+  exportsClient = desktopExports,
 }: {
   client?: LibraryClient;
   artworkClient?: ArtworkClient;
   presetsClient?: PresetClient;
+  exportsClient?: ExportClient;
 } = {}) {
   const library = useLibrary(client);
   const editor = useEditor(library.items, artworkClient);
   const presets = usePresets(editor, library, presetsClient);
+  const exports = useExport(exportsClient);
+  const [exportIds, setExportIds] = useState<string[] | null>(null);
   const [page, setPage] = useState<Page>("Estúdio");
   return (
     <div className="app">
@@ -83,7 +92,7 @@ export function App({
               : undefined
           }
         >
-          <div className="eyebrow">REELS STUDIO / MISSÃO 3</div>
+          <div className="eyebrow">REELS STUDIO / MISSÃO 4</div>
           <h1>{page}</h1>
           <p className="intro">
             {page === "Estúdio"
@@ -97,6 +106,47 @@ export function App({
           {presetsClient.available && <SessionStatus state={presets} />}
           <div inert={presets.initializing || presets.sessionChoice}>
             {page === "Estúdio" && <Models state={presets} />}
+            {(page === "Estúdio" || page === "Biblioteca") &&
+              library.items.length > 0 && (
+                <div className="export-toolbar">
+                  <div>
+                    <strong>
+                      {editor.selectedIds.length} vídeos selecionados
+                    </strong>
+                    <span>Composição própria → MP4 local</span>
+                  </div>
+                  {page === "Biblioteca" && (
+                    <>
+                      <button className="secondary" onClick={editor.selectAll}>
+                        Selecionar analisados
+                      </button>
+                      <button className="link" onClick={editor.clearSelection}>
+                        Limpar seleção
+                      </button>
+                    </>
+                  )}
+                  <button
+                    className="primary"
+                    disabled={
+                      !exportsClient.available || !editor.selectedIds.length
+                    }
+                    onClick={() => setExportIds([...editor.selectedIds])}
+                  >
+                    Exportar selecionados
+                  </button>
+                  {page === "Estúdio" && (
+                    <button
+                      className="secondary"
+                      disabled={!exportsClient.available || !editor.active}
+                      onClick={() =>
+                        editor.active && setExportIds([editor.active.id])
+                      }
+                    >
+                      Exportar vídeo atual
+                    </button>
+                  )}
+                </div>
+              )}
             {page === "Estúdio" &&
             (library.items.length > 0 || !!presets.activeModel) ? (
               <Editor
@@ -157,7 +207,11 @@ export function App({
                     </button>
                   </Panel>
                   <Panel title="02 / Fila de exportação">
-                    <p>Nenhuma tarefa em processamento.</p>
+                    <p>
+                      {exports.status
+                        ? `${exports.status.overview.total} tarefas salvas · ${exports.status.overview.finished} finalizadas`
+                        : "Consulte sua fila local de exportação."}
+                    </p>
                     <button className="link" onClick={() => setPage("Fila")}>
                       Ver fila →
                     </button>
@@ -165,7 +219,13 @@ export function App({
                 </div>
               </>
             ) : page === "Biblioteca" ? (
-              <Library state={library} />
+              <Library
+                state={library}
+                selection={editor.selected}
+                toggle={editor.toggle}
+                exportVideo={(id) => setExportIds([id])}
+                canExport={exportsClient.available}
+              />
             ) : page === "Configurações" ? (
               <Panel title="Privacidade por padrão">
                 <dl>
@@ -175,8 +235,8 @@ export function App({
                   <dd>Nenhum serviço online integrado</dd>
                   <dt>Processamento de mídia</dt>
                   <dd>
-                    FFprobe local para análise · FFmpeg de renderização ainda
-                    não integrado
+                    FFprobe para análise · FFmpeg local para exportar MP4 H.264
+                    / AAC
                   </dd>
                 </dl>
                 <p className="muted">
@@ -185,18 +245,22 @@ export function App({
                 </p>
               </Panel>
             ) : (
-              <Panel title="Nenhuma exportação na fila">
-                <div className="empty-icon" aria-hidden="true">
-                  ☷
-                </div>
-                <p>
-                  O processamento e a fila persistente serão implementados em
-                  uma missão futura.
-                </p>
-                <button disabled>Exportar · indisponível</button>
-              </Panel>
+              <Queue state={exports} />
             )}
           </div>
+          {exportIds && (
+            <ExportDialog
+              ids={exportIds}
+              editor={editor}
+              client={exportsClient}
+              close={() => setExportIds(null)}
+              queued={() => {
+                setExportIds(null);
+                setPage("Fila");
+                void exports.refresh().catch(() => {});
+              }}
+            />
+          )}
           <footer>
             <span>
               <span className="dot" /> Ambiente local e privado

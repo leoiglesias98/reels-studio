@@ -1,6 +1,6 @@
 # Reels Studio
 
-Estúdio desktop Windows, gratuito e privado. A Missão 3 acrescenta modelos reutilizáveis e sessão persistente ao editor visual local: configure enquadramento, fundos, faixas, textos e imagens autorizadas, aplique ao lote e navegue pelas prévias. Salve suas próprias composições no SQLite local e reutilize-as em novos lotes. Renderização final permanece para as próximas missões.
+Estúdio desktop Windows, gratuito e privado. Importe/análise vídeos, configure composições com texto e imagens, salve modelos no SQLite local e exporte MP4s reais com FFmpeg. A Missão 4 acrescenta seleção na Biblioteca, destino autorizado e fila persistente com progresso, cancelamento e reinício do começo.
 
 ## Início rápido no Windows
 
@@ -33,7 +33,7 @@ Se FFprobe estiver ausente, a importação continua disponível; o diagnóstico 
 
 ## Desenvolvimento e testes
 
-Comece por [AGENTS.md](AGENTS.md) para trabalho assistido, [estado/retomada](docs/ROADMAP.md) e [QA reproduzível](docs/ACCEPTANCE.md). A main `e3dcad2` já integra a Missão 3 pelo [PR #5](https://github.com/leoiglesias98/reels-studio/pull/5): modelos, SQLite e restauração estão disponíveis. Os perfis de QA incluem seus testes de persistência e reabertura.
+Comece por [AGENTS.md](AGENTS.md) para trabalho assistido, [estado/retomada](docs/ROADMAP.md) e [QA reproduzível](docs/ACCEPTANCE.md). Base desta entrega: main `d30b614`, com Missões 0–3 e harness integrados. A Missão 4 fica em branch/PR próprios até revisão, sem merge automático. Os perfis de QA incluem seus testes de persistência e reabertura.
 
 ```sh
 npm run qa                       # harness + web + Rust + browser
@@ -51,7 +51,7 @@ npm run lint
 npm test
 npm run build
 npx playwright install chromium
-npm run test:e2e
+npm run qa -- --suite e2e
 # Requer Rust, FFmpeg e FFprobe:
 cargo test --locked --manifest-path crates/media-core/Cargo.toml
 # Build desktop com dependências Rust fixadas:
@@ -71,7 +71,7 @@ flowchart LR
   CATALOG -->|Range até 1 MiB| PREVIEW[Prévia de um vídeo]
 ```
 
-Sem telemetria, uploads, fontes remotas ou APIs pagas. O aplicativo não expõe shell, leitura genérica de arquivos ou servidor público. Internet é necessária para obter dependências, não para importar, analisar ou editar. A execução do CI em repositório privado depende das cotas da conta; nenhum segredo, deploy, release ou upload de mídia é configurado.
+Sem telemetria, uploads no aplicativo, fontes remotas ou APIs pagas. O aplicativo não expõe shell, leitura genérica de arquivos ou servidor público. Internet é necessária para obter dependências, não para importar, analisar ou editar. A execução do CI em repositório privado depende das cotas da conta; não há segredo, deploy ou release. Apenas MP4/JSON gerados por filtros sintéticos são publicados como evidência de CI (3 dias), nunca mídias do usuário ou traces.
 
 Consulte [arquitetura](docs/ARCHITECTURE.md), [segurança](docs/SECURITY.md), [skills](docs/SKILLS.md), [relatório da Missão 1](docs/MISSION_1_REPORT.md) e [ícones originais](src-tauri/icons/README.md). Os dois lockfiles Rust fixam a aplicação (`src-tauri/Cargo.lock`) e o núcleo testável isoladamente (`crates/media-core/Cargo.lock`). Use Rust estável; a versão mínima histórica declarada no manifesto não foi validada com todas as dependências atuais.
 
@@ -85,13 +85,13 @@ Depois de importar/analisar na Biblioteca, abra **Estúdio**. O editor mantém a
 4. **Em edição** mostra os ajustes em andamento; **Aplicar a N selecionados** guarda a composição na sessão para aqueles vídeos. **Aplicado** permite conferir o snapshot de cada vídeo. Vídeos fora da seleção não recebem os ajustes.
 5. **Desfazer/Refazer** cobre as últimas 50 alterações de composição e aplicação. **Restaurar ajustes** restaura o draft; use Aplicar se quiser substituir composições já aplicadas. O histórico de desfazer é volátil; a Missão 3 permite restaurar a composição e a sessão.
 
-A prévia usa vídeo real e proporção correta do canvas. Guias aproximadas de Shorts/Reels/TikTok podem ser ocultadas e não integram o resultado. Compatibilidade de mídia, antialiasing, fontes/fallback e cores podem diferir da futura exportação; veja os [limites e testes de equivalência](docs/EDITOR_MODEL.md). Não há renderização final ou postagem. Modelos persistentes estão disponíveis conforme a seção da Missão 3.
+A prévia usa vídeo real e proporção correta do canvas. Guias aproximadas de Shorts/Reels/TikTok podem ser ocultadas e não integram o resultado. Compatibilidade de mídia, antialiasing, fontes/fallback e cores podem diferir da exportação; veja os [limites e testes de equivalência](docs/EDITOR_MODEL.md). A Missão 4 adiciona renderização local; não há postagem. Modelos persistentes estão disponíveis conforme a seção da Missão 3.
 
 ![Editor da Missão 2 com mídia sintética](docs/images/mission2-editor.png)
 
 *Evidência do compositor real no Chromium, com vídeos e logo sintéticos e contrato IPC simulado. Não é captura de dados privados nem prova de E2E desktop Windows.*
 
-Os testes Playwright agora requerem FFmpeg local para gerar mídias e referências de quadros; `npm run test:e2e` mantém os testes anteriores. Para regenerar a captura não sensível: `REELS_CAPTURE=1 npm run test:e2e -- --grep "editor real"` (sintaxe de variável conforme seu shell). Fontes livres locais e licença ficam em public/fonts/. Relatório: [docs/MISSION_2_REPORT.md](docs/MISSION_2_REPORT.md).
+Os testes Playwright requerem FFmpeg/FFprobe e Rust para gerar mídias e renderizar MP4s reais; `npm run qa -- --suite e2e` compila o renderer de teste e mantém os testes anteriores. Para regenerar a captura não sensível: `REELS_CAPTURE=1 npm run test:e2e -- --grep "editor real"` (sintaxe de variável conforme seu shell). Fontes livres locais e licença ficam em public/fonts/. Relatório: [docs/MISSION_2_REPORT.md](docs/MISSION_2_REPORT.md).
 
 
 ## Modelos reutilizáveis e última sessão — Missão 3
@@ -105,3 +105,11 @@ Leia [armazenamento, esquema e recuperação](docs/PERSISTENCE.md) e [relatório
 ![Biblioteca de modelos com composição sintética](docs/images/mission3-models.png)
 
 *Evidência do compositor real com dados sintéticos e adaptador IPC de teste. Não é uma captura do host Windows.*
+
+## Exportação MP4 — Missão 4
+
+Biblioteca → selecionar vídeos analisados → composição atual/modelo carregado ou snapshots aplicados → escolher pasta/padrão/política → Iniciar exportação → Fila. Use Exportar no cartão para um vídeo. MP4 H.264 CRF20/preset fast, 30 FPS, AAC quando houver áudio, um worker CPU. Progresso real, cancelamento e erros individuais; saída publicada só após validação.
+
+Escolha NTFS local (publicação exige hard links). A fila é persistida separadamente dos modelos/sessão. Após fechar ou interromper, reinicie tarefas do começo; confira resultados que já existam no destino. Substituição pede confirmação por arquivo; Limpar histórico não apaga MP4s. Recursos Unicode complexos/HDR e diferenças de rasterização têm limites explícitos.
+
+Leia [uso, perfil e segurança da exportação](docs/EXPORT.md) e [relatório da Missão 4](docs/MISSION_4_REPORT.md). Não há distribuição de FFmpeg, GPU obrigatória, nuvem ou postagem automática.

@@ -69,7 +69,7 @@ async fn bounded_read(reader: impl AsyncRead + Unpin, limit: u64) -> Result<Vec<
     }
     Ok(bytes)
 }
-async fn execute(
+pub(crate) async fn execute(
     binary: &Path,
     args: &[&std::ffi::OsStr],
     timeout: Duration,
