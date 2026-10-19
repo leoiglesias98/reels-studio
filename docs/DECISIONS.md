@@ -37,3 +37,5 @@
 - Gitleaks oficial com checksum e cargo-audit pinned local/CI, sem licença paga/segredos. Avisos transitivos existentes são expostos, não escondidos nem usados para justificar upgrade incompatível de GTK. Não há upload automático de traces/logs/mídia; resumos sanitizados ficam no job.
 
 - 2026-10-19 (resolução PR #6): main e3dcad2 incorporada à branch de harness, preservando integralmente o código, os dois lockfiles e as decisões da Missão 3. Documentação atual distingue essa integração do baseline histórico; QA descobre todos os testes React/Rust/Playwright, inclusive SQLite/transações/migração/restauração. Sem Missão 4.
+
+- 2026-10-19 (falhas do CI PR #6): FFmpeg/FFprobe Windows do runner passam a vir do ZIP portátil Gyan 9.0.2 com SHA-256 fixo/TLS/retries limitados/extração seletiva/verificação de versão; nenhum download foi adicionado ao aplicativo. Falhas do QA publicam somente cabeçalhos/asserções sanitizados, sem raw logs/DOM/anexos/mídia. A causa do E2E original não pode ser inferida de stdout descartado; registrar não reprodução, sem enfraquecer testes ou inventar correção.

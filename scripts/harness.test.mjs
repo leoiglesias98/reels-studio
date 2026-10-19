@@ -172,7 +172,7 @@ test("diagnóstico preserva falha real e remove dados privados/attachments do Pl
           specs: [
             {
               file: "presets.spec.ts",
-              line: 164,
+              line: 12,
               tests: [
                 {
                   results: [
@@ -180,6 +180,8 @@ test("diagnóstico preserva falha real e remove dados privados/attachments do Pl
                       status: "failed",
                       errors: [
                         {
+                          stack:
+                            "Error: assertion\n at /home/private/project/tests/e2e/presets.spec.ts:164:7",
                           message:
                             "\u001b[31mError: expect(received).toEqual(expected)\u001b[0m\nExpected: true\nReceived: false\nCall log:\nprivate DOM must never appear",
                         },
@@ -206,7 +208,8 @@ test("diagnóstico preserva falha real e remove dados privados/attachments do Pl
     join(root, "unused.log"),
     {},
   );
-  assert.match(text, /presets.spec.ts:164/);
+  assert.match(text, /Assertion at presets.spec.ts:164:7/);
+  assert.doesNotMatch(text, /home|private\/project/);
   assert.match(text, /Expected: true/);
   assert.match(text, /Received: false/);
   assert.doesNotMatch(text, /private DOM|private attachment|secret-video/);

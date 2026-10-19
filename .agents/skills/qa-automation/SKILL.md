@@ -17,7 +17,7 @@ Acione para planejar validação, reproduzir falhas, criar regressões ou conclu
 - React/Vitest verifica estado/validação; Rust media-core verifica arquivos/FFprobe e transações SQLite reais isoladas; Playwright verifica browser e IPC simulado. Build Tauri Windows é outra evidência; seletores/WebView2 precisam de aceitação nativa.
 - Vídeos/logos de teste devem ser gerados localmente e limpos apenas no diretório temporário próprio. Não use dados pessoais nem altere arquivos originais.
 - Em CI: identifique SHA/run/job/primeiro erro útil, corrija a causa no menor escopo e confirme a nova execução. Use o conector disponível ou gh autenticado; não crie credenciais para contornar bloqueio.
-- Informe totais reais, exit codes e limitações. Logs em work/qa são privados; resumo é sanitizado. Não declare E2E desktop por mock/compilação.
+- Informe totais reais, exit codes e limitações. Logs em work/qa são privados; resumo e cabeçalhos de erro são sanitizados. Falhas precisam de local/asserção ou erro útil no stdout do CI, sem depender de arquivos que desaparecem com o runner; não publique DOM, anexos ou dumps brutos. Não declare E2E desktop por mock/compilação.
 - Este é um papel de QA reproduzível, não obrigação de criar outro agente. Se houver delegação autorizada, revisão isolada deve ser somente leitura e ter escopo/saída definidos.
 
 ## Evidência de conclusão
