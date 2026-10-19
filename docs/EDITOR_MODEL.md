@@ -1,6 +1,6 @@
 # Modelo da composição e fidelidade da prévia
 
-A composição v1 é um objeto JSON validado por `src/editor/model.ts`. Não contém caminhos locais, comandos, filtros de shell ou dados de reprodução. `serializeComposition` valida e produz JSON; não existe importação de presets ou persistência nesta missão.
+A composição v1 é um objeto JSON validado por `src/editor/model.ts`. Não contém caminhos locais, comandos, filtros de shell ou dados de reprodução. `serializeComposition` valida e produz JSON; não existe importação de JSON externo. A Missão 3 persiste o mesmo contrato em SQLite controlado, conforme PERSISTENCE.md.
 
 ## Coordenadas e ordem
 
@@ -17,7 +17,7 @@ A composição v1 é um objeto JSON validado por `src/editor/model.ts`. Não con
 
 `history.ts` mantém `{draft, applied: {videoId: composition}}`. A navegação não altera o draft. Novos vídeos analisados entram na seleção; arquivos pendentes/com erro não recebem composição. É possível desmarcar vídeos e aplicar a um subconjunto. Configurações aplicadas são snapshots independentes das alterações seguintes do draft.
 
-**Em edição** mostra o draft sobre o vídeo atual, inclusive quando ele estiver fora da seleção (avisado na interface). **Aplicado** mostra o snapshot desse vídeo; se não existir, informa que está exibindo o padrão. Alterar um controle volta a Em edição. Aplicar não renderiza nem grava arquivos. O histórico mantém até 50 alterações de composição/aplicação; navegação, seleção, reprodução e guias não entram no histórico. Restaurar altera somente o draft e pode ser desfeito. Histórico, imagens autorizadas e composições são de sessão, não presets persistentes.
+**Em edição** mostra o draft sobre o vídeo atual, inclusive quando ele estiver fora da seleção (avisado na interface). **Aplicado** mostra o snapshot desse vídeo; se não existir, informa que está exibindo o padrão. Alterar um controle volta a Em edição. Aplicar não renderiza nem grava arquivos. O histórico mantém até 50 alterações de composição/aplicação; navegação, seleção, reprodução e guias não entram no histórico. Restaurar altera somente o draft e pode ser desfeito. O histórico continua volátil. A Missão 3 permite salvar modelos e restaurar composições/imagens/seleção, com validação e remapeamento de IDs; veja PERSISTENCE.md.
 
 ## Prévia e motor futuro
 

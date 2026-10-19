@@ -1,5 +1,51 @@
 # Otimização do ambiente de desenvolvimento
 
+## Atualização do PR #6 após a integração da Missão 3 — 2026-10-19
+
+Base atual incorporada: **main e3dcad262f80db4b3f2749b928ea8ff5c3cd1bcc**, que integrou o PR #5. Branch mantida: codex/missao-extra-harness. O material de 18/10 abaixo é histórico; seus números/estado da main não substituem este registro nem comprovam o CI desta atualização.
+
+### Conflitos e preservação
+
+Cinco conflitos de conteúdo foram resolvidos semanticamente:
+
+| Arquivo | Resolução |
+| --- | --- |
+| .github/workflows/README.md | Quatro jobs/pins/cache do harness + cobertura SQLite bundled, modelos e reabertura da Missão 3 |
+| docs/DECISIONS.md | Todas as decisões da Missão 3 preservadas junto às do harness; base antiga datada como histórica |
+| docs/ROADMAP.md | Missão 3 integrada e links de persistência/relatório; protocolo de retomada mantido; Missão 4 não iniciada |
+| docs/SECURITY.md | Fronteiras storage_command/BLOBs/fechamento/WAL mantidas; auditoria de 18/10 rotulada, integração e scanners atualizados |
+| docs/SKILLS.md | Especialização/gatilhos do harness + evidências das seis skills na Missão 3, sem apagar aplicações históricas |
+
+README e topo de ARCHITECTURE tiveram merge textual automático, mas ainda diziam que SQLite estava só em outra branch: corrigidos para refletir a main atual. ACCEPTANCE e skills de arquitetura/QA agora apontam explicitamente para persistência integrada. PERSISTENCE.md, MISSION_3_REPORT.md, EDITOR_MODEL.md e screenshot da Missão 3 foram preservados integralmente.
+
+Comparação com e3dcad2 em src/, src-tauri/, crates/, public/ e tests/: **nenhum diff**. Inclui presets/CRUD/busca/confirmação/prévia, composição e recursos PNG/JPEG, SQLite bundled/esquema/migrações/transações/revisão, autosave e gravação ao fechar, checkpoint/restauração e testes. Nenhuma substituição de código, downgrade de dependência/lockfile ou alteração dos limites de segurança. Sem renderização, Missão 4, release ou merge do PR.
+
+### Compatibilidade e validação desta integração
+
+Os perfis existentes descobrem todos os testes sem filtros por quantidade/arquivo. Vitest inclui Presets.test.tsx; Cargo inclui os módulos composition/storage e os bancos temporários reais; Playwright inclui presets.spec.ts (modelos e sessão) e preserva as equivalências Canvas/FFmpeg. Os runners já fornecem compilador C/MSVC para SQLite bundled. Chaves por lockfile revalidam caches após a Missão 3. Não foi necessário alterar comandos do workflow ou enfraquecer testes.
+
+Execução local no diff integrado, antes do commit de merge (HEAD ae8f9bf, dirty=true, incluindo main e3dcad2):
+
+| Verificação | Resultado |
+| --- | --- |
+| Harness/links/skills/JSON/Actions | Aprovado; 7 testes Node, referências e diff --check |
+| Lint | Aprovado, zero avisos |
+| React | 32 aprovados, incluindo os 7 de modelos/sessão |
+| TypeScript e Vite | Aprovados, incluindo todos os E2E no typecheck |
+| Rustfmt core/host | Aprovado |
+| Rust Linux | 23 aprovados (19 unitários + 4 integração), zero ignorados; SQLite real incluído |
+| Playwright | 10 aprovados; modelos/sessão e três equivalências Canvas/FFmpeg mantidos |
+| Segurança | npm audit sem vulnerabilidades; Gitleaks sem achados no histórico então commitado; cargo-audit core sem avisos e host com os mesmos 5 avisos explicitados em SECURITY, sem supressão |
+| Desktop local | Bloqueado por plataforma Linux, exit 1; build Windows será confirmado no CI do novo SHA |
+
+Nenhuma regressão observada nos testes executados; não foi necessário alterar scripts ou código do produto. Foram repetidas somente as checagens documentais após a edição final; segurança/Gitleaks será repetido após commit e no CI.
+
+Resultados remotos do SHA publicado serão complementados no [PR #6](https://github.com/leoiglesias98/reels-studio/pull/6), sem atribuir resultados dos runs de 18/10 ao novo merge. Build Windows não comprova seletores/WebView2 ou fechamento nativo manual. Host Linux exige GTK/WebKit não disponíveis neste ambiente; perfil desktop local registra bloqueado. Nenhuma economia de tokens ou comparação de performance entre o produto sem/com SQLite é alegada.
+
+Ponto de retomada atual: conflitos reconciliados e código da Missão 3 preservado; concluir validação, commit de integração e push na mesma branch; confirmar os quatro jobs do SHA final no PR. Não fazer merge do PR #6 nem iniciar Missão 4.
+
+## Registro original — 2026-10-18 (histórico)
+
 Missão extra, 2026-10-18. Branch codex/missao-extra-harness, base main `2954bca3e418a9c4efeecb1a072aa6c3c6f01bdc`. Produto/stack preservados; sem edição de vídeo nova, merge, release, alteração de visibilidade, APIs/modelos pagos ou serviços externos novos.
 
 ## Diagnóstico e baseline
@@ -166,7 +212,7 @@ Não foi medida economia de tokens/modelo/custo. Não há RTK ativo nem contador
 
 Baseline é amostra única, não benchmark. Caches CI tiveram miss inicial e gravação confirmados; não há ainda ganho medido neste commit documental. Hit/tempo no SHA final são registrados no PR, respeitando variação de runner e sem tratar uma comparação isolada como benchmark. Não comparar o build da Missão 3 (SQLite) com esta main como se o código fosse idêntico. Nenhuma mudança de performance do aplicativo foi implementada/alegada; bundle do produto permaneceu ~266 kB antes de gzip na primeira verificação após mudanças.
 
-Ponto de retomada: branch desta missão, base 2954bca; implementação e validação local de scripts/docs/skills/CI concluídas. PR #6 aberto, primeira execução completa aprovada. Próxima ação: confirmar CI do commit documental final e registrar no PR a evidência de restauração de cache. Confirmar SHA/status em vez de confiar nesta frase; não fazer merge. Não tocar na branch 804c060 da Missão 3.
+Ponto de retomada histórico (substituído pela atualização de 19/10): branch desta missão, base 2954bca; implementação e validação local de scripts/docs/skills/CI concluídas. PR #6 aberto, primeira execução completa aprovada. Próxima ação: confirmar CI do commit documental final e registrar no PR a evidência de restauração de cache. Confirmar SHA/status em vez de confiar nesta frase; não fazer merge. Não tocar na branch 804c060 da Missão 3.
 
 ## Manutenção e recomendações
 

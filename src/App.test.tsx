@@ -24,7 +24,9 @@ describe("fundação", () => {
       ).toBeVisible();
       expect(button).toHaveAttribute("aria-current", "page");
     }
-    expect(screen.getByText("Sem persistência nesta versão")).toBeVisible();
+    expect(
+      screen.getByText("SQLite local: modelos, recursos e última sessão"),
+    ).toBeVisible();
   });
   it("abre a biblioteca pelo cartão", async () => {
     render(<App />);

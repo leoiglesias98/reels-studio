@@ -150,6 +150,12 @@ export function useLibrary(client: LibraryClient) {
     }
   }
   return {
+    hydrate: (entries: import("./types").MediaEntry[]) => {
+      replace((old) => mergeEntries(old, entries));
+      setMessage(
+        "Sessão restaurada. Use Analisar todos para revalidar os metadados locais.",
+      );
+    },
     items,
     diagnostic,
     busy,

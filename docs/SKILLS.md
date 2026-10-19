@@ -19,7 +19,31 @@ Sobreposições intencionais: QA executa/relata verificações; segurança anali
 
 `npm run check:repository` valida o subconjunto de frontmatter usado aqui, nome/pasta, seções, links locais/âncoras, JSON e regras de publicação/Actions. Os testes do harness usam diretórios temporários isolados, sem histórico de chat. Isso prova descoberta estrutural pelo verificador, **não** ativação automática pelo Codex. Um smoke de navegação em subagente somente leitura, partindo de AGENTS sem histórico, localizou as skills e contratos; detalhes no relatório da otimização. Isso não demonstra autoativação. O CLI Codex está disponível, mas uma nova sessão autenticada/modelo e seu carregamento real não foram iniciados/observados nesta tarefa; siga ACCEPTANCE.md para essa verificação manual, sem criar API, chaves ou alterar permissões.
 
-As aplicações anteriores permanecem nos relatórios [Missão 1](MISSION_1_REPORT.md) e [Missão 2](MISSION_2_REPORT.md). A Missão 3 tem documentação própria na sua branch/PR, não deve ser recriada aqui. Matriz de fontes públicas/licenças e decisões de não instalação: [relatório da otimização](HARNESS_OPTIMIZATION_REPORT.md).
+## Aplicação na Missão 2 (histórico)
+
+| Skill | Evidência |
+| --- | --- |
+| architecture-guardian | modelo/scene/painter/history separados; nenhuma implementação prematura de renderização/presets |
+| ui-ux-designer | painéis de ajustes, preview central, seleção de lote, modos Em edição/Aplicado e guias aproximadas |
+| security-auditor | comando de imagem por seletor, limites de raster, catálogo por ID, CSP local e dados de composição validados |
+| qa-automation | preservação dos testes anteriores, regressão StrictMode, testes de lote/histórico e Playwright/equivalência |
+| project-memory | decisões, arquitetura, segurança, roadmap, especificação do modelo, relatório e screenshot não sensível |
+| video-processing | geometria reproduzível e comparação Canvas/FFmpeg com limites explícitos de texto/cor/decodificação |
+
+## Aplicação na Missão 3
+
+As seis SKILL.md foram relidas e permanecem legíveis/compatíveis. Nenhuma exige delegação ou aprovação extra.
+
+| Skill | Evidência concreta |
+| --- | --- |
+| architecture-guardian | armazenamento isolado no núcleo, adaptador Tauri, modelo v1 preservado e migrações versionadas |
+| ui-ux-designer | biblioteca recolhível, busca/páginas, preview antes de aplicar, diálogos de confirmação e status real de sessão |
+| security-auditor | SQL parametrizado, IPC sem paths, validação dupla, BLOBs raster revalidados e exclusão de bancos/sidecars do Git |
+| qa-automation | bancos temporários reais, reabertura/migração/falhas, testes React e Playwright com comparação exata do caso sintético salvo |
+| project-memory | decisões, instruções de recuperação, arquitetura/segurança/roadmap, relatório e screenshot sintético |
+| video-processing | configuração de enquadramento/texto/logo preservada, geometria/FFmpeg de referência mantidos; nenhuma renderização antecipada |
+
+As aplicações anteriores permanecem nos relatórios [Missão 1](MISSION_1_REPORT.md) e [Missão 2](MISSION_2_REPORT.md). A Missão 3 está integrada e tem [relatório](MISSION_3_REPORT.md) e [contrato de persistência](PERSISTENCE.md) próprios, preservados nesta integração. Matriz de fontes públicas/licenças e decisões de não instalação: [relatório da otimização](HARNESS_OPTIMIZATION_REPORT.md).
 
 ## Manutenção
 

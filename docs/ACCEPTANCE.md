@@ -2,7 +2,7 @@
 
 ## Entrada e pré-requisitos
 
-Node.js 24 e npm, `npm ci`, Rust estável com cargo/rustfmt, FFmpeg e FFprobe no PATH. Playwright precisa do Chromium instalado (`npx playwright install chromium`) ou REELS_CHROMIUM_PATH apontando a uma instalação local. Windows desktop também exige MSVC/SDK/WebView2; veja README e FFPROBE_WINDOWS.md. O runner não instala pré-requisitos, inicia serviços pagos, publica ou aplica migrações.
+Node.js 24 e npm, `npm ci`, Rust estável com cargo/rustfmt e compilador C (SQLite bundled da Missão 3), FFmpeg e FFprobe no PATH. Playwright precisa do Chromium instalado (`npx playwright install chromium`) ou REELS_CHROMIUM_PATH apontando a uma instalação local. Windows desktop também exige MSVC/SDK/WebView2; veja README e FFPROBE_WINDOWS.md. O runner não instala pré-requisitos, inicia serviços pagos, publica ou aplica migrações.
 
 ```sh
 npm run qa                     # web + Rust + e2e; sem build desktop nem scanners opcionais
@@ -42,7 +42,7 @@ No CI, o mesmo runner escreve resumo sanitizado em GITHUB_STEP_SUMMARY, inclusiv
 | Rust/paths/FFprobe | rust + e2e se muda IPC/metadados | build Windows no CI |
 | Tauri/permissões/dependência host | desktop Windows + rust + security | validação manual no WebView2; revisar host Cargo.toml/lock |
 | Geometria/fontes/cores | web + e2e equivalence | ampliar casos sintéticos se muda contrato/tolerância |
-| Persistência (quando integrada) | testes temporários de salvar/reabrir/migrar/falhar | não confundir a branch da Missão 3 com a main |
+| Persistência (Missão 3 integrada) | testes temporários de salvar/reabrir/migrar/falhar | SQLite real no Rust; IPC simulado no browser não prova persistência nativa |
 | CI/cache | testes do runner + execução remota real | confirmar hit/miss e mesmo SHA; cache não substitui testes |
 
 Corrija regressão demonstrada antes de ampliar testes. Depois de checks pertinentes aprovados, repita somente com mudança, falha ou hipótese concreta. Não enfraqueça expectativas/Windows para aprovar. Um PR precisa de base/head/run reais, não status de execução anterior.
@@ -60,7 +60,7 @@ Preserve grafite (#101215/#15171b), texto claro, lavanda da marca (#abb9ff) e fo
 
 ## Cobertura e limites
 
-React verifica estado/validação. Rust usa catálogo e FFprobe reais em diretórios temporários próprios. Playwright testa browser real e contrato IPC simulado; três casos usam FFmpeg real para comparar quadros Canvas. Build Windows gera executável sem instalador; não é E2E dos seletores, WebView2, codecs variados, leitor de tela ou hardware modesto.
+React verifica estado/validação, modelos e ciclo de gravação/reabertura com cliente simulado. Rust usa catálogo, FFprobe e SQLite reais em diretórios temporários próprios, incluindo migrações, rollback, revisões, BLOBs, checkpoints e recuperação. Playwright descobre também presets.spec.ts (criação/aplicação/reabertura e recurso ausente). Nenhum filtro por contagem ou lista antiga de arquivos exclui os testes novos. Playwright testa browser real e contrato IPC simulado; três casos usam FFmpeg real para comparar quadros Canvas. Build Windows gera executável sem instalador; não é E2E dos seletores, WebView2, codecs variados, leitor de tela ou hardware modesto.
 
 O papel qa-automation guia execução/revisão, sem roster obrigatório ou subagentes recursivos. Uma checagem estática de SKILL.md não prova descoberta/ativação pelo cliente. Para validar uma sessão nova, abrir Codex no checkout, ler somente AGENTS/índice, localizar a skill por uma tarefa delimitada e registrar ações observadas; não criar API/credenciais para simular isso. Se não observado, classificar não executado.
 

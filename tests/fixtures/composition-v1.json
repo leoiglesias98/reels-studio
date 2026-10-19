@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "canvas": {
+    "width": 1080,
+    "height": 1920
+  },
+  "background": "#111827",
+  "video": {
+    "frame": {
+      "x": 0.04,
+      "y": 0.21,
+      "width": 0.92,
+      "height": 0.58
+    },
+    "fit": "contain",
+    "zoom": 1,
+    "alignX": 0.5,
+    "alignY": 0.5,
+    "offsetX": 0,
+    "offsetY": 0,
+    "border": {
+      "width": 0,
+      "color": "#b7c5ff"
+    }
+  },
+  "bands": {
+    "top": {
+      "enabled": false,
+      "height": 0.18,
+      "color": "#28334d"
+    },
+    "bottom": {
+      "enabled": false,
+      "height": 0.16,
+      "color": "#28334d"
+    }
+  },
+  "texts": [
+    {
+      "id": "title",
+      "text": "Meu estilo sint\u00e9tico",
+      "font": "sans",
+      "size": 72,
+      "color": "#ffffff",
+      "align": "center",
+      "x": 0.1,
+      "y": 0.05,
+      "width": 0.8,
+      "height": 0.14
+    }
+  ],
+  "images": []
+}

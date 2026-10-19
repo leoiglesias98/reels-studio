@@ -14,7 +14,7 @@ Acione para planejar validação, reproduzir falhas, criar regressões ou conclu
 - Consulte [QA canônico](../../../docs/ACCEPTANCE.md). Escolha suites por camada; não rode o conjunto inteiro repetidamente sem mudança/falha que justifique.
 - Antes da correção, reproduza o erro com fixture sintética quando viável. Teste comportamento/falha real, não detalhes internos que apenas repetem a implementação.
 - npm run qa executa harness/web, Rust e Playwright. Perfis web/rust/e2e/desktop/security são independentes; pré-requisito ausente deve aparecer bloqueado, nunca aprovado.
-- React/Vitest verifica estado/validação; Rust media-core verifica arquivos/FFprobe e futuras transações; Playwright verifica browser e IPC simulado. Build Tauri Windows é outra evidência; seletores/WebView2 precisam de aceitação nativa.
+- React/Vitest verifica estado/validação; Rust media-core verifica arquivos/FFprobe e transações SQLite reais isoladas; Playwright verifica browser e IPC simulado. Build Tauri Windows é outra evidência; seletores/WebView2 precisam de aceitação nativa.
 - Vídeos/logos de teste devem ser gerados localmente e limpos apenas no diretório temporário próprio. Não use dados pessoais nem altere arquivos originais.
 - Em CI: identifique SHA/run/job/primeiro erro útil, corrija a causa no menor escopo e confirme a nova execução. Use o conector disponível ou gh autenticado; não crie credenciais para contornar bloqueio.
 - Informe totais reais, exit codes e limitações. Logs em work/qa são privados; resumo é sanitizado. Não declare E2E desktop por mock/compilação.

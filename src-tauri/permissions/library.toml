@@ -1,4 +1,4 @@
 [[permission]]
 identifier = "allow-library"
-description = "Seleciona vídeos com diálogo nativo; importa, analisa e remove somente registros da sessão."
-commands.allow = ["probe_status", "begin_import", "import_next", "analyze_video", "remove_video", "import_artwork"]
+description = "Seleciona mídia autorizada, analisa registros e persiste modelos/sessão no banco privado controlado."
+commands.allow = ["probe_status", "begin_import", "import_next", "analyze_video", "remove_video", "import_artwork", "storage_command"]

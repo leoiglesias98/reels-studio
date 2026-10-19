@@ -5,7 +5,7 @@ Quatro jobs usam os mesmos perfis de QA locais; documentação canônica em [ACC
 | Job | Verificações |
 | --- | --- |
 | frontend | npm ci, web (harness/lint/React/tsc+Vite), e2e Chromium/FFmpeg |
-| media-core | Rustfmt core/host, testes Rust/FFprobe sintético Linux |
+| media-core | Rustfmt core/host, testes Rust/FFprobe sintético e SQLite real Linux |
 | desktop-check | Mesmos checks Rust no Windows + build release Tauri locked, sem instalador |
 | security | npm audit, Gitleaks redigido no histórico completo do checkout, cargo-audit dos dois lockfiles |
 
@@ -19,4 +19,14 @@ Grupo de concorrência por workflow/branch cancela execuções obsoletas ou a du
 
 Cada suite escreve tabela sanitizada em GITHUB_STEP_SUMMARY. Logs completos e relatórios/traces/screenshots ficam em work/qa e test-results no runner, sem artifact automático; podem desaparecer ao encerrar o job. Uma falha concluída preserva resultados anteriores e etapas não executadas no JSON local. Interrupção pode impedir o resumo final, não autoriza inventá-lo. Leia logs do job/etapa e primeiro erro útil; não copie dados sensíveis.
 
-Preservados importação, testes reais FFprobe, artwork, compositor e três equivalências Canvas/FFmpeg. Browser com IPC simulado não comprova E2E Tauri/WebView2. Confira execução/commit do PR e o [relatório desta otimização](../../docs/HARNESS_OPTIMIZATION_REPORT.md).
+Preservados importação, testes reais FFprobe, artwork, compositor e três equivalências Canvas/FFmpeg, além de modelos/SQLite e restauração da Missão 3. Browser com IPC simulado não comprova E2E Tauri/WebView2. Confira execução/commit do PR e o [relatório desta otimização](../../docs/HARNESS_OPTIMIZATION_REPORT.md).
+
+## Cobertura preservada das Missões 2 e 3
+
+Missão 2: frontend também prepara FFmpeg e, naquela entrega, rodou oito cenários Playwright, incluindo compositor real e três equivalências de quadros Canvas/FFmpeg. Artwork é testado no mesmo media-core sem GTK. Os testes anteriores e o build Windows permanecem ativos. Capturas documentais só são regeneradas com REELS_CAPTURE; nada é publicado automaticamente.
+
+Missão 3: cargo test também executa SQLite real com bancos temporários isolados, falhas/migrações e recursos sintéticos; SQLite bundled compila com o toolchain C do runner. Playwright cobre biblioteca de modelos e reabertura do contrato IPC simulado; não é E2E SQLite/WebView2 nativo. Build Windows e todas as regressões continuam habilitados.
+
+## Integração do PR #6 com main e3dcad2 — 2026-10-19
+
+Os comandos são descobertos por suite, sem lista fixa de arquivos: Vitest inclui Presets.test.tsx; cargo test do media-core inclui storage.rs e composition.rs; Playwright inclui presets.spec.ts e os adaptadores atualizados. SQLite bundled usa o compilador C do Ubuntu/MSVC do Windows. Os dois lockfiles novos invalidam as chaves exatas de cache; o prefixo só reaproveita dependências e Cargo revalida fingerprints. Nenhum teste foi removido ou excluído, e nenhum banco/sidecar entra no cache. A cobertura é de 32 React, 23 Rust Linux (21 esperados no Windows, dois casos Unix) e 10 Playwright, além dos 7 testes do harness. Resultados executados/CI por SHA no relatório da otimização e no PR.

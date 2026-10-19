@@ -23,6 +23,7 @@ struct Registered {
     view: Artwork,
     path: PathBuf,
     modified: Option<SystemTime>,
+    bytes: Option<Vec<u8>>,
 }
 #[derive(Default)]
 pub struct ArtworkCatalog {
@@ -92,6 +93,35 @@ pub fn inspect(bytes: &[u8]) -> Result<(u32, u32, &'static str), String> {
     Ok((decoded.width(), decoded.height(), mime))
 }
 impl ArtworkCatalog {
+    pub fn register_bytes(&mut self, bytes: Vec<u8>) -> Result<Artwork, String> {
+        let (width, height, mime) = inspect(&bytes)?;
+        if let Some(existing) = self
+            .files
+            .values()
+            .find(|f| f.bytes.as_deref() == Some(bytes.as_slice()))
+        {
+            return Ok(existing.view.clone());
+        }
+        self.next += 1;
+        let view = Artwork {
+            id: format!("art-{}", self.next),
+            name: "Imagem do modelo".into(),
+            width,
+            height,
+            size: bytes.len() as u64,
+            mime: mime.into(),
+        };
+        self.files.insert(
+            view.id.clone(),
+            Registered {
+                view: view.clone(),
+                path: PathBuf::new(),
+                modified: None,
+                bytes: Some(bytes),
+            },
+        );
+        Ok(view)
+    }
     pub fn register(&mut self, path: &Path) -> Result<Artwork, String> {
         if !local_path(path) {
             return Err("Selecione uma imagem em disco local.".into());
@@ -135,6 +165,7 @@ impl ArtworkCatalog {
                 view: view.clone(),
                 path,
                 modified: meta.modified().ok(),
+                bytes: None,
             },
         );
         Ok(view)
@@ -144,6 +175,9 @@ impl ArtworkCatalog {
             .files
             .get(id)
             .ok_or("Imagem não autorizada nesta sessão.")?;
+        if let Some(bytes) = &file.bytes {
+            return Ok((bytes.clone(), file.view.mime.clone()));
+        }
         let meta =
             fs::symlink_metadata(&file.path).map_err(|_| "Imagem removida ou inacessível.")?;
         if !meta.is_file()

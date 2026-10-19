@@ -1108,3 +1108,172 @@ video:focus-visible {
     font-size: 10px;
   }
 }
+
+/* Local model library and durable-session feedback. */
+.models-section {
+  margin: 20px 0;
+  padding: 24px;
+  background: var(--panel, #151c2d);
+  border: 1px solid #303c55;
+  border-radius: 18px;
+}
+.models-toolbar,
+.model-actions,
+.model-search,
+.model-current {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.models-toolbar,
+.model-search {
+  justify-content: space-between;
+}
+.models-toolbar h2 {
+  margin: 8px 0;
+}
+.models-toolbar p,
+.session-status p {
+  color: #b4bfd1;
+  margin: 8px 0;
+  line-height: 1.5;
+}
+.model-current {
+  margin-top: 16px;
+  border-top: 1px solid #303c55;
+  padding-top: 16px;
+}
+.model-search {
+  margin: 24px 0;
+}
+.model-search label {
+  display: grid;
+  gap: 8px;
+  width: min(100%, 360px);
+}
+.models-section input,
+.model-dialog input {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 13px;
+  background: #0e1523;
+  color: #eff3ff;
+  border: 1px solid #52617c;
+  border-radius: 9px;
+  font: inherit;
+}
+.models-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.model-card {
+  padding: 20px;
+  border: 1px solid #36435b;
+  border-radius: 14px;
+  background: #101828;
+  min-width: 0;
+}
+.model-card h3 {
+  overflow-wrap: anywhere;
+  margin: 12px 0 8px;
+}
+.model-card small {
+  display: block;
+  color: #b4bfd1;
+  margin-bottom: 20px;
+}
+.model-card > button {
+  width: 100%;
+}
+.model-symbol {
+  width: 48px;
+  height: 56px;
+  background: linear-gradient(150deg, #6851a5, #214d5d);
+  color: #e3deff;
+  border-radius: 9px;
+  display: grid;
+  place-content: center;
+  font-size: 30px;
+}
+.model-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 16px;
+}
+.models-empty {
+  padding: 28px 0;
+  text-align: center;
+  color: #b4bfd1;
+}
+.model-dialog {
+  width: min(560px, calc(100% - 32px));
+  max-height: 90vh;
+  overflow: auto;
+  border: 1px solid #626e8a;
+  border-radius: 18px;
+  background: #172033;
+  color: #edf2ff;
+  padding: 28px;
+  box-shadow: 0 28px 100px #0009;
+}
+.model-dialog::backdrop {
+  background: #060b15b8;
+  backdrop-filter: blur(5px);
+}
+.model-dialog label {
+  display: grid;
+  gap: 10px;
+  margin: 20px 0;
+}
+.model-dialog p {
+  line-height: 1.6;
+}
+.model-dialog .model-actions {
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+.danger {
+  background: #b93851;
+  color: white;
+  border: 1px solid #f793a6;
+}
+.danger-text {
+  color: #ffadbd;
+}
+.session-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  background: #112824;
+  border: 1px solid #325d52;
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin: 18px 0;
+}
+.session-status > div:first-child {
+  flex: 1;
+  min-width: min(260px, 100%);
+}
+.session-error {
+  width: 100%;
+  padding: 12px;
+  border-left: 3px solid #ffadbd;
+  background: #34202d;
+}
+@media (max-width: 700px) {
+  .models-section {
+    padding: 16px;
+  }
+  .models-toolbar > .model-actions {
+    width: 100%;
+  }
+  .session-status {
+    padding: 14px;
+  }
+}

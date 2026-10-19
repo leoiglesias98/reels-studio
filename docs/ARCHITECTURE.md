@@ -2,18 +2,19 @@
 
 ## Leitura inicial
 
-Estado da main observada: Missão 2 integrada. A Missão 3 está separada no PR #5; [estado de integração](ROADMAP.md) é a referência para não confundir planejamento, branch e main.
+Estado da main observada: Missões 0–3 integradas, main e3dcad2 (2026-10-19). O PR #6 preserva essa base; [estado de integração](ROADMAP.md) é a referência para não confundir planejamento, branch e main.
 
 | Responsabilidade | Entrada / contrato | Abra sob demanda |
 | --- | --- | --- |
 | Shell e visual | src/App.tsx, src/styles.css, src/components | [QA e identidade](ACCEPTANCE.md#interface-e-identidade) |
 | Importação e análise | src/library → src-tauri/src/lib.rs → crates/media-core | [FFprobe Windows](FFPROBE_WINDOWS.md), [segurança](SECURITY.md) |
 | Composição | src/editor/model.ts → scene.ts → paint.ts; history/useEditor | [Contrato de coordenadas e equivalência](EDITOR_MODEL.md) |
+| Modelos e sessão durável | src/presets → src-tauri/src/persistence.rs → media-core::composition/storage | [SQLite, esquema e recuperação](PERSISTENCE.md), [relatório da Missão 3](MISSION_3_REPORT.md) |
 | Autorização nativa | build.rs, permissions, capabilities, tauri.conf.json | [Fronteiras](SECURITY.md), skill security-auditor |
 | QA/harness | scripts/qa.mjs, repository-checks.mjs, CI | [Comandos e resultados](ACCEPTANCE.md), [skills](SKILLS.md) |
 | Estado/decisões | ROADMAP.md, DECISIONS.md, relatório de cada missão | [Retomada](ROADMAP.md#retomada-de-tarefas) |
 
-A main usa catálogo/edição em memória, PNG/JPEG autorizados e FFprobe local. SQLite/presets existem somente na branch da Missão 3 enquanto ela não for integrada. Exportação/fila permanecem futuras. Model/UI/processamento são fronteiras diferentes; os testes do browser usam IPC simulado, não host Windows.
+A main mantém catálogo/edição em memória durante o uso, PNG/JPEG autorizados e FFprobe local, com modelos e sessão durável em SQLite bundled. O banco guarda composições e imagens validadas, nunca os vídeos originais. Restauração revalida referências e exige reanálise. Exportação/fila permanecem futuras. Model/UI/processamento são fronteiras diferentes; os testes do browser usam IPC simulado, não host Windows.
 
 ## Histórico arquitetural por missão
 
@@ -82,3 +83,11 @@ O módulo src/editor separa modelo/validação (`model.ts`), geometria em pixels
 Um novo comando `import_artwork` abre seletor nativo e retorna somente ID/nome/dimensões/tamanho/MIME após validação pelo ArtworkCatalog em media-core. O protocolo `artwork` serve apenas IDs autorizados em PNG/JPEG, sem scope de filesystem global. Leitura de imagens tem fila assíncrona e limite próprio de duas operações, independente das leituras parciais de vídeo.
 
 Composition v1 tem canvas, área/fit/zoom/alinhamento do vídeo, cores/faixas/borda, textos e IDs de imagens. Configuração aplicada por vídeo e draft são separados; não existe exportação de mídia, banco ou preset. O plano reproduzível em pixels é a fronteira proposta para o futuro motor FFmpeg. [EDITOR_MODEL.md](EDITOR_MODEL.md) define coordenadas, ordem de desenho, clipping, fontes, histórico e testes de equivalência com suas limitações.
+
+## Missão 3: modelos e sessão durável
+
+`src/presets` contém contrato IPC tipado, validação de sessão, hook de gravação serializada/debounce e biblioteca de modelos/diálogos. `useEditor` expõe hidratação e carregamento de configuração validada com recursos; `useLibrary` recebe registros restaurados como pendentes de análise. Importação, scene/painter e contrato de exportação futuro permanecem separados.
+
+`media-core::composition` valida novamente o modelo v1 no backend, inclusive chaves desconhecidas, fontes, IDs e limites. `media-core::storage` usa SQLite bundled, esquema v2 e transações para documento+imagens. `src-tauri::persistence` resolve a pasta privada, adapta operações explícitas e remapeia recursos/IDs de vídeos. O frontend nunca escolhe paths nem envia bytes ou SQL. Apenas referências de vídeos nativamente autorizados entram no snapshot da sessão.
+
+Sessão anterior é oferecida antes de liberar edição; restauração revalida referências e exige nova análise FFprobe. Modelos são independentes do lote e não gravam vídeos. Imagens utilizadas são cópias privadas validadas, reutilizáveis mesmo sem o arquivo original. [PERSISTENCE.md](PERSISTENCE.md) especifica esquema, limites, fechamento, checkpoint e recuperação. Seções anteriores descrevem o histórico das respectivas missões.

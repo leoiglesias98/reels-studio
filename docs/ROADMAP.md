@@ -2,16 +2,16 @@
 
 ## Estado verificado
 
-Na preparação da missão extra, a main está em `2954bca` (Missão 2). Data de revisão: 2026-10-18. Sempre confira Git/PR antes de retomar; esta tabela é uma evidência datada, não sincronização automática.
+Na atualização do PR #6, a main está em `e3dcad262f80db4b3f2749b928ea8ff5c3cd1bcc`, com a Missão 3 integrada pelo PR #5. Data de revisão: 2026-10-19. Sempre confira Git/PR antes de retomar; esta tabela é uma evidência datada, não sincronização automática.
 
 | Trabalho | Estado observado | Evidência / próximo passo |
 | --- | --- | --- |
 | Missão 0 — fundação | Integrada | [Relatório](MISSION_0_REPORT.md), PR #2 |
 | Missão 1 — importação/análise | Integrada | [Relatório](MISSION_1_REPORT.md), PR #3 |
 | Missão 2 — editor visual | Integrada | [Relatório](MISSION_2_REPORT.md), [contrato visual](EDITOR_MODEL.md), PR #4 |
-| Missão 3 — modelos/SQLite | Implementada em outra branch; **não integrada à main observada** | [PR #5](https://github.com/leoiglesias98/reels-studio/pull/5), branch codex/missao-3-presets, SHA 804c060. CI aprovado nessa branch; confirmar revisão/integração antes de assumir persistência |
-| Missão extra — harness | Branch exclusiva, entrega em revisão | [Relatório e retomada desta missão](HARNESS_OPTIMIZATION_REPORT.md) |
-| Missão 4 — fila/exportação | Não iniciada por esta missão | Depende da integração/revisão da Missão 3 e de instrução explícita |
+| Missão 3 — modelos/SQLite | Integrada | [PR #5](https://github.com/leoiglesias98/reels-studio/pull/5), main e3dcad2; [relatório](MISSION_3_REPORT.md) e [persistência/recuperação](PERSISTENCE.md). CRUD/busca de modelos, PNG/JPEG incorporados, SQLite versionado/transacional e restauração da sessão preservados |
+| Missão extra — harness | PR #6 em revisão, atualizado com a Missão 3 | [Relatório e retomada desta missão](HARNESS_OPTIMIZATION_REPORT.md) |
+| Missão 4 — fila/exportação | Não iniciada por esta missão | Exige instrução explícita; não iniciada na resolução do PR #6 |
 
 ## Retomada de tarefas
 

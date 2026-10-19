@@ -16,7 +16,7 @@ Acione ao mudar contratos React/Tauri/Rust, modelos serializados, dependências,
 - Mantenha Composition/model, scene, painter e futuro processamento separados. Examine src/editor/model.ts e docs/EDITOR_MODEL.md quando o contrato visual mudar.
 - Para IPC: compare src-tauri/build.rs, permissões, capability, handler e cliente. Dependência usada no host deve estar no seu Cargo.toml, não apenas transitivamente no núcleo.
 - Dependência nova exige necessidade, licença, efeito nos dois lockfiles e alternativa existente. Não adote outra stack para seguir um exemplo externo.
-- Persistência/fila só quando autorizadas: descubra o estado real da missão. Não inferir SQLite na main pela existência de um PR.
+- Persistência da Missão 3 já integrada: consulte docs/PERSISTENCE.md e os validadores/consumidores antes de alterar esquema, BLOBs ou restauração. Preserve migrações, revisão otimista e checkpoint; fila/exportação exigem missão autorizada. Confirme sempre a integração pelo Git.
 - Registre decisões duráveis em docs/DECISIONS.md, sem copiar todo o código para a memória.
 
 ## Evidência de conclusão

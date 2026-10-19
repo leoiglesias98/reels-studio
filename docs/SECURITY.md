@@ -37,7 +37,16 @@ Antes de distribuir: revisar as licenças transitivas (incluindo RFD e build FFm
 - Configuração serializável valida versão, números finitos, limites de camadas/coordenadas, cores opacas, fontes em enum e IDs. Texto é dado do Canvas/React, sem HTML, URLs ou filtro de shell. Não são persistidos caminhos ou bytes de mídia no modelo. Não há importação de JSON nem execução FFmpeg de exportação no produto nesta missão.
 - Somente assets do produto (TTF livres/ícones) e screenshot de dados sintéticos entram no Git. Vídeos e logos de usuários continuam nos locais originais, nunca são copiados ao repositório. Licença das fontes foi preservada; a revisão completa das dependências e a validação manual Windows permanecem separadas dos testes automatizados.
 
-## Auditoria da missão extra — 2026-10-18
+## Missão 3: armazenamento controlado
+
+- Novo comando `storage_command` aceita enum de operações com campos conhecidos; nenhuma API genérica SQLite/SQL/paths/bytes é exposta. Escritas somente no banco resolvido pelo host em app_local_data_dir. Pasta final/banco com links são recusados; fronteiras de confiança e corrida de filesystem local continuam aplicáveis.
+- Backend valida Composition/Session independentemente de TypeScript, rejeitando chaves extras, versões incompatíveis, caminhos e IDs não autorizados. Recursos vêm do catálogo ou de BLOBs revalidados PNG/JPEG; ausências/corrupção impedem carga ou gravação, sem remover silenciosamente camadas.
+- Modelos carregados contêm cópias de imagens, não referências abertas a arquivos arbitrários. Sessões contêm referências privadas de vídeos autorizados pelo seletor; na restauração, canonicalização/extensão/tamanho/mtime são verificados novamente e metadados exigem nova análise. O banco local é parte do armazenamento confiável da conta, não formato de intercâmbio externo. Proteja-o contra adulteração por outros processos da mesma conta.
+- SQL parametrizado, chaves estrangeiras, revisões otimistas, migrações transacionais e WAL/FULL. Falhas não disparam reset. Há limites de bytes/pixels/JSON/recursos; não são limites fixos de quantidade de vídeos. Banco não é criptografado, backups contêm dados pessoais e exclusão lógica não equivale a apagamento seguro.
+- Capability main acrescenta somente listen/unlisten de eventos e destruição da própria janela para concluir gravação antes de fechar; sem shell/filesystem ou acesso remoto genérico. Falha na proteção de fechamento fica visível. Encerramento forçado pode perder estado ainda não confirmado.
+- `.gitignore` cobre bancos e sidecars. Testes usam paths temporários próprios, mídia/logos sintéticos e adaptadores IPC exclusivos de teste. Sem sincronização, telemetria, serviços pagos ou segredos novos. Auditoria Rust/licenças transitivas e E2E nativo manual continuam pendentes antes de distribuição.
+
+## Auditoria da missão extra — 2026-10-18 (histórico, base anterior à Missão 3)
 
 Escopo: main 2954bca e diff de harness; fronteiras analisadas em src-tauri/src/lib.rs/build.rs/permissions/capabilities/tauri.conf.json, media-core/lib.rs/artwork.rs/probe.rs e workflow/scripts. Não houve alteração da CSP, permissões ou comandos do aplicativo. Entrada local → catálogo/revalidação → subprocesso/protocolos foi revisada; limites residuais descritos acima continuam válidos. Não é pentest, revisão completa de código transitivo ou E2E Windows.
 
@@ -56,3 +65,9 @@ npm audit completo reportou 0 vulnerabilidades. cargo-audit 0.22.2, base RustSec
 | RUSTSEC-2024-0429 | glib 0.18.5 | Unsoundness em VariantStrIter; corrigido upstream em >=0.20.0, incompatível com a família GTK atual. Não aparece na árvore do target x86_64-pc-windows-msvc verificada; requer revisão antes de suportar/distribuir Linux |
 
 Não foram ignorados avisos via configuração de scanner. Cargo-audit considera esses avisos informativos e pode terminar com 0; QA mostra IDs no resumo, não os chama de ausência de riscos. Não houve demonstração de exploit do Reels Studio. Revalidar versões/base/advisories após mudanças de dependências; scanner limpo não garante segurança. Full license audit, revisão de fontes transitivas, runtime WebView2 e condições hostis de filesystem continuam pendentes.
+
+## Integração com a Missão 3 — 2026-10-19
+
+A atualização do PR #6 incorpora main e3dcad2. Código nativo/React, permissões de armazenamento/fechamento, CSP, dois Cargo.lock, validação e testes de persistência permanecem idênticos à main. As regras de SQLite/BLOBs, WAL/FULL, revisões, checkpoint e restauração acima são atuais, não substituídas pelo escopo antigo da auditoria de 18/10. A revisão desta atualização é de integração/documentação/QA, não uma nova auditoria completa do código da Missão 3.
+
+Scanners são reexecutados com os lockfiles da Missão 3 e a base RustSec atual; resultados ficam no registro de integração do relatório/PR. Na repetição local desta integração, core sem avisos e host com os mesmos cinco IDs listados acima, sem vulnerabilidades classificadas como tal; nenhum aviso foi suprimido. O inventário depende da base/lockfiles e deve ser reconfirmado no CI. Bancos, sidecars, mídia privada e logs continuam fora do Git/cache. Sem nova permissão, origem, SQL/FS genérico, credencial, serviço ou supressão de avisos. Revisão integral de licenças transitivas e E2E nativo permanecem pendentes.
