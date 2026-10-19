@@ -24,8 +24,6 @@ jobs:
     if: github.event.repository.private == true && github.repository == 'leoiglesias98/reels-studio'
     runs-on: windows-latest
     timeout-minutes: 45
-    env:
-      CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: '-C target-feature=+crt-static'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -36,24 +34,34 @@ jobs:
         id: rust
         with:
           toolchain: stable
-          targets: x86_64-pc-windows-msvc
       - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         id: buildcache
         with:
           path: |
             ~/.cargo/registry
+            crates/media-core/target
             src-tauri/target
-          key: package-static-crt-${{ runner.os }}-${{ steps.rust.outputs.cachekey }}-${{ hashFiles('**/Cargo.lock') }}
+          key: desktop-${{ runner.os }}-${{ steps.rust.outputs.cachekey }}-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: desktop-${{ runner.os }}-${{ steps.rust.outputs.cachekey }}-
       - run: npm ci
       - run: npm run test:distribution
-      - name: Build actual Windows x64 executable with static CRT
-        run: npm run tauri build -- --no-bundle --target x86_64-pc-windows-msvc -- --locked
+      - name: Verify native MSVC x64 host
+        shell: pwsh
+        run: |
+          $hostLine = (rustc -vV | Select-String '^host: ').ToString()
+          if ($LASTEXITCODE -ne 0 -or $hostLine -ne 'host: x86_64-pc-windows-msvc') { throw 'Requer host Windows MSVC x64' }
+          Write-Output $hostLine
+      - name: Build actual Windows x64 executable with Tauri static VCRuntime
+        # Tauri build.windows.staticVCRuntime defaults to true in this locked CLI.
+        # UCRT is part of Windows 10/11; the PE inspection still rejects VC DLLs.
+        run: npm run tauri build -- --no-bundle -- --locked
       - name: Cache successful compilation independently of package validation
         if: steps.buildcache.outputs.cache-hit != 'true'
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: |
             ~/.cargo/registry
+            crates/media-core/target
             src-tauri/target
           key: ${{ steps.buildcache.outputs.cache-primary-key }}
       - name: Stage allowlisted files and validate PE dependencies
@@ -65,7 +73,7 @@ jobs:
           New-Item -ItemType Directory -Path work -Force | Out-Null
           cargo metadata --locked --manifest-path src-tauri/Cargo.toml --filter-platform x86_64-pc-windows-msvc --format-version 1 | Set-Content -LiteralPath work/windows-metadata.json -Encoding utf8
           if ($LASTEXITCODE -ne 0) { throw 'Cargo metadata falhou' }
-          node scripts/windows-package.mjs src-tauri/target/x86_64-pc-windows-msvc/release/reels-studio.exe work/windows-metadata.json work/windows-test-stage $env:PACKAGE_COMMIT $env:PACKAGE_RUN
+          node scripts/windows-package.mjs src-tauri/target/release/reels-studio.exe work/windows-metadata.json work/windows-test-stage $env:PACKAGE_COMMIT $env:PACKAGE_RUN
           if ($LASTEXITCODE -ne 0) { throw 'Validacao do pacote falhou' }
       - name: ZIP and verify every archived file against manifest
         shell: pwsh

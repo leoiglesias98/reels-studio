@@ -9,7 +9,7 @@ repositório público/fork. Nenhum trace, log bruto, vídeo ou banco é enviado.
 
 Empacotamento copia apenas arquivos conhecidos, verifica arquitetura/imports PE,
 conteúdo/hashes do ZIP e inclui manifesto de proveniência e licenças. Nunca copiar
-recursivamente target, work, perfil local ou repositório inteiro. CRT/loader
+recursivamente target, work, perfil local ou repositório inteiro. VCRuntime/loader
 estáticos não dispensam WebView2 Runtime. FFmpeg/FFprobe são downloads separados
 do usuário, com origem/versão/checksum explícitos e licenças originais preservadas.
 O abridor só consulta o registro e ajusta o PATH do próprio processo; não instala,

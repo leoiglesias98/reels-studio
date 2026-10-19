@@ -9,7 +9,7 @@ mudança de privacidade ou Missão 5. [Guia do proprietário](WINDOWS_TEST_GUIDE
 
 ## Entrega técnica
 
-- `.github/workflows/windows-test-package.yml`: Windows x64 MSVC/CRT estático,
+- `.github/workflows/windows-test-package.yml`: Windows x64 MSVC/VCRuntime estático,
   Actions fixadas, contents read, guarda para este repositório privado, sem secrets.
   Gatilho push na branch de distribuição e execução manual após integração.
 - `scripts/windows-package.mjs`: seleção explícita de arquivos, licenças/inventário
@@ -31,8 +31,9 @@ Não contém mídia, banco, .env, PDB, código-fonte, Node/Rust ou dados pessoai
 
 ## Dependências e licenças
 
-Frontend/fontes/SQLite são embarcados; SQLite não exige instalação. CRT estático
-evita exigir Visual C++ Redistributable: o CI verifica imports e recusa DLLs não
+Frontend/fontes/SQLite são embarcados; SQLite não exige instalação. VCRuntime estático
+padrão Tauri evita exigir Visual C++ Redistributable; UCRT pertence ao Windows
+10/11. O CI verifica imports e recusa DLLs não
 pertencentes ao Windows, inclusive VCRUNTIME/MSVCP140, SQLite e loader dinâmico.
 Essa inspeção não garante compatibilidade com toda versão/política do Windows.
 
@@ -87,15 +88,46 @@ Nenhum artifact foi publicado nessa execução reprovada. Cache do build passa a
 ser salvo após compilação bem-sucedida, antes da inspeção; isso não muda o resultado
 dos testes nem permite upload de pacote reprovado.
 
+A execução seguinte [39329349578](https://github.com/leoiglesias98/reels-studio/actions/runs/39329349578)
+demorou mais de 30 minutos no build separado e foi substituída, sem aprovação
+nem artifact. Revisão do código e schema **já fixados** confirmou que Tauri
+2.7.3/CLI ativa `build.windows.staticVCRuntime=true` por padrão. A flag extra
+`+crt-static` e o diretório de target separado eram desnecessários para esta
+entrega. O workflow final usa o mesmo comando/build/cache da Foundation checks,
+verifica host MSVC x64 e mantém a rejeição de VCRUNTIME140/MSVCP140/imports externos.
+Não há nova instalação de runtime Visual C++ ou mudança de configuração do produto.
+Isso reutiliza a configuração já testada, sem enfraquecer testes ou validações.
+
 QA local completo aprovado: lint, React, build web, rustfmt core/host, Rust com
-SQLite/mídia sintética, renderer de equivalência e Playwright. Após ajustes do
+SQLite/mídia sintética, renderer de equivalência e Playwright:
+
+| Verificação local executada | Resultado |
+| --- | --- |
+| React/Vitest | 46 aprovados em 7 arquivos |
+| Rust media-core | 34 aprovados: 19 unitários (inclui SQLite), 11 fila/render, 4 importação/análise |
+| Playwright/Chromium | 15 aprovados, incluindo MP4 real/equivalência e regressão de modelos |
+| Harness Node | 11 aprovados na revisão final dos testes |
+| Empacotador Node | 5 aprovados no Linux; 1 exclusivo Windows não executado no Linux; 6 aprovados no primeiro CI Windows |
+| Lint, tsc/Vite, rustfmt core/host e política de repositório | Aprovados |
+| npm audit e Gitleaks (histórico e diff preparado) | Aprovados, nenhum achado |
+| cargo-audit | Executado com exit 0; avisos existentes: 1 core, 6 host, detalhados em SECURITY.md; não foram suprimidos |
+
+Após ajustes do
 empacotador, QA web repetido e aprovado; testes novos incluem versões Cargo com
 build metadata e ausência de paths locais no inventário. Licenças reais foram
 coletadas com um PE sintético (493 arquivos), sem confundir isso com build Windows.
 Uma primeira checagem do índice Git no sandbox foi bloqueada; repetida com a
 permissão de rede/subprocessos do ambiente, passou. Nenhum teste foi removido.
 
-Próxima ação: publicar branch/PR e confirmar o workflow Windows, upload e
-identificador do artifact. Não declarar abertura
+PR publicado: [#8](https://github.com/leoiglesias98/reels-studio/pull/8), aberto,
+sem merge. [Foundation checks 39329355507](https://github.com/leoiglesias98/reels-studio/actions/runs/39329355507),
+revisão e2adea7: **frontend, media-core, desktop-check e security aprovados**.
+Windows executou Rust real, build Tauri e exportou/decodificou integralmente MP4
+sintético 1080×1920 H.264/AAC; FFmpeg/FFprobe 9.0.2 verificados no runner.
+Execuções duplicadas/obsoletas foram canceladas pela concorrência existente,
+não tratadas como testes aprovados ou falhas do produto.
+
+Próxima ação: confirmar o novo workflow de pacote Windows, upload e identificador
+do artifact. Não declarar abertura
 interativa, seletores nativos, SmartScreen ou exportação no PC do proprietário
 como testados apenas com base em compilação/Playwright.

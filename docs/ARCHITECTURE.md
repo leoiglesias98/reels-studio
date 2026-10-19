@@ -22,7 +22,7 @@ A main mantém catálogo/edição em memória durante o uso, PNG/JPEG autorizado
 
 ### Distribuição de teste (sem alterar o produto)
 
-CI compila `x86_64-pc-windows-msvc` release, CRT estático e frontend embarcado,
+CI compila `x86_64-pc-windows-msvc` release, VCRuntime estático padrão Tauri e frontend embarcado,
 mantendo `bundle.active=false`. O ZIP contém somente arquivos autorizados e
 avisos/licenças; PE/imports e cada entrada/hash do ZIP são validados antes do upload.
 O loader WebView2 MSVC é estático; o Runtime é pré-requisito externo. SQLite bundled
