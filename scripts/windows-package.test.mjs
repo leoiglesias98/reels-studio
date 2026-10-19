@@ -121,7 +121,8 @@ test("PowerShell cria e relê ZIP com hashes corretos em pasta com espaços e ac
   const result = spawnSync("pwsh", ["-NoLogo", "-NoProfile", "-NonInteractive", "-File",
     fileURLToPath(new URL("./zip-windows-package.ps1", import.meta.url)),
     "-Stage", args.out, "-OutputDirectory", out],
-  { encoding: "utf8", timeout: 30000, shell: false });
+  { encoding: "utf8", timeout: 30000, shell: false,
+    env: { ...process.env, GITHUB_STEP_SUMMARY: "" } });
   assert.equal(result.error, undefined);
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /ZIP validado:/);
