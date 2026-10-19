@@ -662,3 +662,176 @@ async fn ffmpeg_failure_is_sanitized_and_does_not_remove_unexpected_files() {
         b"preserve"
     );
 }
+
+#[test]
+fn cancel_all_covers_every_page_is_idempotent_and_survives_reopen() {
+    let dir = Temp::new();
+    let source = dir.0.join("fonte.mp4");
+    fs::write(&source, b"synthetic placeholder").unwrap();
+    let mut library = Library::default();
+    let id = library.register(&source).unwrap().unwrap().id;
+    let file = library.get(&id).unwrap();
+    let dest = Destination::authorize(&dir.0).unwrap();
+    let db = dir.0.join("queue.sqlite3");
+    let mut store = QueueStore::open(&db).unwrap();
+    store
+        .enqueue(
+            &vec![(file, config()); 64],
+            &Default::default(),
+            &dest,
+            "{indice}",
+            Policy::Rename,
+            &[source.clone()],
+        )
+        .unwrap();
+    for (id, state) in [
+        (1, "completed"),
+        (2, "publishing"),
+        (3, "running"),
+        (4, "interrupted"),
+        (5, "awaiting_confirmation"),
+    ] {
+        store.update(id, state, 0., "synthetic").unwrap();
+    }
+    let runner = Runner::new(Ok(store));
+    let token = Arc::new(AtomicBool::new(false));
+    *runner.current.lock().unwrap() = Some((3, token.clone()));
+    runner.cancel_all(false).unwrap();
+    assert!(!token.load(Ordering::Acquire));
+    let revision = access(&runner.store, |s| s.job_view(64)).unwrap().revision;
+    runner.cancel_all(true).unwrap();
+    runner.cancel_all(true).unwrap();
+    assert!(token.load(Ordering::Acquire));
+    assert_eq!(
+        access(&runner.store, |s| s.job_view(64)).unwrap().revision,
+        revision
+    );
+    assert_eq!(
+        access(&runner.store, |s| s.job_view(1)).unwrap().state,
+        "completed"
+    );
+    assert_eq!(
+        access(&runner.store, |s| s.job_view(2)).unwrap().state,
+        "publishing"
+    );
+    assert_eq!(
+        access(&runner.store, |s| s.job_view(64)).unwrap().state,
+        "cancelled"
+    );
+    drop(runner);
+    let reopened = QueueStore::open(&db).unwrap();
+    assert_eq!(reopened.job_view(64).unwrap().state, "cancelled");
+    assert_eq!(reopened.overview(0).unwrap().waiting, 0);
+    assert_eq!(fs::read(source).unwrap(), b"synthetic placeholder");
+}
+
+#[tokio::test]
+async fn cancel_all_stops_active_worker_without_starting_waiting_jobs() {
+    let dir = Temp::new();
+    let source = dir.0.join("fonte.mp4");
+    generate(&source, "320x180", "30", "30", false);
+    let mut library = Library::default();
+    let id = library.register(&source).unwrap().unwrap().id;
+    let file = library.get(&id).unwrap();
+    let dest = Destination::authorize(&dir.0).unwrap();
+    let db = dir.0.join("queue.sqlite3");
+    let mut store = QueueStore::open(&db).unwrap();
+    store
+        .enqueue(
+            &vec![(file, config()); 4],
+            &Default::default(),
+            &dest,
+            "{indice}",
+            Policy::Rename,
+            &[source.clone()],
+        )
+        .unwrap();
+    let runner = Runner::new(Ok(store));
+    runner.start();
+    tokio::time::timeout(Duration::from_secs(20), async {
+        loop {
+            if access(&runner.store, |s| s.overview(0))
+                .unwrap()
+                .active
+                .is_some_and(|j| j.progress > 0.)
+            {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+    })
+    .await
+    .unwrap();
+    runner.cancel_all(false).unwrap();
+    assert!(!runner
+        .current
+        .lock()
+        .unwrap()
+        .as_ref()
+        .unwrap()
+        .1
+        .load(Ordering::Acquire));
+    assert_eq!(access(&runner.store, |s| s.overview(0)).unwrap().waiting, 0);
+    runner.cancel_all(true).unwrap();
+    idle(&runner).await;
+    let view = access(&runner.store, |s| s.overview(0)).unwrap();
+    assert_eq!(view.finished, 4);
+    assert!(view.jobs.iter().all(|j| j.state == "cancelled"));
+    assert!(!dir.0.join("1.mp4").exists());
+    assert!(source.exists());
+    assert!(!fs::read_dir(&dir.0).unwrap().any(|p| p
+        .unwrap()
+        .file_name()
+        .to_string_lossy()
+        .starts_with(".reels-studio-")));
+    drop(runner);
+    let reopened = QueueStore::open(&db).unwrap();
+    assert_eq!(reopened.overview(0).unwrap().interrupted, 0);
+}
+
+#[tokio::test]
+async fn wrapped_overflow_and_outside_canvas_fail_before_publication() {
+    let dir = Temp::new();
+    let source = dir.0.join("fonte.mp4");
+    generate(&source, "160x90", "12", "0.3", false);
+    let mut lib = Library::default();
+    let id = lib.register(&source).unwrap().unwrap().id;
+    let dest = Destination::authorize(&dir.0).unwrap();
+    for outside in [false, true] {
+        let mut body = config();
+        body["version"] = serde_json::json!(2);
+        for t in body["texts"].as_array_mut().unwrap() {
+            t["layout"] = serde_json::json!("wrap");
+            t["weight"] = serde_json::json!(700);
+            t["padding"] = serde_json::json!(12);
+            t["leading"] = serde_json::json!(1.2);
+            t["text"] = serde_json::json!("TÍTULO AÇÃO E EDIÇÃO MUITO LONGO".repeat(5));
+            t["height"] = serde_json::json!(0.02);
+            if outside {
+                t["x"] = serde_json::json!(0.95);
+            }
+        }
+        let stage = Stage::create(&dest).unwrap();
+        let error = render::render(
+            lib.get(&id).unwrap(),
+            body,
+            Default::default(),
+            stage.dir.clone(),
+            Arc::new(AtomicBool::new(false)),
+            Arc::new(|_, _| {}),
+        )
+        .await
+        .unwrap_err();
+        let render::RenderError::Failed(message) = error else {
+            panic!("must diagnose")
+        };
+        assert!(message.contains(if outside {
+            "fora do canvas"
+        } else {
+            "excede a caixa"
+        }));
+        assert!(!stage.dir.join("result.mp4").exists());
+        stage.cleanup(&dest).unwrap();
+        assert!(source.exists());
+    }
+}

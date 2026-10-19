@@ -240,3 +240,55 @@ describe("exportação local", () => {
     ).toBeVisible();
   });
 });
+
+describe("cancelamento do lote M5", () => {
+  it("exige confirmação, permite manter a atual e envia um comando para todas as páginas", async () => {
+    const api = client();
+    const status = empty();
+    status.overview.waiting = 80;
+    status.overview.total = 81;
+    status.overview.active = {
+      id: 1,
+      name: "Sintético",
+      output_name: "out.mp4",
+      state: "running",
+      progress: 0.4,
+      message: "",
+      revision: 1,
+    };
+    api.status = vi.fn(async () => status);
+    render(<QueueHarness api={api} />);
+    await userEvent.click(
+      await screen.findByRole("button", {
+        name: "Cancelar tudo",
+      }),
+    );
+    expect(api.action).not.toHaveBeenCalled();
+    const include = screen.getByRole("checkbox", {
+      name: /Incluir a exportação/,
+    });
+    expect(include).not.toBeChecked();
+    await userEvent.click(screen.getByRole("button", { name: "Voltar" }));
+    expect(api.action).not.toHaveBeenCalled();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Cancelar tudo" }),
+    );
+    await userEvent.click(
+      screen.getByRole("checkbox", { name: /Incluir a exportação/ }),
+    );
+    await userEvent.click(
+      screen.getByRole("button", {
+        name: "Confirmar cancelamento do lote",
+      }),
+    );
+    await waitFor(() =>
+      expect(api.action).toHaveBeenCalledWith({
+        op: "cancel_all",
+        confirm: true,
+        include_running: true,
+      }),
+    );
+    expect(api.action).toHaveBeenCalledTimes(1);
+    expect(await screen.findByText(/Encerramento solicitado/)).toBeVisible();
+  });
+});

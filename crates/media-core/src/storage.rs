@@ -682,4 +682,58 @@ mod tests {
             "Preservado"
         );
     }
+    #[test]
+    fn mixed_v1_v2_models_and_session_survive_reopen_without_rewriting_legacy() {
+        let temp = Temp::new();
+        let old = config();
+        let mut new = config();
+        new["version"] = serde_json::json!(2);
+        for t in new["texts"].as_array_mut().unwrap() {
+            t["layout"] = serde_json::json!("wrap");
+            t["weight"] = serde_json::json!(700);
+            t["font"] = serde_json::json!("mono");
+            t["padding"] = serde_json::json!(12);
+            t["leading"] = serde_json::json!(1.35);
+        }
+        let mut db = Store::open(&temp.db()).unwrap();
+        let original = db
+            .save(None, None, "Modelo M3", old.clone(), HashMap::new(), &[])
+            .unwrap();
+        let modern = db
+            .save(None, None, "Modelo M5", new.clone(), HashMap::new(), &[])
+            .unwrap();
+        db.save(
+            Some(0),
+            None,
+            "Sessão",
+            session(new.clone()),
+            HashMap::new(),
+            &[],
+        )
+        .unwrap();
+        let mut invalid = new.clone();
+        invalid["texts"][0]["weight"] = serde_json::json!(500);
+        assert!(db
+            .save(
+                Some(modern.id),
+                Some(1),
+                "Inválido",
+                invalid,
+                HashMap::new(),
+                &[]
+            )
+            .is_err());
+        drop(db);
+        let db = Store::open(&temp.db()).unwrap();
+        assert_eq!(db.load(original.id).unwrap().body, old);
+        assert_eq!(db.load(modern.id).unwrap().body, new);
+        assert_eq!(db.load(0).unwrap().body, session(new));
+        assert_eq!(db.summary(modern.id).unwrap().revision, 1);
+        assert_eq!(
+            db.conn
+                .pragma_query_value(None, "user_version", |r| r.get::<_, i64>(0))
+                .unwrap(),
+            2
+        );
+    }
 }

@@ -395,3 +395,5 @@ pub fn read_preview(
         .map_err(|_| "Arquivo mudou durante a leitura.")?;
     Ok((bytes, start, end, partial))
 }
+
+pub mod typography;

@@ -8,16 +8,19 @@ export function useExport(client: ExportClient) {
   const [busy, setBusy] = useState(false);
   const [offset, setOffset] = useState(0);
   const operation = useRef(false);
+  const statusSequence = useRef(0);
   useEffect(() => {
     if (!client.available) return;
     let alive = true;
     let timer: ReturnType<typeof setTimeout>;
     async function poll() {
+      const sequence = ++statusSequence.current;
       try {
         const result = await client.status(offset);
-        if (alive) setStatus(result);
+        if (alive && sequence === statusSequence.current) setStatus(result);
       } catch (e) {
-        if (alive) setError(errorMessage(e));
+        if (alive && sequence === statusSequence.current)
+          setError(errorMessage(e));
       } finally {
         if (alive) timer = setTimeout(() => void poll(), 1000);
       }
@@ -29,8 +32,9 @@ export function useExport(client: ExportClient) {
     };
   }, [client, offset]);
   const refresh = useCallback(async () => {
+    const sequence = ++statusSequence.current;
     const result = await client.status(offset);
-    setStatus(result);
+    if (sequence === statusSequence.current) setStatus(result);
   }, [client, offset]);
   async function checkTools() {
     try {
@@ -42,13 +46,16 @@ export function useExport(client: ExportClient) {
   async function act(action: Action) {
     if (operation.current) return false;
     operation.current = true;
+    statusSequence.current++;
     setBusy(true);
     setError("");
     try {
       await client.action(action);
       if (action.op === "clear_finished") {
         setOffset(0);
-        setStatus(await client.status(0));
+        const sequence = ++statusSequence.current;
+        const result = await client.status(0);
+        if (sequence === statusSequence.current) setStatus(result);
       } else await refresh();
       return true;
     } catch (e) {

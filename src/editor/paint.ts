@@ -1,3 +1,4 @@
+import { glyphAdvance } from "./typography";
 import { FONT_FAMILIES } from "./model";
 import type { Scene } from "./scene";
 /** Same pixel scene is used for moving video, still-frame tests and future render equivalence. */
@@ -40,7 +41,7 @@ export function paintScene(
     ctx.rect(text.x, text.y, text.width, text.height);
     ctx.clip();
     ctx.fillStyle = text.color;
-    ctx.font = `${text.size}px "${FONT_FAMILIES[text.font]}"`;
+    ctx.font = `${text.weight ?? 400} ${text.size}px "${FONT_FAMILIES[text.font]}"`;
     ctx.textBaseline = "alphabetic";
     ctx.textAlign = text.align;
     const x =
@@ -50,9 +51,28 @@ export function paintScene(
         : text.align === "right"
           ? text.width
           : 0);
-    text.lines.forEach((line, index) =>
-      ctx.fillText(line, x, text.y + text.size + index * text.lineHeight),
-    );
+    if (text.layout === "wrap") {
+      ctx.fontKerning = "none";
+      ctx.textAlign = "left";
+      text.lines.forEach((line, index) => {
+        const inner = text.width - 2 * text.padding;
+        const alignment =
+          text.align === "center" ? 0.5 : text.align === "right" ? 1 : 0;
+        let cursor =
+          text.x + text.padding + (inner - text.widths[index]) * alignment;
+        const baseline =
+          text.y + text.padding + text.size + index * text.lineHeight;
+        for (const ch of line) {
+          ctx.fillText(ch, cursor, baseline);
+          cursor +=
+            glyphAdvance(text.font, text.weight ?? 400, ch, text.size) ??
+            text.size;
+        }
+      });
+    } else
+      text.lines.forEach((line, index) =>
+        ctx.fillText(line, x, text.y + text.size + index * text.lineHeight),
+      );
     ctx.restore();
   }
   for (const image of scene.images) {

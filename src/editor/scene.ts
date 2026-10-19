@@ -1,3 +1,4 @@
+import { textLayout } from "./typography";
 import { validateComposition } from "./model";
 import type { Artwork, Composition, Rect } from "./model";
 export type PixelRect = Rect;
@@ -96,12 +97,15 @@ export function buildScene(
           }
         : null,
     ].filter((b): b is NonNullable<typeof b> => b !== null),
-    texts: config.texts.map((t) => ({
-      ...t,
-      ...pixels(t, config.canvas),
-      lines: t.text.split("\n"),
-      lineHeight: t.size * 1.2,
-    })),
+    texts: config.texts.map((t) => {
+      const box = pixels(t, config.canvas);
+      return {
+        ...t,
+        ...box,
+        ...textLayout({ ...t, ...box }),
+        outside: box.x + box.width > width || box.y + box.height > height,
+      };
+    }),
     images: config.images.map((layer) => {
       const asset = assets[layer.assetId];
       if (!asset || asset.width <= 0 || asset.height <= 0)

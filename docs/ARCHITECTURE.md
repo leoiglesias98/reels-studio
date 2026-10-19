@@ -137,3 +137,30 @@ flowchart LR
 ```
 
 Fechamento preserva primeiro a sessão M3 e solicita parada da fila. Não há migração destrutiva dos dados M3 ou armazenamento de vídeos. [EXPORT.md](EXPORT.md) define estados, tolerâncias, perfil, filesystem, limites de Unicode, interrupção e publicação.
+
+## Missão 5 — estado atual do editor
+
+`Composition v2` é o contrato de novas gravações. `validateComposition` converte
+v1 em memória com modo legacy, mantendo o enquadramento e texto original.
+Rust aceita ambos os formatos, com chaves e enumerações fechadas. Sem migração SQL:
+studio v2, Session v1 e queue v1 permanecem. [Compatibilidade](PERSISTENCE.md).
+
+```mermaid
+flowchart LR
+  Pointer[Ponteiro / teclado / campos] --> Gesture[Manipulation: draft transitório por rAF]
+  Gesture -->|pointerup: 1 commit| History[Histórico e autosave M3]
+  History --> Model[Composition v2 / v1 compatível]
+  Fonts[TTFs e avanços versionados] --> Layout[Layout TS e Rust]
+  Model --> Layout
+  Layout --> Canvas[Canvas: mesma quebra e posições]
+  Layout --> Raster[Raster Rust: bloqueia overflow wrap]
+  Raster --> FF[FFmpeg local M4]
+  Cancel[Cancelar tudo confirmado] --> Tx[Transação pendentes + token worker]
+  Tx --> Queue[(queue.sqlite3 preservada)]
+```
+
+Sem gravação/IPC por movimento, recarga de vídeo/imagem por ajuste ou FFprobe no
+gesto. Fontes são cacheadas no processo Rust; pintura é separada da geometria,
+UI e armazenamento. Cancelamento segue ordem store→current do worker, exclui
+publicação e confirma estados finais somente após encerramento real.
+[Contrato visual atual](EDITOR_MODEL.md), [relatório](MISSION_5_REPORT.md).

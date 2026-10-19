@@ -71,3 +71,18 @@ O fechamento normal usa evento de janela e aguarda a gravação antes de destrui
 - Para cópia de segurança manual, feche todas as instâncias normalmente e copie a pasta de dados inteira; não copie só o `.sqlite3` enquanto há WAL ativo. Não existe importador/restaurador de bancos externos nem botão de reset nesta missão. Não abra banco recebido de terceiros. Exclusão de um modelo não é apagamento forense e recursos referenciados pela sessão podem continuar nela.
 
 Testes Rust usam bancos temporários isolados e exercitam SQL real, migração, reabertura, rollback, bloqueio, corrupção, recursos ausentes e checkpoint. React usa cliente simulado. Playwright mantém o adaptador IPC em Node entre recargas e compara pixels reais do compositor; não executa SQLite/WebView2/seletor nativo. Build Windows no CI e validação manual do fluxo completo são verificações diferentes.
+
+## Compatibilidade da Missão 5
+
+Novas gravações usam Composition v2 (wrap, peso, padding, leading e fonte Mono).
+O validador nativo aceita v1 e v2 estritamente; o frontend converte v1 em memória
+para v2 **legacy**, com os mesmos padrões visuais antigos. Listagem/carga não
+reescrevem o documento; Salvar/Atualizar modelo e autosave de sessão restaurada
+persistem a configuração v2 validada. Revisões/checkpoint/transações continuam.
+
+Não há mudança nas tabelas: studio schema v2, Session v1 e queue schema v1.
+O versionamento JSON é independente do SQL. Teste nativo mistura modelos antigos
+com novos, salva sessão v2, reabre banco e confere igualdade exata/rollback de
+atualização inválida. Apps anteriores podem recusar Composition v2; preserve
+backup da pasta privada inteira com app fechado antes de alternar versões.
+Dados antigos não são apagados para converter e não se importam bancos externos.

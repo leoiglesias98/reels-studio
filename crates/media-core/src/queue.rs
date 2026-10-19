@@ -410,6 +410,14 @@ impl QueueStore {
         self.conn.execute("UPDATE jobs SET state='queued',progress=0,replacement=NULL,message='Reiniciando do início.',revision=revision+1 WHERE state='interrupted'",[]).map_err(db)?;
         Ok(())
     }
+    /// Cancel the entire waiting set in one transaction, independent of pagination.
+    /// Running/publishing/completed rows are intentionally untouched here.
+    pub fn cancel_waiting(&mut self) -> Result<usize, String> {
+        let tx = self.conn.transaction().map_err(db)?;
+        let count = tx.execute("UPDATE jobs SET state='cancelled',progress=0,replacement=NULL,message='Lote cancelado; originais e resultados preservados.',revision=revision+1 WHERE state IN ('queued','awaiting_confirmation','interrupted')", []).map_err(db)?;
+        tx.commit().map_err(db)?;
+        Ok(count)
+    }
     pub fn interrupt_waiting(&mut self) -> Result<(), String> {
         self.conn.execute("UPDATE jobs SET state='interrupted',progress=0,message='Aplicativo fechado; reinicie do início.',revision=revision+1 WHERE state='queued'",[]).map_err(db)?;
         Ok(())

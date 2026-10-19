@@ -14,7 +14,11 @@ export const stateLabels = {
   skipped: "Pulado",
 };
 export function Queue({ state }: { state: ExportState }) {
-  const [confirm, setConfirm] = useState<Job | "clear" | null>(null);
+  const [confirm, setConfirm] = useState<Job | "clear" | "cancel_all" | null>(
+    null,
+  );
+  const [includeRunning, setIncludeRunning] = useState(false);
+  const [cancelMessage, setCancelMessage] = useState("");
   const overview = state.status?.overview;
   return (
     <section className="export-queue" aria-label="Fila de exportação">
@@ -78,7 +82,25 @@ export function Queue({ state }: { state: ExportState }) {
               value={overview.finished + (overview.active?.progress ?? 0)}
             />
           </label>
+          {cancelMessage && <p role="status">{cancelMessage}</p>}
           <div className="model-actions">
+            <button
+              className="danger"
+              disabled={
+                state.busy ||
+                !(
+                  overview.waiting ||
+                  overview.interrupted ||
+                  overview.active?.state === "running"
+                )
+              }
+              onClick={() => {
+                setIncludeRunning(false);
+                setConfirm("cancel_all");
+              }}
+            >
+              Cancelar tudo
+            </button>
             {overview.interrupted > 0 && (
               <button
                 className="primary"
@@ -213,18 +235,33 @@ export function Queue({ state }: { state: ExportState }) {
       {confirm && (
         <Dialog
           title={
-            confirm === "clear"
-              ? "Limpar histórico finalizado?"
-              : "Substituir arquivo existente?"
+            confirm === "cancel_all"
+              ? "Cancelar todas as tarefas pendentes?"
+              : confirm === "clear"
+                ? "Limpar histórico finalizado?"
+                : "Substituir arquivo existente?"
           }
           busy={state.busy}
           close={() => setConfirm(null)}
         >
           <p>
-            {confirm === "clear"
-              ? "Remove apenas registros finalizados e temporários pertencentes ao aplicativo. Arquivos MP4 exportados, originais, modelos e sessão permanecem no computador."
-              : `O arquivo “${confirm.output_name}” será substituído somente depois de validar o novo MP4. Esta confirmação vale apenas para esta versão do arquivo; se ele mudar, será solicitada novamente.`}
+            {confirm === "cancel_all"
+              ? "Cancela todas as tarefas aguardando, interrompidas ou pedindo confirmação, inclusive nas outras páginas. Originais e exportações concluídas são preservados. Tarefas que já estão publicando terminarão com segurança."
+              : confirm === "clear"
+                ? "Remove apenas registros finalizados e temporários pertencentes ao aplicativo. Arquivos MP4 exportados, originais, modelos e sessão permanecem no computador."
+                : `O arquivo “${confirm.output_name}” será substituído somente depois de validar o novo MP4. Esta confirmação vale apenas para esta versão do arquivo; se ele mudar, será solicitada novamente.`}
           </p>
+          {confirm === "cancel_all" && (
+            <label className="toggle-control">
+              <input
+                type="checkbox"
+                checked={includeRunning}
+                onChange={(e) => setIncludeRunning(e.target.checked)}
+              />{" "}
+              Incluir a exportação em processamento (aguardar encerramento
+              seguro)
+            </label>
+          )}
           {state.error && <p role="alert">{state.error}</p>}
           <div className="model-actions">
             <button
@@ -240,20 +277,39 @@ export function Queue({ state }: { state: ExportState }) {
               onClick={() =>
                 void state
                   .act(
-                    confirm === "clear"
-                      ? { op: "clear_finished", confirm: true }
-                      : {
-                          op: "confirm_replace",
-                          id: confirm.id,
-                          revision: confirm.revision,
-                        },
+                    confirm === "cancel_all"
+                      ? {
+                          op: "cancel_all",
+                          confirm: true,
+                          include_running: includeRunning,
+                        }
+                      : confirm === "clear"
+                        ? { op: "clear_finished", confirm: true }
+                        : {
+                            op: "confirm_replace",
+                            id: confirm.id,
+                            revision: confirm.revision,
+                          },
                   )
                   .then((ok) => {
-                    if (ok) setConfirm(null);
+                    if (ok) {
+                      if (confirm === "cancel_all")
+                        setCancelMessage(
+                          includeRunning
+                            ? "Pendentes canceladas. Encerramento solicitado para a tarefa em processamento; aguarde seu estado final. Publicações iniciadas serão preservadas."
+                            : "Pendentes canceladas. A exportação em processamento continuará até seu resultado final.",
+                        );
+                      setConfirm(null);
+                    }
                   })
               }
             >
-              Confirmar {confirm === "clear" ? "limpeza" : "substituição"}
+              Confirmar{" "}
+              {confirm === "cancel_all"
+                ? "cancelamento do lote"
+                : confirm === "clear"
+                  ? "limpeza"
+                  : "substituição"}
             </button>
           </div>
         </Dialog>

@@ -95,6 +95,12 @@ test("modelos: criação, reabertura, prévia com recursos, aplicação e confir
   await page
     .getByRole("textbox", { name: "Título superior", exact: true })
     .fill("Marca persistente");
+  await page
+    .getByLabel("Fonte do texto 1", { exact: true })
+    .selectOption("mono");
+  await page
+    .getByLabel("Margem interna do texto 1 preciso", { exact: true })
+    .fill("16");
   await page.getByRole("button", { name: "Visual", exact: true }).click();
   await page.getByLabel("Cor de fundo", { exact: true }).fill("#203040");
   await page.getByRole("button", { name: "Imagens", exact: true }).click();
@@ -113,6 +119,13 @@ test("modelos: criação, reabertura, prévia com recursos, aplicação e confir
   await expect(dialog).toHaveCount(0);
   expect(records.size).toBe(1);
   expect(records.get(1)!.body.images).toHaveLength(1);
+  expect(records.get(1)!.body.version).toBe(2);
+  expect(records.get(1)!.body.texts[0]).toMatchObject({
+    font: "mono",
+    weight: 700,
+    layout: "wrap",
+    padding: 16,
+  });
   // A cleared loading notice precedes the paint effect; wait for actual logo/video pixels.
   await expect
     .poll(() =>

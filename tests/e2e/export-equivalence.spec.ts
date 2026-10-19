@@ -43,6 +43,12 @@ for (const variant of [
   "cover-portrait",
   "zoom-pan",
   "text-clipped",
+  "wrapped-sans",
+  "wrapped-sans-bold",
+  "wrapped-serif-bold",
+  "wrapped-mono",
+  "wrapped-serif",
+  "wrapped-mono-bold",
 ] as const)
   test(`MP4 real / prévia Canvas: ${variant}`, async ({ page }) => {
     const config = defaultComposition();
@@ -61,6 +67,10 @@ for (const variant of [
         y: 0.04,
         width: 0.8,
         height: 0.13,
+        layout: "legacy",
+        weight: 400,
+        padding: 0,
+        leading: 1.2,
       },
     ];
     config.images = [
@@ -83,11 +93,31 @@ for (const variant of [
     if (variant === "text-clipped") {
       Object.assign(config.texts[0], {
         text: "LIMITE\nREELS STUDIO\nULTIMA",
+        layout: "legacy",
+        padding: 0,
+        weight: 400,
         align: "right",
         width: 0.25,
         height: 0.09,
       });
     }
+    if (variant.startsWith("wrapped"))
+      Object.assign(config.texts[0], {
+        text: "AÇÃO: edição de vídeos com títulos longos",
+        size: 24,
+        x: 0.08,
+        y: 0.02,
+        width: 0.8,
+        height: 0.24,
+        font: variant.includes("serif")
+          ? "serif"
+          : variant.includes("mono")
+            ? "mono"
+            : "sans",
+        weight: variant.endsWith("bold") ? 700 : 400,
+        layout: "wrap",
+        padding: 8,
+      });
     const ratio = variant === "cover-portrait" ? 9 / 16 : 16 / 9;
     const source =
       variant === "cover-portrait" ? files.portrait.png : files.landscape.png;
@@ -121,8 +151,10 @@ for (const variant of [
     const metrics = await page.evaluate(
       async ({ scene, moduleUrl }) => {
         await Promise.all(
-          ["RS Sans", "RS Serif"].map((font) =>
-            document.fonts.load(`32px "${font}"`),
+          ["RS Sans", "RS Serif", "RS Mono"].flatMap((font) =>
+            [400, 700].map((weight) =>
+              document.fonts.load(`${weight} 32px "${font}"`),
+            ),
           ),
         );
         const load = async (path: string) => {

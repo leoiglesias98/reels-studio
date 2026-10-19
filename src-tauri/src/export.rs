@@ -37,6 +37,10 @@ pub enum Request {
     Cancel {
         id: i64,
     },
+    CancelAll {
+        confirm: bool,
+        include_running: bool,
+    },
     Retry {
         id: i64,
     },
@@ -118,6 +122,7 @@ pub async fn export_command(
   },
   other=>tauri::async_runtime::spawn_blocking(move||match other{
    Request::Status{offset}=>{let overview=access(&runner.store,|s|s.overview(offset))?;let error=runner.error.lock().map_err(|_|"Fila indisponível.")?.clone();Ok(json!({"overview":overview,"error":error}))},
+   Request::CancelAll{confirm,include_running}=>{if !confirm{return Err("Confirme o cancelamento do lote.".into())}runner.cancel_all(include_running)?;Ok(Value::Null)},
    Request::Cancel{id}=>{runner.cancel(id)?;Ok(Value::Null)},
    Request::Retry{id}=>{access(&runner.store,|s|s.retry(id))?;runner.start();Ok(Value::Null)},
    Request::RetryInterrupted=>{access(&runner.store,|s|s.retry_interrupted())?;runner.start();Ok(Value::Null)},
