@@ -5,6 +5,7 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $root = (Resolve-Path -LiteralPath $Stage).Path
 if (Test-Path -LiteralPath $OutputDirectory) { throw 'Destino ZIP ja existe; nada foi removido.' }
 $null = New-Item -ItemType Directory -Path $OutputDirectory
+$OutputDirectory = (Resolve-Path -LiteralPath $OutputDirectory).Path
 $zipPath = Join-Path $OutputDirectory 'ReelsStudio-Windows-x64-test.zip'
 [System.IO.Compression.ZipFile]::CreateFromDirectory($root, $zipPath, [System.IO.Compression.CompressionLevel]::Optimal, $false)
 $manifest = Get-Content -LiteralPath (Join-Path $root 'manifest.json') -Raw | ConvertFrom-Json
@@ -15,7 +16,7 @@ $archive = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
 try {
   $seen = @{}
   foreach ($entry in $archive.Entries) {
-    $name = $entry.FullName.Replace('', '/')
+    $name = $entry.FullName.Replace([char]92, [char]47)
     if ($name.EndsWith('/')) { throw 'Entrada de diretorio inesperada' }
     if ($name.StartsWith('/') -or $name.Contains('..') -or $name.Contains(':') -or $seen.ContainsKey($name) -or !$expected.ContainsKey($name)) { throw 'Entrada ZIP nao autorizada' }
     $seen[$name] = $true

@@ -98,6 +98,15 @@ verifica host MSVC x64 e mantém a rejeição de VCRUNTIME140/MSVCP140/imports e
 Não há nova instalação de runtime Visual C++ ou mudança de configuração do produto.
 Isso reutiliza a configuração já testada, sem enfraquecer testes ou validações.
 
+[39333939198](https://github.com/leoiglesias98/reels-studio/actions/runs/39333939198),
+revisão dc8456f: cache canônico restaurado; build em **1m19s**; PE AMD64 GUI,
+imports sem DLL externa e **493 arquivos + manifesto** validados. A etapa ZIP
+detectou argumento vazio em `String.Replace`, causado por escape incorreto no
+script. Corrigido com valores de caracteres explícitos (92/47), sem remover a
+validação. Um teste Windows novo cria ZIP real, relê/verifica entradas e compara
+o checksum em pasta com espaços/acento, antes do build. Nenhum artifact foi
+publicado pela execução reprovada.
+
 QA local completo aprovado: lint, React, build web, rustfmt core/host, Rust com
 SQLite/mídia sintética, renderer de equivalência e Playwright:
 

@@ -4,6 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, symlinkSyn
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { inspectPe, stagePackage, validatePackage, hash } from "./windows-package.mjs";
 
 function pe(dll = "kernel32.dll", delay = false) {
@@ -112,4 +113,18 @@ test("abridor Windows explica extração incompleta em pasta com espaços, acent
   assert.equal(result.status, 1);
   assert.match(result.stdout, /Extraia todo o ZIP/);
   // No EXE is present: this verifies CMD quoting/preflight, never launches the GUI.
+});
+test("PowerShell cria e relê ZIP com hashes corretos em pasta com espaços e acento", { skip: process.platform !== "win32" }, (t) => {
+  const { dir, args } = fixture(); t.after(() => rmSync(dir, { recursive: true, force: true }));
+  stagePackage(args);
+  const out = join(dir, "ZIP espaço & teste");
+  const result = spawnSync("pwsh", ["-NoLogo", "-NoProfile", "-NonInteractive", "-File",
+    fileURLToPath(new URL("./zip-windows-package.ps1", import.meta.url)),
+    "-Stage", args.out, "-OutputDirectory", out],
+  { encoding: "utf8", timeout: 30000, shell: false });
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /ZIP validado:/);
+  const expected = hash(readFileSync(join(out, "ReelsStudio-Windows-x64-test.zip")));
+  assert.equal(readFileSync(join(out, "SHA256SUMS.txt"), "utf8").trim(), `${expected}  ReelsStudio-Windows-x64-test.zip`);
 });
