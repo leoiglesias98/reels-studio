@@ -45,3 +45,35 @@ Antes de distribuir: revisar as licenças transitivas (incluindo RFD e build FFm
 - SQL parametrizado, chaves estrangeiras, revisões otimistas, migrações transacionais e WAL/FULL. Falhas não disparam reset. Há limites de bytes/pixels/JSON/recursos; não são limites fixos de quantidade de vídeos. Banco não é criptografado, backups contêm dados pessoais e exclusão lógica não equivale a apagamento seguro.
 - Capability main acrescenta somente listen/unlisten de eventos e destruição da própria janela para concluir gravação antes de fechar; sem shell/filesystem ou acesso remoto genérico. Falha na proteção de fechamento fica visível. Encerramento forçado pode perder estado ainda não confirmado.
 - `.gitignore` cobre bancos e sidecars. Testes usam paths temporários próprios, mídia/logos sintéticos e adaptadores IPC exclusivos de teste. Sem sincronização, telemetria, serviços pagos ou segredos novos. Auditoria Rust/licenças transitivas e E2E nativo manual continuam pendentes antes de distribuição.
+
+## Auditoria da missão extra — 2026-10-18 (histórico, base anterior à Missão 3)
+
+Escopo: main 2954bca e diff de harness; fronteiras analisadas em src-tauri/src/lib.rs/build.rs/permissions/capabilities/tauri.conf.json, media-core/lib.rs/artwork.rs/probe.rs e workflow/scripts. Não houve alteração da CSP, permissões ou comandos do aplicativo. Entrada local → catálogo/revalidação → subprocesso/protocolos foi revisada; limites residuais descritos acima continuam válidos. Não é pentest, revisão completa de código transitivo ou E2E Windows.
+
+Hardening implementado: Actions fixadas em SHAs verificados, permissões contents: read mantidas, sem evento pull_request_target/segredos; scanners e checagem de arquivos publicáveis; runner usa argv sem shell, perfis fechados e logs locais. Caches Rust incluem registry/targets, nunca ~/.cargo inteiro/credentials, bancos ou mídia. GitHub isola cache por refs; não executar workflow privilegiado contra código não confiável. Mudança no escopo do cache exige revisão.
+
+Gitleaks 8.30.1 da release oficial teve SHA-256 verificado. Histórico alcançável da branch do baseline foi escaneado com --redact=100, sem achados. Repetição após commit 4e75333: 31 commits/~1,40 MB, sem achados. O CI também executa o scanner por commit. Git scan não comprova conteúdo de arquivos ignorados ou alterações ainda não commitadas. Não adicione allowlist genérica nem publique valores detectados. O runner não publica logs/traces/screenshots automaticamente.
+
+npm audit completo reportou 0 vulnerabilidades. cargo-audit 0.22.2, base RustSec 999ec89d5d3f10f20be14750ec8c2d8b44e0ac9b, reportou 0 vulnerabilidades classificadas como tal e **5 avisos** no host; core sem avisos:
+
+| Aviso | Pacote | Diagnóstico / disposição |
+| --- | --- | --- |
+| RUSTSEC-2024-0370 | proc-macro-error 1.0.4 | Sem manutenção; transitivo. Acompanhar GTK/Tauri/upstream, não trocar API por patch forçado |
+| RUSTSEC-2026-0371 | zbus_names 4.3.5 | Sem manutenção; stack DBus de plataforma. Reavaliar ao atualizar RFD/desktop Linux |
+| RUSTSEC-2026-0370 | zvariant 5.15.1 | Sem manutenção; stack DBus. Não migrar API maior no harness |
+| RUSTSEC-2026-0372 | zvariant_derive 5.15.1 | Sem manutenção; mesma família DBus |
+| RUSTSEC-2024-0429 | glib 0.18.5 | Unsoundness em VariantStrIter; corrigido upstream em >=0.20.0, incompatível com a família GTK atual. Não aparece na árvore do target x86_64-pc-windows-msvc verificada; requer revisão antes de suportar/distribuir Linux |
+
+Não foram ignorados avisos via configuração de scanner. Cargo-audit considera esses avisos informativos e pode terminar com 0; QA mostra IDs no resumo, não os chama de ausência de riscos. Não houve demonstração de exploit do Reels Studio. Revalidar versões/base/advisories após mudanças de dependências; scanner limpo não garante segurança. Full license audit, revisão de fontes transitivas, runtime WebView2 e condições hostis de filesystem continuam pendentes.
+
+## Integração com a Missão 3 — 2026-10-19
+
+A atualização do PR #6 incorpora main e3dcad2. Código nativo/React, permissões de armazenamento/fechamento, CSP, dois Cargo.lock, validação e testes de persistência permanecem idênticos à main. As regras de SQLite/BLOBs, WAL/FULL, revisões, checkpoint e restauração acima são atuais, não substituídas pelo escopo antigo da auditoria de 18/10. A revisão desta atualização é de integração/documentação/QA, não uma nova auditoria completa do código da Missão 3.
+
+Scanners são reexecutados com os lockfiles da Missão 3 e a base RustSec atual; resultados ficam no registro de integração do relatório/PR. Na repetição local desta integração, core sem avisos e host com os mesmos cinco IDs listados acima, sem vulnerabilidades classificadas como tal; nenhum aviso foi suprimido. O inventário depende da base/lockfiles e deve ser reconfirmado no CI. Bancos, sidecars, mídia privada e logs continuam fora do Git/cache. Sem nova permissão, origem, SQL/FS genérico, credencial, serviço ou supressão de avisos. Revisão integral de licenças transitivas e E2E nativo permanecem pendentes.
+
+## Diagnóstico CI e ferramenta portátil — correção final do PR #6
+
+O runner Windows usa release portátil GyanD/codexffmpeg 9.0.2, URL e SHA-256 fixados/conferidos (detalhes no relatório), TLS e tentativas limitadas. A extração aceita somente dois nomes conhecidos; executáveis precisam corresponder à versão. Falha de hash/versão/download interrompe a instalação, sem fallback para binário não verificado. O produto não instala/redistribui FFmpeg nem muda seu resolvedor ou permissões.
+
+O harness publica cabeçalhos de erro/asserção limitados e sanitizados, sem DOM/source excerpts/call logs, anexos, vídeos, imagens, traces ou env dumps. Prefixos impedem comandos Actions via stdout. Redação de strings, paths, URLs/emails, dados opacos e credenciais conhecidas é testada com dados sintéticos; não garante reconhecimento universal de todo dado privado. Testes devem continuar exclusivamente sintéticos, e logs brutos permanecem ignorados. A tabela é emitida em finally e exit codes de falha permanecem falha.

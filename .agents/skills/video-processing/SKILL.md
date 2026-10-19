@@ -1,15 +1,25 @@
 ---
 name: video-processing
-description: Oriente FFmpeg/FFprobe, argumentação segura, presets, filas e validação técnica dos arquivos exportados.
+description: Acione ao mudar FFprobe/FFmpeg, metadados, proporções, geometria, formatos/recursos de mídia ou equivalência entre prévia e futura exportação.
 ---
 
 # video-processing
 
-Oriente FFmpeg/FFprobe, argumentação segura, presets, filas e validação técnica dos arquivos exportados.
+## Quando usar
 
-## Processo
-1. Leia AGENTS.md e os documentos relacionados em docs/.
-2. Declare objetivos, limitações e critérios verificáveis.
-3. Execute somente o trabalho pertinente à skill.
-4. Registre resultados concretos, testes efetivamente executados, riscos e pendências.
-5. Não altere a branch main nem faça merge automaticamente.
+Acione ao mudar FFprobe/FFmpeg, metadados, proporções, geometria, formatos/recursos de mídia ou equivalência entre prévia e futura exportação. As regras comuns permanecem em [AGENTS.md](../../../AGENTS.md); abra apenas referências pertinentes.
+
+## Procedimento
+
+- Leia [contrato visual](../../../docs/EDITOR_MODEL.md) e [FFprobe Windows](../../../docs/FFPROBE_WINDOWS.md); identifique se o motor solicitado existe nesta branch.
+- Preserve duration/resolução de exibição/SAR/rotação/FPS opcional/codec/tamanho/áudio. Dado desconhecido deve ser indisponível, não inventado.
+- Mantenha escala uniforme e coordenadas canônicas de scene.ts. Ordem: fundo, faixas, vídeo/clipping, borda, textos, imagens; guias ficam fora da composição.
+- Use FFprobe local com argv fixo e protocolos/timeout/saída limitados, conforme probe.rs. Não receber binário/commandline do frontend ou buscar executável na pasta de mídia.
+- Fixtures: lavfi/PNG/WebM sintéticos, dimensões e áudio intencionais, arquivos temporários isolados e descarte próprio. Nunca versionar vídeos ou amostras pessoais.
+- Rode cargo test para parsing/processos e Playwright equivalence para Canvas/FFmpeg. Consulte métricas RGB/bbox e limitações antes de mudar tolerâncias; não afrouxe um teste só para aprovar.
+- Fontes/fallback, Unicode/shaping, HDR/ICC/YUV, rotação/SAR e decodificadores podem divergir; teste novos casos quando a mudança atingir essas áreas.
+- Não implemente renderização/fila, download de redes ou redistribuição de FFmpeg nesta missão de harness. Licença/origem do binário continuam decisões separadas.
+
+## Evidência de conclusão
+
+Metadados/transformações com casos sintéticos e erros relevantes, recursos originais preservados, limites de equivalência explícitos. Build e teste de quadro não provam exportação final em lote.

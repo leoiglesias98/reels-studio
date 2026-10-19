@@ -10,7 +10,10 @@
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "qa": "node scripts/qa.mjs",
+    "check:repository": "node scripts/repository-checks.mjs",
+    "test:harness": "node --test scripts/harness.test.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.12.4",
@@ -36,5 +39,8 @@
     "typescript-eslint": "^8.0.0",
     "vite": "^6.4.0",
     "vitest": "^5.0.5"
+  },
+  "engines": {
+    "node": ">=24 <25"
   }
 }

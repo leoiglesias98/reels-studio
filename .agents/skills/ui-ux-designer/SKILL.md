@@ -1,15 +1,24 @@
 ---
 name: ui-ux-designer
-description: Avalie consistência visual, acessibilidade, pré-visualização e simplicidade de edição em lote.
+description: Acione ao criar ou revisar interface React, componentes, navegação, formulários, prévia visual, responsividade ou acessibilidade.
 ---
 
 # ui-ux-designer
 
-Avalie consistência visual, acessibilidade, pré-visualização e simplicidade de edição em lote.
+## Quando usar
 
-## Processo
-1. Leia AGENTS.md e os documentos relacionados em docs/.
-2. Declare objetivos, limitações e critérios verificáveis.
-3. Execute somente o trabalho pertinente à skill.
-4. Registre resultados concretos, testes efetivamente executados, riscos e pendências.
-5. Não altere a branch main nem faça merge automaticamente.
+Acione ao criar ou revisar interface React, componentes, navegação, formulários, prévia visual, responsividade ou acessibilidade. As regras comuns permanecem em [AGENTS.md](../../../AGENTS.md); abra apenas referências pertinentes.
+
+## Procedimento
+
+- Preserve src/styles.css, marca lavanda/grafite, quatro áreas e componentes existentes. [Critérios visuais](../../../docs/ACCEPTANCE.md#interface-e-identidade) orientam revisão; não inicialize outro design system.
+- Hierarquia: ação principal clara, secundárias discretas, agrupamento por tarefa e estados loading/empty/error reais. Rótulos em português, sem detalhes internos inúteis ao usuário.
+- React/TypeScript: estado derivado simples não precisa de effect; efeitos precisam de cleanup e regressão StrictMode. Separe lógica testável de apresentação; não crie providers/abstrações antes da necessidade.
+- Acessibilidade: nomes acessíveis estáveis, labels, foco visível, tabulação, modal/escape quando houver, contraste e janela estreita sem overflow. Desabilitado deve corresponder a indisponibilidade real.
+- Preview: proporção correta, nenhuma distorção ou mídia fictícia; aviso para fonte/logo/vídeo ausente. Guias de redes são aproximadas. Painter/scene não são CSS decorativo.
+- Evite reler/recarregar vídeo em cada controle. Meça renderizações, frames, bytes ou latência antes de otimizar; recomendações Next/RSC não se aplicam automaticamente ao Vite/Tauri.
+- Execute React e Playwright pertinentes; compare captura sintética existente quando houver alteração visual. Screenshots não comprovam acessibilidade ou host Windows por si só.
+
+## Evidência de conclusão
+
+Fluxo principal e erros funcionam com teclado/janela estreita, estados honestos e estilo preservado. Registre testes/captura e o que requer validação manual; não afirme performance sem medição.

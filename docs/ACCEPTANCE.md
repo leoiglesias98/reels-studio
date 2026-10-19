@@ -1,9 +1,77 @@
-# Critérios da Missão 0
-- Projeto Tauri 2 + React + TypeScript com comandos de instalação no Windows.
-- Tela inicial funcional, visual profissional e acessível.
-- Testes unitários realmente executados, smoke tests possíveis e relatório de restrições.
-- GitHub Actions sem segredos executa lint/test/build quando ambiente suportado.
-- Sem binários, chaves, vídeos pessoais ou banco local no Git.
-- README com início rápido e diagrama de arquitetura.
-- Documentação atualizada e tarefas pendentes claramente identificadas.
-- Nunca afirmar E2E desktop Windows como aprovado se não executado no Windows.
+# QA reproduzível e critérios de aceitação
+
+## Entrada e pré-requisitos
+
+Node.js 24 e npm, `npm ci`, Rust estável com cargo/rustfmt e compilador C (SQLite bundled da Missão 3), FFmpeg e FFprobe no PATH. Playwright precisa do Chromium instalado (`npx playwright install chromium`) ou REELS_CHROMIUM_PATH apontando a uma instalação local. Windows desktop também exige MSVC/SDK/WebView2; veja README e FFPROBE_WINDOWS.md. O runner não instala pré-requisitos, inicia serviços pagos, publica ou aplica migrações.
+
+```sh
+npm run qa                     # web + Rust + e2e; sem build desktop nem scanners opcionais
+npm run qa -- --suite web       # links/skills/JSON/política, testes do harness, lint, React, build com tsc
+npm run qa -- --suite rust      # rustfmt core/host, testes reais media-core
+npm run qa -- --suite e2e       # browser + mídia sintética + equivalência FFmpeg
+npm run qa -- --suite desktop   # build release Tauri locked; exige Windows
+npm run qa -- --suite security  # npm audit, Gitleaks e cargo-audit dos dois lockfiles
+npm run qa -- --suite all       # tudo solicitado; bloqueio/falha => exit 1
+```
+
+Os comandos individuais (`npm test`, `npm run build`, cargo test, etc.) continuam disponíveis. Build inclui TypeScript, agora também para tests/e2e. Não há segundo typecheck redundante no runner. Scripts Windows mantêm install/dev/check/build e adicionam qa; check preserva a checagem nativa anterior, qa inclui o browser.
+
+Scanners opcionais: Gitleaks 8.30.1 e cargo-audit 0.22.2 foram avaliados nesta missão, instalados apenas em work/ no ambiente. Não há instalação global automática. Em outra máquina, obtenha uma versão oficial/revisada e confira checksum/licença; o perfil security registra bloqueado se estiverem ausentes. Cargo-audit precisa da base RustSec e npm audit da rede; falha de consulta não equivale a ausência de vulnerabilidades.
+
+## Resultados e diagnóstico
+
+Cada suite grava work/qa/SUITE/report.json, summary.md e um log por etapa. JSON inclui schema, SHA real do checkout, dirty, plataforma, comandos, exit codes, duração e resultado. Os arquivos são locais/ignorados, sobrescritos na próxima execução da mesma suite; preserve uma cópia em work/ se estiver comparando casos. Não execute a mesma suite simultaneamente no mesmo checkout. Não versione outputs ou traces brutos.
+
+| Estado | Significado | Efeito no exit code |
+| --- | --- | --- |
+| passed / Aprovado | comando executado e terminou com 0 | 0 somente se todos os solicitados passaram |
+| failed / Reprovado | comando executado falhou | 1 |
+| blocked / Bloqueado | ferramenta/pré-requisito/plataforma indisponível | 1 |
+| not_run / Não executado | etapa ainda não alcançada/interrupção | nunca aprovação parcial |
+
+O arquivo é atualizado após cada etapa; se houver interrupção, os restantes continuam not_run. Falhas/bloqueios não impedem etapas independentes da mesma suite. Um aviso de cargo-audit pode coexistir com exit 0: IDs ficam no resumo, e riscos conhecidos em SECURITY.md. Um scanner aprovado não certifica segurança.
+
+No CI, o mesmo runner imprime sua tabela e escreve resumo sanitizado em GITHUB_STEP_SUMMARY, inclusive em falha concluída (finally). Falhas têm diagnóstico limitado de asserção/local do JSON Playwright ou cabeçalhos de erro do subprocesso; paths/strings/dados/credenciais são redigidos, sem DOM, anexos ou logs brutos. O JSON Playwright antigo é removido antes de executar, para não reportar outra execução. Não são enviados automaticamente logs brutos, screenshots, traces, vídeos ou bancos a artifacts. Para depurar, leia o log local relevante com buscas específicas; Playwright mantém JSON em work/qa/playwright-results.json e screenshot/trace somente em falha em test-results/. As mídias são sintéticas; uso de mídia pessoal em testes é proibido.
+
+## Escolher a menor verificação suficiente
+
+| Mudança | Verificação mínima pertinente | Complemento |
+| --- | --- | --- |
+| Docs/skills/tooling | web (inclui harness); testes novos de parsing/runner | links e retomada em contexto limpo quando observável |
+| Estado/modelo/React | web + e2e do fluxo alterado | regressão StrictMode, teclado/erros/seleção |
+| Rust/paths/FFprobe | rust + e2e se muda IPC/metadados | build Windows no CI |
+| Tauri/permissões/dependência host | desktop Windows + rust + security | validação manual no WebView2; revisar host Cargo.toml/lock |
+| Geometria/fontes/cores | web + e2e equivalence | ampliar casos sintéticos se muda contrato/tolerância |
+| Persistência (Missão 3 integrada) | testes temporários de salvar/reabrir/migrar/falhar | SQLite real no Rust; IPC simulado no browser não prova persistência nativa |
+| CI/cache | testes do runner + execução remota real | confirmar hit/miss e mesmo SHA; cache não substitui testes |
+
+Corrija regressão demonstrada antes de ampliar testes. Depois de checks pertinentes aprovados, repita somente com mudança, falha ou hipótese concreta. Não enfraqueça expectativas/Windows para aprovar. Um PR precisa de base/head/run reais, não status de execução anterior.
+
+## Interface e identidade
+
+Preserve grafite (#101215/#15171b), texto claro, lavanda da marca (#abb9ff) e foco visível (#b1bfff) existentes em src/styles.css. Não inicialize shadcn/Tailwind nem copie outro produto apenas para seguir uma skill.
+
+- Fluxo Estúdio/Biblioteca/Fila/Configurações, uma ação principal por tarefa e estados vazios/erro honestos.
+- Teclado, labels/nome acessível estável, foco, contraste e largura de 390 px sem overflow. Modal, escape e confirmação devem ser testados se forem alterados.
+- Contadores e progresso de operações reais. Vídeo/fonte/logo ausente deve avisar; nenhuma mídia demonstrativa inserida no produto.
+- Proporção/escala uniformes, parâmetros da composição separados dos guias aproximados. Antes de alegar fidelidade, veja EDITOR_MODEL.md.
+- Fontes Canvas locais, sem downloads remotos. Screenshots documentais só com mídia sintética e revisão visual, preservando evidências históricas.
+- Métricas de bundle/renderização/frames exigem baseline, caso comparável e método. Não deduza melhoria por estética ou tamanho de arquivo isolado.
+
+## Cobertura e limites
+
+React verifica estado/validação, modelos e ciclo de gravação/reabertura com cliente simulado. Rust usa catálogo, FFprobe e SQLite reais em diretórios temporários próprios, incluindo migrações, rollback, revisões, BLOBs, checkpoints e recuperação. Playwright descobre também presets.spec.ts (criação/aplicação/reabertura e recurso ausente). Nenhum filtro por contagem ou lista antiga de arquivos exclui os testes novos. Playwright testa browser real e contrato IPC simulado; três casos usam FFmpeg real para comparar quadros Canvas. Build Windows gera executável sem instalador; não é E2E dos seletores, WebView2, codecs variados, leitor de tela ou hardware modesto.
+
+O papel qa-automation guia execução/revisão, sem roster obrigatório ou subagentes recursivos. Uma checagem estática de SKILL.md não prova descoberta/ativação pelo cliente. Para validar uma sessão nova, abrir Codex no checkout, ler somente AGENTS/índice, localizar a skill por uma tarefa delimitada e registrar ações observadas; não criar API/credenciais para simular isso. Se não observado, classificar não executado.
+
+```mermaid
+flowchart LR
+  Scope[Escopo e contrato] --> Checks[Suites pertinentes]
+  Checks --> Evidence[JSON e resumo local]
+  Checks --> CI[CI no SHA do PR]
+  Evidence --> Review[Revisão e limitações]
+  CI --> Review
+  Review --> Memory[Decisões e próximo passo]
+```
+
+Os critérios originais da Missão 0 permanecem no relatório MISSION_0_REPORT.md: desktop local gratuito, interface acessível, testes/evidências reais, CI sem segredos, sem mídia/bancos privados e sem alegar E2E nativo não executado.

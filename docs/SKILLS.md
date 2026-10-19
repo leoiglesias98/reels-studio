@@ -1,30 +1,25 @@
-# Validação das seis skills
+# Skills especializadas e carregamento sob demanda
 
-Verificadas as seis pastas em `.agents/skills`: todas contêm `SKILL.md` legível, frontmatter com `name` e `description`, e processo de cinco passos compatível com AGENTS.md. São instruções textuais, sem ferramentas executáveis ou testes próprios. Não exigem delegação nem aprovação adicional. A validação não comprova qualidade de implementações futuras.
+As seis skills canônicas estão em .agents/skills/NOME/SKILL.md. Nomes foram preservados; cada arquivo tem name/description, gatilho, procedimento por domínio e evidência esperada. Leia uma skill quando o tipo de alteração pedir, não todas a cada missão. Regras comuns ficam em AGENTS.md.
 
-| Skill | Aplicação nesta missão | Uso nas próximas missões |
-| --- | --- | --- |
-| architecture-guardian | Separação React/host nativo; sem processamento prematuro | Revisar IPC, SQLite e fila local |
-| ui-ux-designer | Quatro áreas, foco, navegação por teclado, estados honestos | Fluxos de importação, prévia e edição |
-| security-auditor | Capability vazia, CSP, loopback e ausência de shell | Validar paths, binários, licenças e segredos |
-| qa-automation | Vitest, smoke web e CI sem segredos | Mídia sintética, ffprobe e testes desktop Windows |
-| project-memory | Decisões, arquitetura, relatório e README | Registrar decisões e critérios a cada missão |
-| video-processing | Revisada; processamento não implementado nesta missão | FFprobe na Missão 1; FFmpeg e validação de exportação posteriormente |
+| Skill | Ativar quando | Referências principais | Saída verificável |
+| --- | --- | --- | --- |
+| [architecture-guardian](../.agents/skills/architecture-guardian/SKILL.md) | Contratos, IPC, dependências, persistência ou limites de camadas | ARCHITECTURE, DECISIONS, contrato afetado | Fronteiras/callers, decisão proporcional e testes de contrato |
+| [project-memory](../.agents/skills/project-memory/SKILL.md) | Iniciar/retomar/encerrar, decisão durável ou problema recorrente | ROADMAP/retomada, relatório, DECISIONS | Estado confirmado, fontes canônicas e próximo passo |
+| [qa-automation](../.agents/skills/qa-automation/SKILL.md) | Verificação, reprodução, regressão e conclusão | ACCEPTANCE, scripts/qa, CI | Resultado por camada, SHA/run e bloqueios reais |
+| [security-auditor](../.agents/skills/security-auditor/SKILL.md) | Paths, IPC/CSP, subprocessos, dados, CI e dependências | SECURITY e callers sensíveis | Risco com evidência/contraprova, scanners/range e limites |
+| [ui-ux-designer](../.agents/skills/ui-ux-designer/SKILL.md) | React/TypeScript de interface, fluxo, preview e acessibilidade | ACCEPTANCE/identidade, src/styles.css | Fluxo/teclado/erros e captura sintética pertinente |
+| [video-processing](../.agents/skills/video-processing/SKILL.md) | FFprobe/FFmpeg, metadados, geometrias e formatos | EDITOR_MODEL, FFPROBE_WINDOWS, core/scene | Casos sintéticos, recursos preservados e limites medidos |
 
-As seis compartilham um processo genérico; ainda não especificam casos de teste ou modelos de ameaça detalhados. Cada missão deve concretizar seus critérios verificáveis. Não houve avanço para a Missão 1.
+## Auditoria e compatibilidade
 
-## Aplicação na Missão 1
+Antes da missão extra, as seis SKILL.md repetiam o mesmo processo genérico de cinco passos, sem critérios de ativação técnicos. Eram legíveis/compatíveis com o formato Codex, mas quase intercambiáveis. Agora há distinção de responsabilidade, caminhos portáteis e critérios de conclusão; nenhum novo pacote/skill foi instalado.
 
-| Skill | Evidência concreta |
-| --- | --- |
-| architecture-guardian | media-core independente, fronteira de IPC por ID, sem persistência/fila prematuras |
-| ui-ux-designer | biblioteca responsiva, busca, status, paginação, progresso real e erros por arquivo |
-| security-auditor | seletor backend, canonicalização, ACL app-scoped, leitura limitada, subprocesso sem shell e CSP |
-| qa-automation | testes de estado/UI, contrato IPC no Playwright e núcleo com FFprobe real e mídia sintética |
-| project-memory | README, arquitetura, decisões, segurança, roadmap, instruções FFprobe e relatório da missão |
-| video-processing | parsing FFprobe (rotação/SAR/FPS/áudio), timeout e protocolos limitados; sem renderização nesta missão |
+Sobreposições intencionais: QA executa/relata verificações; segurança analisa ameaças; arquitetura decide fronteiras; memória registra fatos. UI e vídeo se encontram no preview: UI cuida de interação/estados e vídeo da geometria/equivalência. Não duplique relatórios ou crie roster permanente de agentes.
 
-## Aplicação na Missão 2
+`npm run check:repository` valida o subconjunto de frontmatter usado aqui, nome/pasta, seções, links locais/âncoras, JSON e regras de publicação/Actions. Os testes do harness usam diretórios temporários isolados, sem histórico de chat. Isso prova descoberta estrutural pelo verificador, **não** ativação automática pelo Codex. Um smoke de navegação em subagente somente leitura, partindo de AGENTS sem histórico, localizou as skills e contratos; detalhes no relatório da otimização. Isso não demonstra autoativação. O CLI Codex está disponível, mas uma nova sessão autenticada/modelo e seu carregamento real não foram iniciados/observados nesta tarefa; siga ACCEPTANCE.md para essa verificação manual, sem criar API, chaves ou alterar permissões.
+
+## Aplicação na Missão 2 (histórico)
 
 | Skill | Evidência |
 | --- | --- |
@@ -47,3 +42,9 @@ As seis SKILL.md foram relidas e permanecem legíveis/compatíveis. Nenhuma exig
 | qa-automation | bancos temporários reais, reabertura/migração/falhas, testes React e Playwright com comparação exata do caso sintético salvo |
 | project-memory | decisões, instruções de recuperação, arquitetura/segurança/roadmap, relatório e screenshot sintético |
 | video-processing | configuração de enquadramento/texto/logo preservada, geometria/FFmpeg de referência mantidos; nenhuma renderização antecipada |
+
+As aplicações anteriores permanecem nos relatórios [Missão 1](MISSION_1_REPORT.md) e [Missão 2](MISSION_2_REPORT.md). A Missão 3 está integrada e tem [relatório](MISSION_3_REPORT.md) e [contrato de persistência](PERSISTENCE.md) próprios, preservados nesta integração. Matriz de fontes públicas/licenças e decisões de não instalação: [relatório da otimização](HARNESS_OPTIMIZATION_REPORT.md).
+
+## Manutenção
+
+Alterar apenas a skill responsável pela regra recorrente. Atualizar name/description somente com necessidade; referências devem continuar relativas ao repositório. Novas skills exigem lacuna recorrente comprovada, revisão de origem/licença, benefício e ausência de duplicação. Presença em marketplace, popularidade ou promessa de economia não bastam. Fontes externas são referências, não autorização para executar scripts, mudar stack, publicar ou delegar.

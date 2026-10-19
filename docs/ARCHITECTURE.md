@@ -1,4 +1,26 @@
-# Arquitetura proposta (a validar na Missão 0)
+# Arquitetura — mapa atual
+
+## Leitura inicial
+
+Estado da main observada: Missões 0–3 integradas, main e3dcad2 (2026-10-19). O PR #6 preserva essa base; [estado de integração](ROADMAP.md) é a referência para não confundir planejamento, branch e main.
+
+| Responsabilidade | Entrada / contrato | Abra sob demanda |
+| --- | --- | --- |
+| Shell e visual | src/App.tsx, src/styles.css, src/components | [QA e identidade](ACCEPTANCE.md#interface-e-identidade) |
+| Importação e análise | src/library → src-tauri/src/lib.rs → crates/media-core | [FFprobe Windows](FFPROBE_WINDOWS.md), [segurança](SECURITY.md) |
+| Composição | src/editor/model.ts → scene.ts → paint.ts; history/useEditor | [Contrato de coordenadas e equivalência](EDITOR_MODEL.md) |
+| Modelos e sessão durável | src/presets → src-tauri/src/persistence.rs → media-core::composition/storage | [SQLite, esquema e recuperação](PERSISTENCE.md), [relatório da Missão 3](MISSION_3_REPORT.md) |
+| Autorização nativa | build.rs, permissions, capabilities, tauri.conf.json | [Fronteiras](SECURITY.md), skill security-auditor |
+| QA/harness | scripts/qa.mjs, repository-checks.mjs, CI | [Comandos e resultados](ACCEPTANCE.md), [skills](SKILLS.md) |
+| Estado/decisões | ROADMAP.md, DECISIONS.md, relatório de cada missão | [Retomada](ROADMAP.md#retomada-de-tarefas) |
+
+A main mantém catálogo/edição em memória durante o uso, PNG/JPEG autorizados e FFprobe local, com modelos e sessão durável em SQLite bundled. O banco guarda composições e imagens validadas, nunca os vídeos originais. Restauração revalida referências e exige reanálise. Exportação/fila permanecem futuras. Model/UI/processamento são fronteiras diferentes; os testes do browser usam IPC simulado, não host Windows.
+
+## Histórico arquitetural por missão
+
+As seções abaixo preservam decisões anteriores. Não descrevem todas o estado atual; use o mapa acima e o código do checkout.
+
+### Proposta inicial (histórica)
 - Desktop: Tauri 2 + Rust, React + TypeScript (Vite).
 - Processamento: FFmpeg e FFprobe locais, sem uploads para servidores.
 - Persistência: SQLite para lotes, presets e estado de filas; arquivos ficam em pastas do usuário.
