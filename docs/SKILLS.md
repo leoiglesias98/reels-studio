@@ -63,3 +63,14 @@ embarcadas e cancelamento sem paths; qa-automation manteve regressões/Windows e
 bancos sintéticos; project-memory registrou PR #8 ainda aberto, relato do
 proprietário separado dos testes do agente e retomada em MISSION_5_REPORT.md.
 Nenhuma skill requer permissão adicional ou autoriza merge/release/Missão 6.
+
+## Aplicação na Missão 6
+
+As seis skills locais foram lidas: architecture-guardian orienta Composition v3
+compatível e planos raster; video-processing verifica contain/cover/custom e
+ordem Canvas/FFmpeg; ui-ux-designer orienta tokens/fluxos/contexto/teclado;
+qa-automation preserva a regressão e amplia mídia sintética; security-auditor
+confere fronteiras/flags/CI e recursos; project-memory registra main ff34776,
+relato do proprietário, decisões e [resultados/retomada](MISSION_6_REPORT.md).
+Regras históricas de ordem fixa/quatro áreas são atualizadas para o escopo
+explicitamente autorizado, sem bibliotecas de produto novas ou delegação.

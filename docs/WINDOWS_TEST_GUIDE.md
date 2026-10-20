@@ -36,20 +36,23 @@ de conferir a conta, o repositório privado e a execução correta.
    para uma pasta local sua, por exemplo `Documentos\ReelsStudio-Teste`.
    Não abra o programa de dentro do ZIP e mantenha os arquivos juntos.
 
-### Conferir a versão da Missão 5
+### Conferir a versão da Missão 6
 
-A distribuição do PR #8 já está na main. Para testar as melhorias do PR #9 antes
-da revisão, use a execução verde indicada na entrega da branch
-**codex/missao-5-editor-fluido**. Uma execução da main pode conter somente a versão
-já integrada; o nome do artifact é o mesmo. Confira o commit no resumo e em
-`manifest.json`, além do hash do ZIP.
+A main inclui as Missões 0–5. Para testar o novo redesign antes da revisão,
+use a execução verde indicada no [relatório da Missão 6](MISSION_6_REPORT.md)
+da branch **codex/missao-6-redesign-editor**. Uma execução da main pode conter
+somente a versão anterior; o nome do artifact é o mesmo. Confira o commit no
+resumo e em `manifest.json`, além do hash do ZIP.
 
-O pacote dessa branch usa o editor da Missão 5: arraste e redimensionamento,
-quebra automática, Sans/Serif/Mono Regular/Negrito, propriedades contextuais e
-**Cancelar tudo** na Fila. Veja [roteiro de teste e compatibilidade dos modelos](MISSION_5_REPORT.md#teste-windows-pelo-proprietário).
-Preserve a pasta privada de dados; não apague os bancos para trocar de versão.
-Node/Rust continuam desnecessários no computador de teste; WebView2 e as ferramentas
-abaixo continuam externos. Build e validação do ZIP não comprovam abertura da GUI.
+O pacote M6 inclui a interface nova, seleção/arraste/resize de vídeo e faixas,
+Ajustar/Preencher/Livre, ordenação/bloqueio/visibilidade de camadas e a área
+Modelos. Textos, fontes locais, Cancelar tudo, presets, restauração e fila
+continuam. Node/Rust continuam desnecessários no computador de teste.
+
+Preserve a pasta privada de dados e seus backups; não apague bancos ao trocar
+de versão. Modelos antigos v1/v2 continuam legíveis. Novas gravações v3 não
+abrem no aplicativo M5 antigo. Build e validação do ZIP não comprovam abertura
+interativa da GUI; WebView2 e ferramentas abaixo continuam externos.
 
 ## 2. Verificar WebView2
 
@@ -188,4 +191,25 @@ Compilação e validação estrutural em CI **não comprovam** abertura interati
 SmartScreen, seletores nativos ou funcionamento no seu computador. Registre
 versão do Windows, commit do manifesto, etapa e mensagem de erro; não envie
 mídias ou traces pessoais. Não contorne políticas corporativas. Este teste
-não inicia a Missão 5, não altera a privacidade do repositório e não publica release.
+não inicia a missão seguinte, não altera a privacidade do repositório e não publica release.
+
+## 7. Roteiro de teste da Missão 6
+
+1. Importe dois vídeos curtos, preferencialmente um horizontal e um vertical ou
+   quadrado. Aguarde a análise real e abra Estúdio.
+2. Na aba Vídeo, compare **Ajustar · mostrar inteiro** com **Preencher · recorta
+   excedentes**. Confira as quatro bordas da imagem e o aviso de recorte.
+3. Selecione o vídeo na prévia, arraste e use a alça inferior direita. A área
+   muda sem esticar a fonte. Livre conserva a base Ajustar/Preencher; os
+   avançados permitem conferir base, escala e posição. Teste Restaurar e Desfazer.
+4. Acrescente título e imagem própria. Arraste, redimensione, centralize e teste
+   ordem, bloqueio e ocultação em Camadas. Faixas ativadas também são editáveis.
+5. Use Aplicar na seleção, navegue entre vídeos e compare **Em edição** com
+   **Aplicado**. Salve um modelo com nome próprio, feche e reabra. Restaure a
+   sessão e analise novamente; confira composição/recursos e reaplique o modelo.
+6. Exporte apenas um lote pequeno para pasta NTFS local de teste. Confira a
+   composição escolhida no diálogo. Assista aos MP4s, compare posição, corte,
+   textos, imagens e áudio com a prévia. Teste Cancelar tudo com confirmação.
+7. Relate fonte/formato, dimensões da janela, passos e resultado esperado/obtido.
+   Não envie vídeos pessoais, bancos ou traces ao repositório. Informe se houve
+   travamento no i5/HDD; esse hardware não foi medido pelo agente.

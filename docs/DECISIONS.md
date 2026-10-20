@@ -59,3 +59,19 @@
 - CI M5: componente LayerOverlay tem basename distinto de manipulation.ts para resolução Windows. Harness detecta colisão de nomes de módulos e imprime erros TS sanitizados. Corrida Linux de flock reproduzida com filho entre fork/exec: guard faz unlock explícito depois de fechar SQLite, preservando exclusão entre instâncias e o teste original de recuperação.
 
 - 2026-10-20 (conflitos PR #9): main 1678c14 contém squash do PR #8 e tem árvore idêntica à base de distribuição d9b4b47 já usada na Missão 5. Integração local da main na mesma branch resolve conflitos no workflow privado, roadmap e formatação da checagem do repositório, preservando os controles de segurança e extensões da Missão 5. Sem rebase destrutivo, force push, alteração funcional, merge do PR para main ou Missão 6.
+
+- 2026-10-20, Missão 6: Composition v3 versiona enquadramento de interface,
+  ordem/bloqueio/visibilidade e faixas posicionáveis. Leitura v1/v2 é não destrutiva;
+  fit/geometria originais permanecem, e configurações antigas avançadas são
+  identificadas como Livre. Mantidos esquemas SQLite/session/fila e recursos.
+- 2026-10-20, Missão 6: uma fonte de vídeo por composição. Vídeo/borda formam
+  um grupo, fundo é fixo, faixas continuam duas. Textos/imagens podem ser
+  duplicados/removidos; excluir vídeo da composição equivale a ocultar pixels,
+  preservando fonte/áudio. Sem múltiplos decodificadores, distorção ou nova permissão.
+- 2026-10-20, Missão 6: ordem livre é reproduzida com dois planos raster e o
+  vídeo entre eles. Prévia e FFmpeg compartilham coordenadas e ordem validadas;
+  testes MP4 novos ampliam cobertura sem alterar tolerâncias anteriores.
+- 2026-10-20, Missão 6: redesign no React existente, tokens grafite/lavanda e
+  SVGs próprios. Sem nova dependência de produto/UI, fontes remotas ou reescrita.
+  Modelos tem acesso próprio e continua disponível no Estúdio; alterações do
+  rascunho não sobrescrevem o modelo salvo sem confirmação.

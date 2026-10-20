@@ -91,3 +91,46 @@ fonte, portanto texto pode exigir ajustar altura/tamanho após a operação e ma
 aviso de overflow. Guias não bloqueiam deliberadamente o arraste pelo canvas,
 pois interfaces das redes variam. Imagem cujo aspecto exigiria menos que a largura
 mínima é recusada com diagnóstico, sem ajuste inválido. Há testes nas três guias.
+
+## Contrato atual — Missão 6
+
+Composition v3 mantém v1/v2 legíveis. Novas gravações têm `layers` (order, locked,
+hidden), `video.mode` contain/cover/custom e x/y/width nas duas faixas. Textos e
+imagens mantêm todos os campos M5. Ordem histórica é reconstruída na leitura;
+não há regravação de modelos ao listar/carregar nem migração SQL destrutiva.
+
+- **Ajustar / mostrar inteiro:** fit=contain, zoom=1 e deslocamentos=0, área
+  limitada ao canvas. A geometria mostra toda a fonte, preservando SAR/rotação
+  já tratados pelo catálogo. Fundo ocupa o restante. Camadas sobrepostas ou
+  bordas escolhidas pelo usuário ainda podem encobrir pixels, sem recorte geométrico.
+- **Preencher / recortar:** fit=cover, zoom=1 e deslocamentos=0. A prévia informa
+  o recorte efetivo. A proporção da mídia permanece uniforme.
+- **Livre / personalizado:** conserva a base contain/cover anterior; essa base,
+  zoom e posição podem ser editados nos avançados. Arrastar move a área de
+  enquadramento; resize de vídeo escala largura e altura da área uniformemente.
+  O conteúdo mantém a proporção da fonte e é recortado por essa área/canvas.
+  Vídeos diferentes de um lote usam a mesma área com seus próprios aspectos.
+- **Restaurar enquadramento:** restaura área/fit/zoom/alinhamento/deslocamento
+  iniciais; não apaga fundo, textos, imagens, estilos de borda ou modelos.
+
+Seleção direta e teclado incluem vídeo, faixas habilitadas, textos e imagens.
+Caixas novas e ajustes numéricos de posição são limitados para permanecerem
+alcançáveis. Modelos antigos fora do canvas mantêm seus dados e diagnósticos;
+camadas continuam alcançáveis pela lista e pelos controles de centralização.
+Imagens mantêm proporção; razão extrema que não cabe na largura mínima é
+recusada com orientação, sem apagar arquivos.
+
+IDs reservados @video/@top/@bottom não colidem com IDs de texto/imagem. Ordem
+versionada contém todos os IDs uma vez; flags só referenciam IDs existentes.
+Backend recusa ordem/versões/chaves inválidas. Mudanças estruturais da UI
+reconciliam IDs antes de validar, sem descartar dados armazenados desconhecidos.
+Vídeo/borda são um grupo. Background é uma superfície fixa. Vídeo pode ser
+movido, redimensionado, ordenado, bloqueado e ocultado; não é duplicado porque
+há uma fonte por composição. Faixas têm quantidade fixa; duplicação é de
+textos/imagens, respeitando limites existentes.
+
+Prévia e renderização seguem a mesma ordem, com camadas raster antes/depois
+do vídeo. Ocultar vídeo preserva áudio e arquivo original. Guias e seleção não
+são exportadas. Bloqueio é auxílio de edição; não altera pixels nem substitui
+validação nativa. Equivalência é medida, não perfeita: mantenha as limitações
+anteriores de cor/YUV, rasterização, shaping, codecs e WebView2.

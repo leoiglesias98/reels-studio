@@ -2,7 +2,10 @@
 
 ## Leitura inicial
 
-Estado da main observada: Missões 0–4, harness e distribuição Windows integrados, main 1678c14 (2026-10-20, PR #8). A Missão 5 permanece na branch codex/missao-5-editor-fluido / PR #9, atualizada com essa main; [estado de integração](ROADMAP.md) distingue branch e main.
+Main conferida: Missões 0–5, harness e distribuição integrados em ff34776
+(2026-10-20, PR #9). Missão 6 implementada em branch própria, em validação;
+[estado de integração](ROADMAP.md) e [relatório](MISSION_6_REPORT.md).
+
 
 | Responsabilidade | Entrada / contrato | Abra sob demanda |
 | --- | --- | --- |
@@ -164,3 +167,37 @@ gesto. Fontes são cacheadas no processo Rust; pintura é separada da geometria,
 UI e armazenamento. Cancelamento segue ordem store→current do worker, exclui
 publicação e confirma estados finais somente após encerramento real.
 [Contrato visual atual](EDITOR_MODEL.md), [relatório](MISSION_5_REPORT.md).
+
+## Missão 6 — elementos e sistema visual
+
+O shell existente ganha navegação Modelos, ícones locais e tokens em
+src/styles.css. `Layers.tsx` e `elements.ts` oferecem seleção, enquadramento,
+ordem/visibilidade/bloqueio e precisão; `LayerOverlay` continua com ponteiro
+capturado, estado transitório rAF e um commit por gesto. Painéis e ações
+existentes de Biblioteca, modelos, fila e configurações usam o mesmo sistema.
+
+Composition v3 acrescenta `video.mode`, `layers {order,locked,hidden}` e x/y/width
+às faixas. Fit contain/cover continua sendo a base geométrica única; o modo
+custom permite os controles anteriores. Não há filtros, caminhos, CSS ou argv
+no documento. TypeScript converte v1/v2 somente em memória e Rust aceita as três
+versões estritamente. SQLite studio v2, Session v1 e queue v1 permanecem:
+a evolução é do JSON validado, não requer migração SQL nem reset de dados.
+
+Ordem global inclui faixas, grupo vídeo/borda, textos e imagens. Background é
+fixo. `paintScene` segue a ordem; `render::layers` rasteriza os elementos abaixo
+do vídeo em background.png e os acima em foreground.png. FFmpeg insere o vídeo
+entre esses planos; vídeo oculto não desenha pixels e preserva o áudio da fonte.
+Bloqueio afeta edição, não é uma permissão de segurança ou efeito de renderização.
+
+```mermaid
+flowchart LR
+  Pointer[Ponteiro e teclado] --> Gesture[Gesto local rAF]
+  Inspector[Propriedades contextuais] --> V3[Composition v3 validada]
+  Gesture -->|um commit| V3
+  V3 --> History[Histórico e snapshots do lote]
+  History --> SQLite[(SQLite existente)]
+  V3 --> Scene[Geometria e ordem de elementos]
+  Scene --> Canvas[Prévia Canvas]
+  Scene --> Planes[Raster abaixo e acima do vídeo]
+  Planes --> FF[FFmpeg local e fila existente]
+```

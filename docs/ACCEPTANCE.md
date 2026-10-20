@@ -61,7 +61,7 @@ Corrija regressão demonstrada antes de ampliar testes. Depois de checks pertine
 
 Preserve grafite (#101215/#15171b), texto claro, lavanda da marca (#abb9ff) e foco visível (#b1bfff) existentes em src/styles.css. Não inicialize shadcn/Tailwind nem copie outro produto apenas para seguir uma skill.
 
-- Fluxo Estúdio/Biblioteca/Fila/Configurações, uma ação principal por tarefa e estados vazios/erro honestos.
+- Fluxo Estúdio/Biblioteca/Modelos/Fila/Configurações, uma ação principal por tarefa e estados vazios/erro honestos.
 - Teclado, labels/nome acessível estável, foco, contraste e largura de 390 px sem overflow. Modal, escape e confirmação devem ser testados se forem alterados.
 - Contadores e progresso de operações reais. Vídeo/fonte/logo ausente deve avisar; nenhuma mídia demonstrativa inserida no produto.
 - Proporção/escala uniformes, parâmetros da composição separados dos guias aproximados. Antes de alegar fidelidade, veja EDITOR_MODEL.md.
@@ -100,3 +100,18 @@ somente sintética em docs/images/mission5-editor.png; confirme antes de version
 Métricas de tempo de testes não equivalem a benchmark no i5/HDD do proprietário.
 Workflow privado de pacote aceita também codex/missao-5-editor-fluido, com os
 mesmos guards/retention/allowlist do PR #8; build não prova abertura GUI Windows.
+
+## Regressão da Missão 6
+
+As mesmas suites incluem elements.test, Preview.test, editor_v3.rs e
+mission6.spec.ts. Cobertura nova: primeiro frame sem gesto/reprodução, seleção e
+resize do vídeo, Ajustar/Preencher/Livre, faixas, flags/ordem, teclado/390 px,
+persistência v1/v2/v3/reabertura e casos MP4 com fontes quadradas/panorâmicas,
+transformação livre, planos reordenados e vídeo oculto. Tolerâncias anteriores
+RGB/bbox permanecem. Eventos do adaptador Playwright incluem cleanup do plugin;
+não substituem WebView2/seletores do desktop real.
+
+Não editar/formatar fontes enquanto Playwright usa Vite: HMR altera a instância
+em teste e pode invalidar a execução. Capture antes/depois apenas com os helpers
+sintéticos. Build e ZIP Windows mantêm todas as verificações de distribuição;
+a branch codex/missao-6-redesign-editor usa o workflow privado existente.

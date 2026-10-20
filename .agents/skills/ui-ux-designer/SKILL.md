@@ -11,7 +11,7 @@ Acione ao criar ou revisar interface React, componentes, navegação, formulári
 
 ## Procedimento
 
-- Preserve src/styles.css, marca lavanda/grafite, quatro áreas e componentes existentes. [Critérios visuais](../../../docs/ACCEPTANCE.md#interface-e-identidade) orientam revisão; não inicialize outro design system.
+- Preserve src/styles.css, marca lavanda/grafite, áreas funcionais (incluindo Modelos) e componentes existentes. O redesign autorizado na Missão 6 usa tokens no mesmo CSS, sem outra stack. [Critérios visuais](../../../docs/ACCEPTANCE.md#interface-e-identidade) orientam revisão; não inicialize outro design system.
 - Hierarquia: ação principal clara, secundárias discretas, agrupamento por tarefa e estados loading/empty/error reais. Rótulos em português, sem detalhes internos inúteis ao usuário.
 - React/TypeScript: estado derivado simples não precisa de effect; efeitos precisam de cleanup e regressão StrictMode. Separe lógica testável de apresentação; não crie providers/abstrações antes da necessidade.
 - Acessibilidade: nomes acessíveis estáveis, labels, foco visível, tabulação, modal/escape quando houver, contraste e janela estreita sem overflow. Desabilitado deve corresponder a indisponibilidade real.

@@ -13,7 +13,7 @@ Acione ao mudar FFprobe/FFmpeg, metadados, proporções, geometria, formatos/rec
 
 - Leia [contrato visual](../../../docs/EDITOR_MODEL.md) e [FFprobe Windows](../../../docs/FFPROBE_WINDOWS.md); identifique se o motor solicitado existe nesta branch.
 - Preserve duration/resolução de exibição/SAR/rotação/FPS opcional/codec/tamanho/áudio. Dado desconhecido deve ser indisponível, não inventado.
-- Mantenha escala uniforme e coordenadas canônicas de scene.ts. Ordem: fundo, faixas, vídeo/clipping, borda, textos, imagens; guias ficam fora da composição.
+- Mantenha escala uniforme e coordenadas canônicas de scene.ts. V1/v2 mantêm a ordem histórica; v3 usa layers.order para faixas, grupo vídeo/borda, textos e imagens. Fundo é fixo e guias não são exportadas. Preview e renderização devem seguir a mesma ordem.
 - Use FFprobe local com argv fixo e protocolos/timeout/saída limitados, conforme probe.rs. Não receber binário/commandline do frontend ou buscar executável na pasta de mídia.
 - Fixtures: lavfi/PNG/WebM sintéticos, dimensões e áudio intencionais, arquivos temporários isolados e descarte próprio. Nunca versionar vídeos ou amostras pessoais.
 - Rode cargo test para parsing/processos e Playwright equivalence para Canvas/FFmpeg. Consulte métricas RGB/bbox e limitações antes de mudar tolerâncias; não afrouxe um teste só para aprovar.

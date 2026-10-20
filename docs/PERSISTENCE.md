@@ -86,3 +86,17 @@ com novos, salva sessão v2, reabre banco e confere igualdade exata/rollback de
 atualização inválida. Apps anteriores podem recusar Composition v2; preserve
 backup da pasta privada inteira com app fechado antes de alternar versões.
 Dados antigos não são apagados para converter e não se importam bancos externos.
+
+## Compatibilidade da Missão 6
+
+Novas gravações usam Composition v3, incluindo enquadramento, ordem, bloqueios,
+visibilidade e retângulos das faixas. v1/v2 continuam validados/carregados sem
+reformatar ou regravar o modelo original; conversão ocorre em memória. Não há
+mudança de studio.sqlite3 v2, Session v1, queue.sqlite3 v1, checkpoints, BLOBs ou
+revisões otimistas. Testes isolados salvam as três versões e sessão v3, fecham e
+reabrem o banco e comparam todos os dados.
+
+O aplicativo M5 antigo recusa novos documentos v3; não há promessa de downgrade.
+Preserve seus bancos/backups privados ao trocar de versão. Não apague a pasta
+de dados para testar. A nova versão não apaga modelos anteriores e só atualiza
+um modelo mediante a confirmação já existente.
