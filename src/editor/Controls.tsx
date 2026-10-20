@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { FONT_FAMILIES } from "./model";
+import { layerBox, replaceLayer } from "./manipulation";
 import type { Composition, TextLayer } from "./model";
 import type { EditorState } from "./useEditor";
 function Slider({
@@ -36,6 +37,19 @@ function Slider({
         step={step}
         onChange={(event) => onChange(Number(event.target.value))}
       />
+      <input
+        className="precision-input"
+        aria-label={`${label} preciso`}
+        type="number"
+        value={Number(value.toFixed(3))}
+        min={min}
+        max={max}
+        step={step}
+        onChange={(e) => {
+          const n = e.target.valueAsNumber;
+          if (Number.isFinite(n) && n >= min && n <= max) onChange(n);
+        }}
+      />
     </label>
   );
 }
@@ -62,7 +76,8 @@ function Color({
   );
 }
 export function Controls({ state }: { state: EditorState }) {
-  const [tab, setTab] = useState("video");
+  const tab = state.settingsTab,
+    setTab = state.setSettingsTab;
   const config = state.draft;
   const update = (part: Partial<Composition>) =>
     state.change({ ...config, ...part });
@@ -72,6 +87,26 @@ export function Controls({ state }: { state: EditorState }) {
     update({
       texts: config.texts.map((t) => (t.id === id ? { ...t, ...part } : t)),
     });
+  const selected = [...config.texts, ...config.images].find(
+    (t) => t.id === state.selectedLayer,
+  );
+  function duplicate() {
+    if (!selected) return;
+    const used = new Set([...config.texts, ...config.images].map((t) => t.id));
+    let n = 1;
+    while (used.has(`copy-${n}`)) n++;
+    const copy = {
+      ...selected,
+      id: `copy-${n}`,
+      x: Math.min(0.95, selected.x + 0.02),
+      y: Math.min(0.95, selected.y + 0.02),
+    };
+    if ("text" in copy && config.texts.length < 8)
+      update({ texts: [...config.texts, copy] });
+    else if (!("text" in copy) && config.images.length < 8)
+      update({ images: [...config.images, copy] });
+    state.selectLayer(copy.id);
+  }
   return (
     <section className="editor-settings" aria-label="Ajustes da composição">
       <h2>Ajustes do lote</h2>
@@ -82,11 +117,94 @@ export function Controls({ state }: { state: EditorState }) {
           ["text", "Textos"],
           ["images", "Imagens"],
         ].map(([id, label]) => (
-          <button key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>
+          <button
+            key={id}
+            aria-pressed={tab === id}
+            onClick={() => {
+              setTab(id);
+              const layers =
+                id === "text"
+                  ? config.texts
+                  : id === "images"
+                    ? config.images
+                    : [];
+              const layer =
+                layers.find((t) => t.id === state.selectedLayer) ?? layers[0];
+              if (layer) state.selectLayer(layer.id);
+            }}
+          >
             {label}
           </button>
         ))}
       </div>
+      <div className="layer-list" aria-label="Selecionar camada">
+        {[...config.texts, ...config.images].map((layer, i) => (
+          <button
+            key={layer.id}
+            aria-pressed={layer.id === state.selectedLayer}
+            onClick={() => state.selectLayer(layer.id)}
+          >
+            {"text" in layer
+              ? layer.text.slice(0, 24) || `Texto ${i + 1}`
+              : `Imagem: ${state.assets[layer.assetId]?.name || "ausente"}`}
+          </button>
+        ))}
+      </div>
+      {selected && (
+        <div className="layer-actions">
+          <span>Camada selecionada</span>
+          <button
+            className="secondary"
+            onClick={() => {
+              const b = layerBox(selected, config, state.assets);
+              state.change(
+                replaceLayer(config, {
+                  ...selected,
+                  x: Math.max(0, (1 - b.width) / 2),
+                }),
+              );
+            }}
+          >
+            Centralizar na horizontal
+          </button>
+          <button
+            className="secondary"
+            onClick={() => {
+              const b = layerBox(selected, config, state.assets);
+              state.change(
+                replaceLayer(config, {
+                  ...selected,
+                  y: Math.max(0, (1 - b.height) / 2),
+                }),
+              );
+            }}
+          >
+            Centralizar na vertical
+          </button>
+          <button
+            className="secondary"
+            disabled={
+              "text" in selected
+                ? config.texts.length >= 8
+                : config.images.length >= 8
+            }
+            onClick={duplicate}
+          >
+            Duplicar camada
+          </button>
+          <button
+            className="link remove"
+            onClick={() =>
+              update({
+                texts: config.texts.filter((t) => t.id !== selected.id),
+                images: config.images.filter((t) => t.id !== selected.id),
+              })
+            }
+          >
+            Excluir camada
+          </button>
+        </div>
+      )}
       <div className="settings-content">
         {tab === "video" && (
           <>
@@ -260,90 +378,158 @@ export function Controls({ state }: { state: EditorState }) {
         {tab === "text" && (
           <>
             <p className="control-hint">
-              Use Enter para quebrar linhas. O texto respeita sua caixa; não é
-              esticado nem reduzido automaticamente.
+              Arraste a caixa na prévia ou use setas (Shift: 10 px). A quebra
+              automática respeita largura e margens; Enter inicia outro
+              parágrafo. A fonte nunca é reduzida silenciosamente.
             </p>
-            {config.texts.map((layer, index) => (
-              <fieldset key={layer.id}>
-                <legend>
-                  {index === 0 ? "Título superior" : `Texto ${index + 1}`}
-                </legend>
-                <label className="edit-control">
-                  {index === 0
-                    ? "Título superior"
-                    : `Conteúdo do texto ${index + 1}`}
-                  <textarea
-                    rows={3}
-                    maxLength={1200}
-                    value={layer.text}
-                    onChange={(e) => text(layer.id, { text: e.target.value })}
-                  />
-                </label>
-                <label className="edit-control">
-                  Fonte do texto {index + 1}
-                  <select
-                    value={layer.font}
-                    onChange={(e) =>
-                      text(layer.id, {
-                        font: e.target.value as "sans" | "serif",
-                      })
-                    }
-                  >
-                    <option value="sans">Liberation Sans</option>
-                    <option value="serif">Liberation Serif</option>
-                  </select>
-                </label>
-                <Slider
-                  label={`Tamanho do texto ${index + 1}`}
-                  value={layer.size}
-                  min={16}
-                  max={200}
-                  suffix=" px"
-                  onChange={(size) => text(layer.id, { size })}
-                />
-                <Color
-                  label={`Cor do texto ${index + 1}`}
-                  value={layer.color}
-                  onChange={(color) => text(layer.id, { color })}
-                />
-                <label className="edit-control">
-                  Alinhar texto {index + 1}
-                  <select
-                    value={layer.align}
-                    onChange={(e) =>
-                      text(layer.id, {
-                        align: e.target.value as TextLayer["align"],
-                      })
-                    }
-                  >
-                    <option value="left">Esquerda</option>
-                    <option value="center">Centro</option>
-                    <option value="right">Direita</option>
-                  </select>
-                </label>
-                {(["x", "y", "width", "height"] as const).map((key, i) => (
-                  <Slider
-                    key={key}
-                    label={`Texto ${index + 1}: ${["X", "Y", "largura", "altura"][i]}`}
-                    value={layer[key] * 100}
-                    min={key === "width" || key === "height" ? 1 : 0}
-                    max={100}
-                    suffix="%"
-                    onChange={(n) => text(layer.id, { [key]: n / 100 })}
-                  />
-                ))}
-                <button
-                  className="link remove"
-                  onClick={() =>
-                    update({
-                      texts: config.texts.filter((t) => t.id !== layer.id),
-                    })
-                  }
-                >
-                  Remover texto {index + 1}
-                </button>
-              </fieldset>
-            ))}
+            {config.texts.map(
+              (layer, index) =>
+                (!selected ||
+                  !("text" in selected) ||
+                  selected.id === layer.id) && (
+                  <fieldset key={layer.id}>
+                    <legend>
+                      {index === 0 ? "Título superior" : `Texto ${index + 1}`}
+                    </legend>
+                    <label className="edit-control">
+                      {index === 0
+                        ? "Título superior"
+                        : `Conteúdo do texto ${index + 1}`}
+                      <textarea
+                        aria-label={
+                          index === 0
+                            ? "Título superior"
+                            : `Conteúdo do texto ${index + 1}`
+                        }
+                        rows={3}
+                        maxLength={1200}
+                        value={layer.text}
+                        onChange={(e) =>
+                          text(layer.id, { text: e.target.value })
+                        }
+                      />
+                    </label>
+                    <label className="edit-control">
+                      Fonte do texto {index + 1}
+                      <select
+                        aria-label={`Fonte do texto ${index + 1}`}
+                        style={{ fontFamily: FONT_FAMILIES[layer.font] }}
+                        value={layer.font}
+                        onChange={(e) =>
+                          text(layer.id, {
+                            font: e.target.value as TextLayer["font"],
+                          })
+                        }
+                      >
+                        {Object.entries(FONT_FAMILIES).map(([key, family]) => (
+                          <option
+                            key={key}
+                            value={key}
+                            style={{ fontFamily: family }}
+                          >
+                            {key === "sans"
+                              ? "Liberation Sans · títulos"
+                              : key === "serif"
+                                ? "Liberation Serif · editorial"
+                                : "Liberation Mono · técnico"}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="edit-control">
+                      Peso do texto {index + 1}
+                      <select
+                        value={layer.weight ?? 400}
+                        onChange={(e) =>
+                          text(layer.id, {
+                            weight: Number(e.target.value) as 400 | 700,
+                          })
+                        }
+                      >
+                        <option value={400}>Regular</option>
+                        <option value={700}>Negrito</option>
+                      </select>
+                    </label>
+                    <label className="toggle-control">
+                      <input
+                        type="checkbox"
+                        checked={layer.layout === "wrap"}
+                        onChange={(e) =>
+                          text(layer.id, {
+                            layout: e.target.checked ? "wrap" : "legacy",
+                          })
+                        }
+                      />{" "}
+                      Quebra automática
+                    </label>
+                    <Slider
+                      label={`Margem interna do texto ${index + 1}`}
+                      value={layer.padding ?? 0}
+                      min={0}
+                      max={80}
+                      suffix=" px"
+                      onChange={(padding) => text(layer.id, { padding })}
+                    />
+                    <Slider
+                      label={`Entrelinhas do texto ${index + 1}`}
+                      value={layer.leading ?? 1.2}
+                      min={1}
+                      max={2}
+                      step={0.05}
+                      onChange={(leading) => text(layer.id, { leading })}
+                    />
+                    <Slider
+                      label={`Tamanho do texto ${index + 1}`}
+                      value={layer.size}
+                      min={16}
+                      max={200}
+                      suffix=" px"
+                      onChange={(size) => text(layer.id, { size })}
+                    />
+                    <Color
+                      label={`Cor do texto ${index + 1}`}
+                      value={layer.color}
+                      onChange={(color) => text(layer.id, { color })}
+                    />
+                    <label className="edit-control">
+                      Alinhar texto {index + 1}
+                      <select
+                        value={layer.align}
+                        onChange={(e) =>
+                          text(layer.id, {
+                            align: e.target.value as TextLayer["align"],
+                          })
+                        }
+                      >
+                        <option value="left">Esquerda</option>
+                        <option value="center">Centro</option>
+                        <option value="right">Direita</option>
+                      </select>
+                    </label>
+                    {(["x", "y", "width", "height"] as const).map((key, i) => (
+                      <Slider
+                        key={key}
+                        label={`Texto ${index + 1}: ${["X", "Y", "largura", "altura"][i]}`}
+                        value={layer[key] * 100}
+                        min={key === "width" || key === "height" ? 1 : 0}
+                        max={100}
+                        suffix="%"
+                        onChange={(n) => text(layer.id, { [key]: n / 100 })}
+                      />
+                    ))}
+                    <button
+                      className="link remove"
+                      onClick={() =>
+                        update({
+                          texts: config.texts.filter((t) => t.id !== layer.id),
+                        })
+                      }
+                    >
+                      Remover texto {index + 1}
+                    </button>
+                  </fieldset>
+                ),
+            )}
             <button
               className="secondary"
               disabled={config.texts.length >= 8}
@@ -353,6 +539,8 @@ export function Controls({ state }: { state: EditorState }) {
                 );
                 let n = 1;
                 while (used.has(`text-${n}`)) n++;
+                state.selectLayer(`text-${n}`);
+                setTab("text");
                 update({
                   texts: [
                     ...config.texts,
@@ -367,6 +555,10 @@ export function Controls({ state }: { state: EditorState }) {
                       y: 0.84,
                       width: 0.8,
                       height: 0.12,
+                      layout: "wrap",
+                      weight: 400,
+                      padding: 8,
+                      leading: 1.2,
                     },
                   ],
                 });
@@ -393,43 +585,51 @@ export function Controls({ state }: { state: EditorState }) {
             >
               {state.importing ? "Validando imagem…" : "Adicionar imagem local"}
             </button>
-            {config.images.map((layer, index) => (
-              <fieldset key={layer.id}>
-                <legend>Imagem {index + 1}</legend>
-                <p className="asset-name">
-                  {state.assets[layer.assetId]?.name ?? "Imagem não autorizada"}
-                </p>
-                {(["x", "y", "width", "opacity"] as const).map((key, i) => (
-                  <Slider
-                    key={key}
-                    label={`Imagem ${index + 1}: ${["X", "Y", "largura", "opacidade"][i]}`}
-                    value={layer[key] * 100}
-                    min={key === "width" ? 2 : 0}
-                    max={100}
-                    suffix="%"
-                    onChange={(n) =>
-                      update({
-                        images: config.images.map((image) =>
-                          image.id === layer.id
-                            ? { ...image, [key]: n / 100 }
-                            : image,
-                        ),
-                      })
-                    }
-                  />
-                ))}
-                <button
-                  className="link remove"
-                  onClick={() =>
-                    update({
-                      images: config.images.filter((i) => i.id !== layer.id),
-                    })
-                  }
-                >
-                  Remover imagem {index + 1}
-                </button>
-              </fieldset>
-            ))}
+            {config.images.map(
+              (layer, index) =>
+                (!selected ||
+                  "text" in selected ||
+                  selected.id === layer.id) && (
+                  <fieldset key={layer.id}>
+                    <legend>Imagem {index + 1}</legend>
+                    <p className="asset-name">
+                      {state.assets[layer.assetId]?.name ??
+                        "Imagem não autorizada"}
+                    </p>
+                    {(["x", "y", "width", "opacity"] as const).map((key, i) => (
+                      <Slider
+                        key={key}
+                        label={`Imagem ${index + 1}: ${["X", "Y", "largura", "opacidade"][i]}`}
+                        value={layer[key] * 100}
+                        min={key === "width" ? 2 : 0}
+                        max={100}
+                        suffix="%"
+                        onChange={(n) =>
+                          update({
+                            images: config.images.map((image) =>
+                              image.id === layer.id
+                                ? { ...image, [key]: n / 100 }
+                                : image,
+                            ),
+                          })
+                        }
+                      />
+                    ))}
+                    <button
+                      className="link remove"
+                      onClick={() =>
+                        update({
+                          images: config.images.filter(
+                            (i) => i.id !== layer.id,
+                          ),
+                        })
+                      }
+                    >
+                      Remover imagem {index + 1}
+                    </button>
+                  </fieldset>
+                ),
+            )}
           </>
         )}
       </div>

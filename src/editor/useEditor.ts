@@ -9,6 +9,15 @@ import {
 } from "./model";
 import type { Artwork, ArtworkClient, Composition } from "./model";
 export function useEditor(items: Item[], artwork: ArtworkClient) {
+  const [selectedLayer, setSelectedLayer] = useState<string | null>(null);
+  const [settingsTab, setSettingsTab] = useState("video");
+  function selectLayer(id: string) {
+    setSelectedLayer(id);
+    if (history.current.draft.texts.some((t) => t.id === id))
+      setSettingsTab("text");
+    else if (history.current.draft.images.some((t) => t.id === id))
+      setSettingsTab("images");
+  }
   const [history, setHistory] = useState(initialHistory);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -129,6 +138,10 @@ export function useEditor(items: Item[], artwork: ArtworkClient) {
     }
   }
   return {
+    selectedLayer,
+    selectLayer,
+    settingsTab,
+    setSettingsTab,
     history,
     draft: history.current.draft,
     configuration,

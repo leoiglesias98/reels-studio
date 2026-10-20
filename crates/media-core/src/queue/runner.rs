@@ -76,6 +76,32 @@ impl Runner {
             Err("Tarefa em publicação ou já finalizada; aguarde o resultado.".into())
         })
     }
+    pub fn cancel_all(&self, include_running: bool) -> Result<(), String> {
+        // Same store -> current lock order as worker selection and single cancellation.
+        // Selection/publishing cannot race the snapshot while this lock is held.
+        access(&self.store, |store| {
+            let current = self.current.lock().map_err(|_| "Fila indisponível.")?;
+            let running = if include_running {
+                if let Some((id, token)) = current.as_ref() {
+                    if store.job_view(*id)?.state == "running" {
+                        Some(token)
+                    } else {
+                        None
+                    }
+                } else {
+                    None
+                }
+            } else {
+                None
+            };
+            store.cancel_waiting()?;
+            if let Some(token) = running {
+                token.store(true, Ordering::Release);
+            }
+            // Publishing is a short critical section: preserve its real result.
+            Ok(())
+        })
+    }
     pub fn pause_for_close(&self) -> Result<(), String> {
         self.closing.store(true, Ordering::Release);
         if let Ok(current) = self.current.lock() {

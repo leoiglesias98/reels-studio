@@ -1,6 +1,6 @@
 # Reels Studio
 
-Estúdio desktop Windows, gratuito e privado. Importe/análise vídeos, configure composições com texto e imagens, salve modelos no SQLite local e exporte MP4s reais com FFmpeg. A Missão 4 acrescenta seleção na Biblioteca, destino autorizado e fila persistente com progresso, cancelamento e reinício do começo.
+Estúdio desktop Windows, gratuito e privado. Importe/análise vídeos, configure composições com texto e imagens, salve modelos no SQLite local e exporte MP4s reais com FFmpeg. A fila persistente mantém progresso, cancelamento e reinício do começo. A Missão 5 adiciona manipulação direta de textos/imagens, quebra automática, fontes locais Regular/Negrito e Cancelar tudo com confirmação. [Uso, compatibilidade e resultados](docs/MISSION_5_REPORT.md).
 
 ## Testar no Windows sem ferramentas de desenvolvimento
 

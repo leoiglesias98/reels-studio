@@ -92,7 +92,7 @@ export function App({
               : undefined
           }
         >
-          <div className="eyebrow">REELS STUDIO / MISSÃO 4</div>
+          <div className="eyebrow">REELS STUDIO / COMPOSIÇÃO LOCAL</div>
           <h1>{page}</h1>
           <p className="intro">
             {page === "Estúdio"

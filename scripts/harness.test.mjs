@@ -268,3 +268,41 @@ test("JSON do Playwright ausente ou inválido usa erro real do log, sem despejar
     "Error: browserType.launch: failed",
   );
 });
+
+test("resolução Windows recusa módulos .ts/.tsx com basename que difere só por caixa", (t) => {
+  const { root, put } = fixture(t);
+  put("src/editor/Layer.tsx", "export const component=1;");
+  put("src/editor/layer.ts", "export const geometry=1;");
+  assert.ok(
+    checkRepository(root, ["src/editor/Layer.tsx", "src/editor/layer.ts"]).some(
+      (issue) => issue.includes("módulo ambíguo no Windows"),
+    ),
+  );
+  put("src/editor/LayerOverlay.tsx", "export const component=1;");
+  assert.deepEqual(
+    checkRepository(root, [
+      "src/editor/LayerOverlay.tsx",
+      "src/editor/layer.ts",
+    ]),
+    [],
+  );
+});
+
+test("falha TypeScript do desktop mantém códigos no log sanitizado", (t) => {
+  const { root, put } = fixture(t);
+  put(
+    "compiler.log",
+    'C:/Users/Private/project/src/Preview.tsx(12,10): error TS2305: Module "./layer" has no exported member "Layer".\nC:/Users/Private/project/src/Layer.ts(1,1): error TS1149: File name differs only in casing.\nPRIVATE_SOURCE_EXCERPT\n',
+  );
+  const text = failureDiagnostics(
+    root,
+    "desktop-build",
+    join(root, "compiler.log"),
+    {},
+  );
+  assert.match(text, /TS2305/);
+  assert.match(text, /TS1149/);
+  assert.ok(!text.includes("Private"));
+  assert.ok(!text.includes("PRIVATE_SOURCE_EXCERPT"));
+  assert.ok(!text.includes("./layer"));
+});

@@ -36,6 +36,21 @@ de conferir a conta, o repositório privado e a execução correta.
    para uma pasta local sua, por exemplo `Documentos\ReelsStudio-Teste`.
    Não abra o programa de dentro do ZIP e mantenha os arquivos juntos.
 
+### Conferir a versão da Missão 5
+
+A distribuição do PR #8 já está na main. Para testar as melhorias do PR #9 antes
+da revisão, use a execução verde indicada na entrega da branch
+**codex/missao-5-editor-fluido**. Uma execução da main pode conter somente a versão
+já integrada; o nome do artifact é o mesmo. Confira o commit no resumo e em
+`manifest.json`, além do hash do ZIP.
+
+O pacote dessa branch usa o editor da Missão 5: arraste e redimensionamento,
+quebra automática, Sans/Serif/Mono Regular/Negrito, propriedades contextuais e
+**Cancelar tudo** na Fila. Veja [roteiro de teste e compatibilidade dos modelos](MISSION_5_REPORT.md#teste-windows-pelo-proprietário).
+Preserve a pasta privada de dados; não apague os bancos para trocar de versão.
+Node/Rust continuam desnecessários no computador de teste; WebView2 e as ferramentas
+abaixo continuam externos. Build e validação do ZIP não comprovam abertura da GUI.
+
 ## 2. Verificar WebView2
 
 O programa usa **Microsoft Edge WebView2 Evergreen Runtime X64**. Ele costuma

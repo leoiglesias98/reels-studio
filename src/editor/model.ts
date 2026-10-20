@@ -1,6 +1,6 @@
 /** Versioned, serializable editing data. No shell filters, file paths or playback state. */
 export type Rect = { x: number; y: number; width: number; height: number };
-export type FontKey = "sans" | "serif";
+export type FontKey = "sans" | "serif" | "mono";
 export type TextLayer = Rect & {
   id: string;
   text: string;
@@ -8,6 +8,10 @@ export type TextLayer = Rect & {
   size: number;
   color: string;
   align: "left" | "center" | "right";
+  layout?: "legacy" | "wrap";
+  weight?: 400 | 700;
+  padding?: number;
+  leading?: number;
 };
 export type ImageLayer = {
   id: string;
@@ -18,7 +22,7 @@ export type ImageLayer = {
   opacity: number;
 };
 export type Composition = {
-  version: 1;
+  version: 2;
   canvas: { width: number; height: number };
   background: string;
   video: {
@@ -54,14 +58,16 @@ export type ArtworkClient = {
 export const FONT_FAMILIES: Record<FontKey, string> = {
   sans: "RS Sans",
   serif: "RS Serif",
+  mono: "RS Mono",
 };
 export const FONT_FILES: Record<FontKey, string> = {
   sans: "LiberationSans-Regular.ttf",
   serif: "LiberationSerif-Regular.ttf",
+  mono: "LiberationMono-Regular.ttf",
 };
 export function defaultComposition(): Composition {
   return {
-    version: 1,
+    version: 2,
     canvas: { width: 1080, height: 1920 },
     background: "#111827",
     video: {
@@ -86,10 +92,14 @@ export function defaultComposition(): Composition {
         size: 72,
         color: "#ffffff",
         align: "center",
-        x: 0.1,
-        y: 0.05,
-        width: 0.8,
-        height: 0.14,
+        x: 0.08,
+        y: 0.12,
+        width: 0.76,
+        height: 0.22,
+        layout: "wrap",
+        weight: 700,
+        padding: 12,
+        leading: 1.2,
       },
     ],
     images: [],
@@ -140,7 +150,8 @@ function band(v: unknown) {
 /** Rebuilds clean data and rejects non-finite/out-of-range values before painting or applying. */
 export function validateComposition(input: unknown): Composition {
   const c = object(input);
-  if (c.version !== 1) throw new Error("Versão de composição não suportada.");
+  if (c.version !== 1 && c.version !== 2)
+    throw new Error("Versão de composição não suportada.");
   const canvas = object(c.canvas);
   const width = num(canvas.width, 256, 4096);
   const height = num(canvas.height, 256, 4096);
@@ -176,11 +187,24 @@ export function validateComposition(input: unknown): Composition {
       throw new Error(
         "Texto inválido: até 1.200 caracteres, 8 linhas, sem caracteres de controle.",
       );
+    if (t.weight !== undefined && t.weight !== 400 && t.weight !== 700)
+      throw new Error("Peso de fonte inválido.");
     return {
       ...rect(t),
       id: id(t.id),
       text: t.text,
-      font: choice(t.font, ["sans", "serif"]),
+      font:
+        c.version === 1
+          ? choice(t.font, ["sans", "serif"])
+          : choice(t.font, ["sans", "serif", "mono"]),
+      layout:
+        c.version === 1
+          ? "legacy"
+          : choice(t.layout ?? "legacy", ["legacy", "wrap"] as const),
+      weight:
+        c.version === 1 ? 400 : (num(t.weight ?? 400, 400, 700) as 400 | 700),
+      padding: c.version === 1 ? 0 : num(t.padding ?? 0, 0, 80),
+      leading: c.version === 1 ? 1.2 : num(t.leading ?? 1.2, 1, 2),
       size: num(t.size, 16, 200),
       color: color(t.color),
       align: choice(t.align, ["left", "center", "right"]),
@@ -203,7 +227,7 @@ export function validateComposition(input: unknown): Composition {
   if (new Set(ids).size !== ids.length)
     throw new Error("IDs de camada repetidos.");
   return {
-    version: 1,
+    version: 2,
     canvas: { width, height },
     background: color(c.background),
     video: {

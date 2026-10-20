@@ -34,6 +34,7 @@ export type Policy = "rename" | "skip" | "ask";
 export type Action =
   | { op: "cancel" | "retry" | "open_folder"; id: number }
   | { op: "confirm_replace"; id: number; revision: number }
+  | { op: "cancel_all"; confirm: true; include_running: boolean }
   | { op: "retry_interrupted" }
   | { op: "clear_finished"; confirm: true };
 export type ExportClient = {

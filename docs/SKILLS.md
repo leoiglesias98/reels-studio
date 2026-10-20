@@ -52,3 +52,14 @@ Alterar apenas a skill responsável pela regra recorrente. Atualizar name/descri
 ## Aplicação na Missão 4
 
 As seis skills foram relidas conforme pedido; não exigem delegação/aprovação extra. Architecture-guardian orientou separação render/output/queue/IPC e banco independente; video-processing orientou perfil, geometria e testes do MP4 real; security-auditor orientou argv, grants de destino, proteção de fontes, cancelamento e revisão de dependências. UI-ux-designer orientou seleção compartilhada/diálogo/fila responsiva; qa-automation preservou regressões e harness com renderer real e CI Windows; project-memory atualizou estado d30b614, decisões, contrato e [relatório](MISSION_4_REPORT.md). A restrição antiga de renderização na missão de harness foi substituída pelo escopo explicitamente autorizado da Missão 4 na skill video-processing, sem ampliar para Missão 5.
+
+## Aplicação na Missão 5
+
+As seis skills locais foram lidas por exigência da missão: architecture-guardian
+orientou separação modelo/layout/gesto/renderer e compatibilidade JSON; video-processing
+orientou métricas/fontes comuns e casos MP4 reais; ui-ux-designer orientou contexto,
+ponteiro/teclado e prévia sem recargas; security-auditor verificou enum IPC/fontes
+embarcadas e cancelamento sem paths; qa-automation manteve regressões/Windows e
+bancos sintéticos; project-memory registrou PR #8 ainda aberto, relato do
+proprietário separado dos testes do agente e retomada em MISSION_5_REPORT.md.
+Nenhuma skill requer permissão adicional ou autoriza merge/release/Missão 6.

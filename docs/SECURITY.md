@@ -116,3 +116,24 @@ Testes/limites atuais e CI por SHA: [MISSION_4_REPORT.md](MISSION_4_REPORT.md). 
 ### Auditoria após as dependências de renderização
 
 Na Missão 4, npm audit continuou com zero vulnerabilidades e Gitleaks sem achados no histórico verificado. Cargo-audit retornou zero vulnerabilidades classificadas como tal, **1 aviso no core e 6 no host**: os cinco avisos históricos acima mais **RUSTSEC-2026-0192, ttf-parser 0.25.1 sem manutenção**, introduzido transitivamente por fontdue. Não foi ignorado/suprimido. Este parser lê somente os dois TTF Liberation imutáveis embarcados, sem upload/importação de fontes externas, reduzindo a exposição; não elimina dívida de manutenção. Acompanhar substituição/upstream antes da distribuição; não declarar auditoria sem riscos porque exit code foi 0.
+
+## Missão 5 — manipulação e tipografia offline
+
+Sem novas capabilities/CSP/plugins/dependências externas. Composition v2 valida
+fontes/pesos/layout/padding/leading no Rust; v1 continua válido. Fontes são seis
+TTF imutáveis, sem fontes do usuário, sob a mesma OFL. A tabela gerada limita os
+caracteres do wrap; texto não entra em shell/HTML/filtros. Overflow de wrap é
+recusado antes de publicar. A dívida ttf-parser/fontdue acima continua aplicável,
+agora aos seis TTF do produto; cache não altera a fronteira de confiança.
+
+`cancel_all` só existe no enum export_command já autorizado, exige confirmação
+booleana, não recebe paths/SQL/argv e cancela pendentes transacionalmente.
+Running é sinalizado sob o lock do worker; publishing/concluídos são preservados.
+O frontend mostra pedido de parada até o encerramento real, sem afirmar que
+apagou o original ou o MP4. Captura documentada contém somente lavfi/logo
+sintético do próprio teste; mídias, bancos, traces e logs brutos continuam privados.
+
+Auditoria local M5: npm audit sem vulnerabilidades; Gitleaks sem achados no
+histórico examinado; cargo-audit core/host exit 0 com os mesmos 1/6 avisos,
+incluindo RUSTSEC-2026-0192. Não foram atualizadas dependências/lockfiles nem
+suprimidos avisos; CI deve verificar o novo commit completo.

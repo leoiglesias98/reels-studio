@@ -8,6 +8,8 @@ import {
 } from "react";
 import type { Item, LibraryClient } from "../library/types";
 import { formatDuration } from "../library/types";
+import { fitSafeArea, replaceLayer } from "./manipulation";
+import { LayerOverlay } from "./LayerOverlay";
 import { FONT_FAMILIES } from "./model";
 import type { Artwork, ArtworkClient, Composition } from "./model";
 import { buildScene, safeRect, SAFE_PROFILES } from "./scene";
@@ -18,13 +20,26 @@ export function Preview({
   assets,
   client,
   artwork,
+  selected = null,
+  select = () => {},
+  onChange,
 }: {
   item: Item;
   config: Composition;
   assets: Record<string, Artwork>;
   client: LibraryClient;
   artwork: ArtworkClient;
+  selected?: string | null;
+  select?(id: string): void;
+  onChange?(config: Composition): void;
 }) {
+  const [transient, setTransient] = useState<Composition | null>(null);
+  const [safeError, setSafeError] = useState("");
+  const [previewScale, setPreviewScale] = useState(1);
+  useLayoutEffect(() => {
+    setTransient(null);
+  }, [config, item.id]);
+  const visual = transient ?? config;
   const sourceUrl = client.preview(item.id);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -46,7 +61,7 @@ export function Preview({
   const sceneResult = useMemo(() => {
     try {
       return {
-        scene: buildScene(config, item.metadata?.aspect_ratio ?? 0, assets),
+        scene: buildScene(visual, item.metadata?.aspect_ratio ?? 0, assets),
         error: "",
       };
     } catch (error) {
@@ -55,7 +70,7 @@ export function Preview({
         error: error instanceof Error ? error.message : String(error),
       };
     }
-  }, [config, item.metadata?.aspect_ratio, assets]);
+  }, [visual, item.metadata?.aspect_ratio, assets]);
   const { scene } = sceneResult;
   const paint = useCallback(() => {
     const ctx = canvasRef.current?.getContext("2d");
@@ -79,8 +94,10 @@ export function Preview({
       return;
     }
     Promise.all(
-      Object.values(FONT_FAMILIES).map((font) =>
-        document.fonts.load(`72px "${font}"`),
+      Object.values(FONT_FAMILIES).flatMap((font) =>
+        [400, 700].map((weight) =>
+          document.fonts.load(`${weight} 72px "${font}"`),
+        ),
       ),
     )
       .then((loaded) => {
@@ -201,6 +218,7 @@ export function Preview({
         className="composition-wrap"
         style={{
           aspectRatio: `${config.canvas.width}/${config.canvas.height}`,
+          width: `min(100%, ${340 * previewScale}px)`,
         }}
       >
         <video
@@ -257,6 +275,16 @@ export function Preview({
               ÁREA SEGURA APROXIMADA
             </text>
           </svg>
+        )}
+        {onChange && (
+          <LayerOverlay
+            config={visual}
+            assets={assets}
+            selected={selected}
+            select={select}
+            transient={setTransient}
+            commit={onChange}
+          />
         )}
         {(failed ||
           !fontsReady ||
@@ -316,7 +344,34 @@ export function Preview({
           }}
         />
       </div>
+      {scene?.texts
+        .filter((t) => t.text && (t.overflow || t.unsupported || t.outside))
+        .map((t) => (
+          <p className="text-warning" role="alert" key={t.id}>
+            {t.outside
+              ? t.layout === "wrap"
+                ? "Caixa de texto fora do canvas. Reposicione ou reduza a caixa antes de exportar."
+                : "Modelo antigo: caixa fora do canvas será recortada; reposicione ou ative Quebra automática."
+              : t.unsupported
+                ? "Caractere indisponível na fonte local. A exportação recusará este texto; use acentos pré-compostos e confira a fonte."
+                : t.layout === "wrap"
+                  ? "Texto excede a caixa. Aumente a altura/largura ou reduza o tamanho; a exportação será bloqueada para evitar corte."
+                  : "Modelo antigo: texto pode estar recortado. Ative Quebra automática para reorganizar sem truncar."}
+          </p>
+        ))}
       <div className="guide-controls">
+        <label>
+          Zoom da prévia{" "}
+          <select
+            value={previewScale}
+            onChange={(e) => setPreviewScale(Number(e.target.value))}
+          >
+            <option value={0.75}>75%</option>
+            <option value={1}>Ajustar</option>
+            <option value={1.25}>125%</option>
+            <option value={1.5}>150%</option>
+          </select>
+        </label>
         <label>
           <input
             type="checkbox"
@@ -341,6 +396,40 @@ export function Preview({
           </select>
         </label>
       </div>
+      {onChange && selected && (
+        <button
+          className="secondary"
+          onClick={() => {
+            const layer = [...config.texts, ...config.images].find(
+              (t) => t.id === selected,
+            );
+            if (!layer) return;
+            try {
+              onChange(
+                replaceLayer(
+                  config,
+                  fitSafeArea(layer, config, assets, {
+                    x: safe.x / config.canvas.width,
+                    y: safe.y / config.canvas.height,
+                    width: safe.width / config.canvas.width,
+                    height: safe.height / config.canvas.height,
+                  }),
+                ),
+              );
+              setSafeError("");
+            } catch (error) {
+              setSafeError(
+                error instanceof Error
+                  ? error.message
+                  : "Não foi possível enquadrar na guia.",
+              );
+            }
+          }}
+        >
+          Enquadrar camada na área segura
+        </button>
+      )}
+      {safeError && <p role="alert">{safeError}</p>}
       <p className="viewer-note">
         Guias aproximadas, não incluídas na composição. Interfaces das redes
         variam. Cores e antialiasing podem diferir da exportação FFmpeg.

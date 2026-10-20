@@ -49,3 +49,45 @@ Guias Shorts/Reels/TikTok são margens aproximadas definidas em scene.ts para aj
 ## Exportação implementada na Missão 4
 
 As seções anteriores preservam o histórico M2/M3. O motor agora existe em media-core::render, separado do modelo e da UI. Oito fixtures comuns testam geometria Rust/TS; quatro casos adicionais comparam MP4s reais do motor com paintScene sem alterar tolerâncias dos testes PNG anteriores. Texto/clipping/imagens são rasterizados no Rust; fallback complexo é recusado. Consulte [perfil, tolerâncias e limites atuais](EXPORT.md). Modelos e sessão M3 continuam usando Composition v1.
+
+## Contrato atual — Missão 5 (substitui o layout histórico para novas edições)
+
+Novas configurações são Composition v2. Cada texto tem layout `wrap|legacy`, peso
+400/700, padding 0–80 px do canvas e leading 1–2. Font keys sans/serif/mono resolvem
+seis TTF locais OFL. Tamanho permanece 16–200 px; limites de camadas/texto preservados.
+
+Modo wrap: largura/altura da caixa quantizadas como antes; área interna desconta
+2×padding. Avanços compartilhados de `font-metrics.json`, gerados por fontdue a
+1024 px, determinam quebra greedy por espaços ou por caractere de palavra longa.
+Enter preserva parágrafos. Baseline = y + padding + size + linha×size×leading.
+Não há kerning/ligaduras no modo wrap; glifos têm posições explícitas iguais no
+Canvas/Rust. Altura conservadora = (n−1)×size×leading + 1,25×size + 2×padding.
+Overflow e caractere não suportado aparecem na prévia; Rust recusa exportar wrap
+com overflow. Não existe diminuição silenciosa de fonte nem perda de texto.
+
+V1 converte para v2 legacy/400/0/1,2 somente em memória. Legacy mantém kerning,
+Enter e clipping históricos (com aviso). Ativar wrap reorganiza o texto
+explicitamente e pode exigir ajustar caixa. Listar/carregar não migra banco.
+Novas gravações preservam os novos campos; app antigo pode recusá-los.
+
+Manipulação: coordenadas de ponteiro divididas pelo retângulo atual da prévia,
+independentemente do zoom de interface; imagem preserva aspecto; arraste é
+limitado ao canvas, com encaixe de centro tolerância 0,008 (Alt desativa).
+As guias aproximadas de redes são auxiliares; não restringem posição nem são
+exportadas. Alça inferior direita redimensiona; campos numéricos dão precisão.
+Cada gesto confirma um único passo no histórico; ponteiro cancelado/Escape não
+confirma. Cópias e remoções alteram camadas, nunca arquivos. Até 50 passos mantidos.
+
+Testes PNG históricos fixam explicitamente legacy/peso400/padding0; oráculo e
+limites RGB ≤8/bbox≤4 px preservados. Casos MP4 de produção acrescentam wrap com
+acentos, três famílias e negrito, mantendo RGB≤16 e bbox≤4 px, sem afrouxamento.
+Métricas e resultados efetivos em MISSION_5_REPORT.md. Scripts complexos/combining/
+emoji continuam sem shaping e são diagnosticados. Compressão, antialiasing,
+HDR/ICC e decodificador WebView2 mantêm limitações anteriores.
+
+**Enquadrar camada na área segura** ajusta posição e, se necessário, caixa/escala
+para a guia escolhida. Mantém a proporção de imagens; não altera o tamanho de
+fonte, portanto texto pode exigir ajustar altura/tamanho após a operação e mantém
+aviso de overflow. Guias não bloqueiam deliberadamente o arraste pelo canvas,
+pois interfaces das redes variam. Imagem cujo aspecto exigiria menos que a largura
+mínima é recusada com diagnóstico, sem ajuste inválido. Há testes nas três guias.

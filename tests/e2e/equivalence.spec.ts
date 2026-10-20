@@ -110,6 +110,10 @@ for (const variant of [
         y: 0.04,
         width: 0.8,
         height: 0.13,
+        layout: "legacy",
+        weight: 400,
+        padding: 0,
+        leading: 1.2,
       },
     ];
     config.images = [

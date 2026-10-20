@@ -78,3 +78,20 @@ Use `npm run qa` para harness/web/Rust/Playwright. O perfil e2e também compila 
 `cargo run --locked --manifest-path crates/media-core/Cargo.toml --example synthetic_export` gera apenas lavfi e gráficos do projeto em work/mission4-evidence, exporta 1080×1920 H.264/AAC e decodifica integralmente. O destino final não pode existir; preserve/renomeie sua evidência anterior antes de repetir. CI limpo publica somente synthetic.mp4 + metadata.json por 3 dias, em Linux e Windows, sem traces, fontes, bancos ou logs. Não forneça mídia pessoal a esses exemplos/testes.
 
 Resultados, falhas e limites do ambiente: [relatório da Missão 4](MISSION_4_REPORT.md). Build/teste nativo no runner não equivale à validação manual de seletores, Explorer, encerramento forçado e WebView2 em um PC Windows.
+
+## Evolução na Missão 5
+
+Composition v2 usa as mesmas fontes/avanços/wrapping do Canvas, com fonte Mono e
+Regular/Negrito. Wrap com overflow falha por tarefa antes de publicar, orientando
+ajustar a caixa; v1/legacy mantém aparência anterior com aviso na prévia.
+[Layout e tolerâncias atuais](EDITOR_MODEL.md#contrato-atual--missão-5-substitui-o-layout-histórico-para-novas-edições).
+
+**Cancelar tudo** exige confirmação e cancela aguardando, confirmação e
+interrompidas em todas as páginas. Por padrão mantém a exportação atual; marque
+para solicitar seu encerramento. O estado real aparece após resposta/poll; a
+parada pode aguardar preparação raster. Publicação já iniciada é preservada.
+Chamadas repetidas não reabrem/corrompem tarefas. Envios novos posteriores não
+fazem parte do cancelamento anterior. Crash antes do reconhecimento da parada
+running ainda pode deixá-la interrompida (reinício explícito); pendentes canceladas
+já ficam salvas assim na reabertura. Limpeza própria/NTFS e proteção dos originais
+seguem iguais. Novo teste nativo cancela worker FFmpeg real e confere temporários.

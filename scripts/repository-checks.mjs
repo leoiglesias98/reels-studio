@@ -60,6 +60,18 @@ export function trackedFiles(root) {
 export function checkRepository(root, files = trackedFiles(root)) {
   const issues = [];
   const base = realpathSync(root);
+  const moduleStems = new Map();
+  for (const file of new Set(files)) {
+    if (!/\.(?:[cm]?[jt]sx?)$/i.test(file)) continue;
+    // Extensionless TS/Vite resolution on Windows can pick .ts before .tsx,
+    // even if the import was intended for a differently cased component name.
+    const stem = file.replace(/\.(?:[cm]?[jt]sx?)$/i, "").toLowerCase();
+    if (moduleStems.has(stem))
+      issues.push(
+        `${file}: módulo ambíguo no Windows com ${moduleStems.get(stem)}`,
+      );
+    else moduleStems.set(stem, file);
+  }
   const unsafe =
     /(?:\.(?:db|sqlite|sqlite3)(?:-(?:wal|shm|journal))?|\.(?:mp4|mov|mkv|webm|avi|pem|key|p12|pfx|log|exe|dll|msi|zip|dmg|so))$/i;
   for (const file of files) {
@@ -127,7 +139,9 @@ export function checkRepository(root, files = trackedFiles(root)) {
     for (const issue of validateSkill(readFileSync(path, "utf8"), name))
       issues.push(`${file}: ${issue}`);
   }
-  for (const workflowFile of files.filter((file) => /^\.github\/workflows\/[^/]+\.ya?ml$/.test(file))) {
+  for (const workflowFile of files.filter((file) =>
+    /^\.github\/workflows\/[^/]+\.ya?ml$/.test(file),
+  )) {
     const workflow = resolve(root, workflowFile);
     if (!existsSync(workflow)) continue;
     const text = readFileSync(workflow, "utf8");
@@ -138,7 +152,9 @@ export function checkRepository(root, files = trackedFiles(root)) {
       )
         issues.push(`${workflowFile}: Action externa sem SHA completo`);
     if (/pull_request_target|secrets\s*\.|secrets:\s*inherit/.test(text))
-      issues.push(`${workflowFile}: evento privilegiado/segredos fora do escopo`);
+      issues.push(
+        `${workflowFile}: evento privilegiado/segredos fora do escopo`,
+      );
   }
   return issues;
 }

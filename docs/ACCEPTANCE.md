@@ -85,3 +85,18 @@ flowchart LR
 ```
 
 Os critérios originais da Missão 0 permanecem no relatório MISSION_0_REPORT.md: desktop local gratuito, interface acessível, testes/evidências reais, CI sem segredos, sem mídia/bancos privados e sem alegar E2E nativo não executado.
+
+## Regressão da Missão 5
+
+Mesmas suites; nenhuma verificação Windows removida. React testa layout, fontes,
+manipulação e confirmação do lote; Rust testa validação v1/v2, SQLite real,
+wrapping e cancelamento do worker/páginas/reabertura. Playwright acrescenta
+`mission5.spec.ts` (arraste/resize/teclado/histórico, legado/overflow e edição com
+fila ativa); presets inclui campos novos e reabertura/pixels; equivalência MP4
+inclui wrap Sans Bold/Serif/Mono Bold, mantendo tolerâncias anteriores.
+
+`REELS_CAPTURE_M5=true npm run test:e2e -- --grep 'M5: arrasta'` grava captura
+somente sintética em docs/images/mission5-editor.png; confirme antes de versionar.
+Métricas de tempo de testes não equivalem a benchmark no i5/HDD do proprietário.
+Workflow privado de pacote aceita também codex/missao-5-editor-fluido, com os
+mesmos guards/retention/allowlist do PR #8; build não prova abertura GUI Windows.

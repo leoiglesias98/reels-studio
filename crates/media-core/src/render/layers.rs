@@ -1,6 +1,6 @@
 use super::{n, round, s, Geometry};
+use crate::typography;
 use crate::{artwork, composition};
-use fontdue::{Font, FontSettings};
 use image::{
     imageops::{overlay, FilterType},
     GenericImageView, Rgba, RgbaImage,
@@ -35,14 +35,6 @@ fn blend(dst: &mut Rgba<u8>, c: Rgba<u8>) {
         }
         dst[3] = (alpha * 255.).round() as u8;
     }
-}
-fn font(key: &str) -> Result<Font, String> {
-    let bytes: &[u8] = if key == "sans" {
-        include_bytes!("../../../../public/fonts/LiberationSans-Regular.ttf")
-    } else {
-        include_bytes!("../../../../public/fonts/LiberationSerif-Regular.ttf")
-    };
-    Font::from_bytes(bytes, FontSettings::default()).map_err(|_| "Fonte local indisponível.".into())
 }
 pub fn prepare(
     body: &Value,
@@ -110,14 +102,42 @@ pub fn prepare(
         }) {
             return Err("Texto exige caracteres/fallback não suportados na exportação. Use texto latino pré-composto (acentos normais) e as fontes locais; confira a prévia.".into());
         }
-        let font = font(s(&text["font"]))?;
+        let weight = text["weight"].as_u64().unwrap_or(400);
+        let font = typography::font(s(&text["font"]), weight);
         let size = n(&text["size"]) as f32;
         let c = color(&text["color"]);
         let x = round(n(&text["x"]) * w as f64);
         let y = round(n(&text["y"]) * h as f64);
         let width = round(n(&text["width"]) * w as f64).max(1);
         let height = round(n(&text["height"]) * h as f64).max(1);
-        for (index, line) in content.split('\n').enumerate() {
+        let wrapped = text["layout"] == "wrap";
+        let padding = if wrapped { n(&text["padding"]) } else { 0. };
+        let leading = text["leading"].as_f64().unwrap_or(1.2);
+        if wrapped && (x + width > w as i64 || y + height > h as i64) {
+            return Err(
+                "Caixa de texto fora do canvas. Reposicione ou reduza a caixa antes de exportar."
+                    .into(),
+            );
+        }
+        let lines = if wrapped {
+            let layout = typography::layout(
+                content,
+                s(&text["font"]),
+                weight,
+                size as f64,
+                width as f64,
+                height as f64,
+                padding,
+                leading,
+            )?;
+            if layout.overflow {
+                return Err("Texto excede a caixa: aumente a altura/largura ou reduza o tamanho antes de exportar.".into());
+            }
+            layout.lines
+        } else {
+            content.split('\n').map(str::to_string).collect()
+        };
+        for (index, line) in lines.iter().enumerate() {
             if line
                 .chars()
                 .any(|c| !c.is_whitespace() && font.lookup_glyph_index(c) == 0)
@@ -129,10 +149,16 @@ pub fn prepare(
             let mut advance = 0f32;
             let mut previous = None;
             for ch in line.chars() {
-                if let Some(p) = previous {
-                    advance += font.horizontal_kern(p, ch, size).unwrap_or(0.)
+                if !wrapped {
+                    if let Some(p) = previous {
+                        advance += font.horizontal_kern(p, ch, size).unwrap_or(0.)
+                    }
                 }
-                advance += font.metrics(ch, size).advance_width;
+                advance += if wrapped {
+                    typography::advance(s(&text["font"]), weight, ch, size as f64).unwrap() as f32
+                } else {
+                    font.metrics(ch, size).advance_width
+                };
                 previous = Some(ch);
             }
             let align = match s(&text["align"]) {
@@ -140,12 +166,15 @@ pub fn prepare(
                 "right" => 1.,
                 _ => 0.,
             };
-            let mut cursor = x as f32 + (width as f32 - advance) * align;
-            let baseline = y as f64 + size as f64 + index as f64 * size as f64 * 1.2;
+            let mut cursor =
+                x as f32 + padding as f32 + (width as f32 - 2. * padding as f32 - advance) * align;
+            let baseline = y as f64 + padding + size as f64 + index as f64 * size as f64 * leading;
             previous = None;
             for ch in line.chars() {
-                if let Some(p) = previous {
-                    cursor += font.horizontal_kern(p, ch, size).unwrap_or(0.)
+                if !wrapped {
+                    if let Some(p) = previous {
+                        cursor += font.horizontal_kern(p, ch, size).unwrap_or(0.)
+                    }
                 }
                 let (m, bitmap) = font.rasterize(ch, size);
                 let left = round(cursor as f64) + m.xmin as i64;
@@ -169,7 +198,11 @@ pub fn prepare(
                         }
                     }
                 }
-                cursor += m.advance_width;
+                cursor += if wrapped {
+                    typography::advance(s(&text["font"]), weight, ch, size as f64).unwrap() as f32
+                } else {
+                    m.advance_width
+                };
                 previous = Some(ch);
             }
         }

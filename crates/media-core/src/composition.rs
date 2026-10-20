@@ -53,7 +53,7 @@ fn position(v: &Value) -> Check {
     number(&v["height"], 0.01, 1.)
 }
 pub fn composition(v: &Value) -> Check {
-    if v["version"] != 1 {
+    if v["version"] != 1 && v["version"] != 2 {
         return Err("Versão de composição não suportada. Atualize o aplicativo; nenhum dado foi substituído.".into());
     }
     keys(
@@ -115,12 +115,21 @@ pub fn composition(v: &Value) -> Check {
     }
     let mut ids = HashSet::new();
     for t in texts {
-        keys(
-            t,
-            &[
-                "x", "y", "width", "height", "id", "text", "font", "size", "color", "align",
-            ],
-        )?;
+        let mut fields = vec![
+            "x", "y", "width", "height", "id", "text", "font", "size", "color", "align",
+        ];
+        if v["version"] == 2 {
+            fields.extend(["layout", "weight", "padding", "leading"]);
+        }
+        keys(t, &fields)?;
+        if v["version"] == 2 {
+            choice(&t["layout"], &["legacy", "wrap"])?;
+            if t["weight"] != 400 && t["weight"] != 700 {
+                return Err(fail());
+            }
+            number(&t["padding"], 0., 80.)?;
+            number(&t["leading"], 1., 2.)?;
+        }
         position(t)?;
         layer(&t["id"])?;
         if !ids.insert(t["id"].as_str().unwrap()) {
@@ -135,7 +144,14 @@ pub fn composition(v: &Value) -> Check {
         {
             return Err(fail());
         }
-        choice(&t["font"], &["sans", "serif"])?;
+        choice(
+            &t["font"],
+            if v["version"] == 1 {
+                &["sans", "serif"]
+            } else {
+                &["sans", "serif", "mono"]
+            },
+        )?;
         number(&t["size"], 16., 200.)?;
         color(&t["color"])?;
         choice(&t["align"], &["left", "center", "right"])?;

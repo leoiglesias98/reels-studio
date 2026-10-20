@@ -50,7 +50,7 @@ test("editor real: composição, navegação, seleção, imagem e histórico sem
   expect(monitor.mediaRequests()).toBe(requests);
   await page.getByRole("button", { name: "Visual", exact: true }).click();
   await page.getByLabel("Ativar faixa superior").check();
-  await page.getByLabel("Espessura da borda").fill("8");
+  await page.getByLabel("Espessura da borda", { exact: true }).fill("8");
   await page.getByRole("button", { name: "Imagens", exact: true }).click();
   await page.getByRole("button", { name: "Adicionar imagem local" }).click();
   await expect(

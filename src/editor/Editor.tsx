@@ -29,7 +29,25 @@ export function Editor({
     (item) => !!state.history.current.applied[item.id],
   ).length;
   return (
-    <div className="editor">
+    <div
+      className="editor"
+      onKeyDown={(event) => {
+        if (
+          !(event.ctrlKey || event.metaKey) ||
+          (event.target instanceof HTMLElement &&
+            event.target.matches("input,textarea,select"))
+        )
+          return;
+        if (event.key.toLowerCase() === "z") {
+          event.preventDefault();
+          if (event.shiftKey) state.redo();
+          else state.undo();
+        } else if (event.key.toLowerCase() === "y") {
+          event.preventDefault();
+          state.redo();
+        }
+      }}
+    >
       <div className="editor-actionbar">
         <div>
           <span className="badge">CANVAS VERTICAL · 1080 × 1920</span>
@@ -106,6 +124,9 @@ export function Editor({
                 assets={state.assets}
                 client={client}
                 artwork={state.artwork}
+                selected={state.selectedLayer}
+                select={state.selectLayer}
+                onChange={state.mode === "draft" ? state.change : undefined}
               />
             </>
           ) : (
@@ -121,8 +142,9 @@ export function Editor({
             </div>
           )}
           <p className="export-note">
-            Confira a composição, salve seu estilo em Meus modelos e use Exportar selecionados.
-            A fila recebe uma cópia dos ajustes; originais permanecem intactos.
+            Confira a composição, salve seu estilo em Meus modelos e use
+            Exportar selecionados. A fila recebe uma cópia dos ajustes;
+            originais permanecem intactos.
           </p>
         </div>
         <section className="editor-batch" aria-label="Vídeos do lote">

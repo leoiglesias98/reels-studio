@@ -8,11 +8,11 @@ import {
 import { buildScene, safeRect, SAFE_PROFILES, videoGeometry } from "./scene";
 import { apply, edit, initialHistory, redo, undo } from "./history";
 describe("modelo de composição e geometria", () => {
-  it("serializa versão 1 e rejeita configurações não finitas ou inseguras", () => {
+  it("serializa versão 2 e rejeita configurações não finitas ou inseguras", () => {
     const c = defaultComposition();
     expect(validateComposition(JSON.parse(serializeComposition(c)))).toEqual(c);
     for (const input of [
-      { ...c, version: 2 },
+      { ...c, version: 99 },
       { ...c, background: "url(https://invalid)" },
       { ...c, canvas: { width: 1081, height: 1920 } },
       { ...c, video: { ...c.video, zoom: Infinity } },
