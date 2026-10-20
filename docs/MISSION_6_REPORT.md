@@ -296,6 +296,19 @@ evidências distintas. Não foi declarada aprovação manual Windows pelo agente
 
 ## Publicação e retomada
 
+**Bloqueio de publicação documental:** o push do commit local bb5fecd foi
+rejeitado duas vezes pela revisão automática de aprovação. A primeira avaliação
+usou o pedido antigo do PR #9; após conferir o anexo atual (linhas 151–158:
+publicar commits/abrir PR da Missão 6), a segunda avaliação informou que o anexo
+não estabelece autorização confiável para a mutação externa. Não houve tentativa
+de contornar a rejeição por outra API ou execução indireta.
+
+Produto, PR #10 e artifact já estão publicados em 5cc022a, com CI aprovado.
+Os commits documentais posteriores permanecem locais e preservados. Próxima ação
+executável: obter confirmação explícita no chat para push da branch M6/atualização
+do PR/CI; depois publicar os registros, conferir o CI do HEAD documental e manter
+PR sem merge. Não declarar os documentos locais como publicados.
+
 PR #10 publicado e sem conflitos na consulta; base main ff34776. Código,
 regressões e distribuição permanecem na branch existente. Esta finalização
 muda somente MISSION_6_REPORT e ROADMAP. A revisão e a abertura/avaliação manual
