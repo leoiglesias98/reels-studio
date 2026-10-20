@@ -53,21 +53,22 @@ fn position(v: &Value) -> Check {
     number(&v["height"], 0.01, 1.)
 }
 pub fn composition(v: &Value) -> Check {
-    if v["version"] != 1 && v["version"] != 2 {
+    if v["version"] != 1 && v["version"] != 2 && v["version"] != 3 {
         return Err("Versão de composição não suportada. Atualize o aplicativo; nenhum dado foi substituído.".into());
     }
-    keys(
-        v,
-        &[
-            "version",
-            "canvas",
-            "background",
-            "video",
-            "bands",
-            "texts",
-            "images",
-        ],
-    )?;
+    let mut fields = vec![
+        "version",
+        "canvas",
+        "background",
+        "video",
+        "bands",
+        "texts",
+        "images",
+    ];
+    if v["version"] == 3 {
+        fields.push("layers");
+    }
+    keys(v, &fields)?;
     let canvas = &v["canvas"];
     keys(canvas, &["width", "height"])?;
     for field in ["width", "height"] {
@@ -79,12 +80,14 @@ pub fn composition(v: &Value) -> Check {
     }
     color(&v["background"])?;
     let video = &v["video"];
-    keys(
-        video,
-        &[
-            "frame", "fit", "zoom", "alignX", "alignY", "offsetX", "offsetY", "border",
-        ],
-    )?;
+    let mut video_fields = vec![
+        "frame", "fit", "zoom", "alignX", "alignY", "offsetX", "offsetY", "border",
+    ];
+    if v["version"] == 3 {
+        video_fields.push("mode");
+        choice(&video["mode"], &["contain", "cover", "custom"])?;
+    }
+    keys(video, &video_fields)?;
     keys(&video["frame"], &["x", "y", "width", "height"])?;
     position(&video["frame"])?;
     choice(&video["fit"], &["contain", "cover"])?;
@@ -101,7 +104,14 @@ pub fn composition(v: &Value) -> Check {
     keys(&v["bands"], &["top", "bottom"])?;
     for name in ["top", "bottom"] {
         let b = &v["bands"][name];
-        keys(b, &["enabled", "height", "color"])?;
+        if v["version"] == 3 {
+            keys(b, &["enabled", "height", "color", "x", "y", "width"])?;
+            number(&b["x"], 0., 1.)?;
+            number(&b["y"], 0., 1.)?;
+            number(&b["width"], 0.01, 1.)?;
+        } else {
+            keys(b, &["enabled", "height", "color"])?;
+        }
         if !b["enabled"].is_boolean() {
             return Err(fail());
         }
@@ -118,11 +128,11 @@ pub fn composition(v: &Value) -> Check {
         let mut fields = vec![
             "x", "y", "width", "height", "id", "text", "font", "size", "color", "align",
         ];
-        if v["version"] == 2 {
+        if v["version"] != 1 {
             fields.extend(["layout", "weight", "padding", "leading"]);
         }
         keys(t, &fields)?;
-        if v["version"] == 2 {
+        if v["version"] != 1 {
             choice(&t["layout"], &["legacy", "wrap"])?;
             if t["weight"] != 400 && t["weight"] != 700 {
                 return Err(fail());
@@ -175,7 +185,68 @@ pub fn composition(v: &Value) -> Check {
         number(&i["width"], 0.02, 1.)?;
         number(&i["opacity"], 0., 1.)?;
     }
+    if v["version"] == 3 {
+        let state = &v["layers"];
+        keys(state, &["order", "locked", "hidden"])?;
+        let mut expected = vec![
+            "@top".to_string(),
+            "@bottom".to_string(),
+            "@video".to_string(),
+        ];
+        expected.extend(texts.iter().chain(images).map(|layer| s_id(layer)));
+        for name in ["order", "locked", "hidden"] {
+            let list = state[name].as_array().ok_or_else(fail)?;
+            let mut seen = HashSet::new();
+            for key in list {
+                let key = key.as_str().ok_or_else(fail)?;
+                if !expected.iter().any(|e| e == key) || !seen.insert(key) {
+                    return Err(fail());
+                }
+            }
+            if name == "order" && list.len() != expected.len() {
+                return Err(fail());
+            }
+        }
+        if video["mode"] != "custom" {
+            let f = &video["frame"];
+            if video["mode"] != video["fit"]
+                || video["zoom"].as_f64() != Some(1.)
+                || video["offsetX"].as_f64() != Some(0.)
+                || video["offsetY"].as_f64() != Some(0.)
+                || f["x"].as_f64().unwrap() + f["width"].as_f64().unwrap() > 1.000000001
+                || f["y"].as_f64().unwrap() + f["height"].as_f64().unwrap() > 1.000000001
+            {
+                return Err(fail());
+            }
+        }
+    }
     Ok(())
+}
+fn s_id(v: &Value) -> String {
+    v["id"].as_str().unwrap().to_string()
+}
+pub fn layer_order(v: &Value) -> Vec<String> {
+    if let Some(order) = v["layers"]["order"].as_array() {
+        return order
+            .iter()
+            .map(|k| k.as_str().unwrap().to_string())
+            .collect();
+    }
+    let mut order = vec!["@top".into(), "@bottom".into(), "@video".into()];
+    order.extend(
+        v["texts"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .chain(v["images"].as_array().unwrap())
+            .map(s_id),
+    );
+    order
+}
+pub fn hidden(v: &Value, key: &str) -> bool {
+    v["layers"]["hidden"]
+        .as_array()
+        .is_some_and(|keys| keys.iter().any(|k| k == key))
 }
 pub fn document(v: &Value, session: bool) -> Result<HashSet<String>, String> {
     let mut refs = HashSet::new();

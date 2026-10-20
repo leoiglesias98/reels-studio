@@ -1,6 +1,7 @@
 import { FONT_FAMILIES } from "./model";
-import { layerBox, replaceLayer } from "./manipulation";
-import type { Composition, TextLayer } from "./model";
+import { Layers } from "./Layers";
+import { boundedBox, framing, restoreFraming } from "./elements";
+import type { Composition, ImageLayer, TextLayer } from "./model";
 import type { EditorState } from "./useEditor";
 function Slider({
   label,
@@ -82,34 +83,64 @@ export function Controls({ state }: { state: EditorState }) {
   const update = (part: Partial<Composition>) =>
     state.change({ ...config, ...part });
   const video = (part: Partial<Composition["video"]>) =>
-    update({ video: { ...config.video, ...part } });
+    update({
+      video: {
+        ...config.video,
+        ...part,
+        ...(part.frame ? { frame: boundedBox(part.frame) } : {}),
+        ...("zoom" in part ||
+        "offsetX" in part ||
+        "offsetY" in part ||
+        "frame" in part
+          ? { mode: "custom" as const }
+          : {}),
+      },
+    });
   const text = (id: string, part: Partial<TextLayer>) =>
     update({
-      texts: config.texts.map((t) => (t.id === id ? { ...t, ...part } : t)),
+      texts: config.texts.map((t) => {
+        if (t.id !== id) return t;
+        const next = { ...t, ...part };
+        return ["x", "y", "width", "height"].some((k) => k in part)
+          ? { ...next, ...boundedBox(next) }
+          : next;
+      }),
+    });
+  const image = (id: string, part: Partial<ImageLayer>) =>
+    update({
+      images: config.images.map((layer) => {
+        if (layer.id !== id) return layer;
+        const next = { ...layer, ...part };
+        if (part.opacity !== undefined) return next;
+        const asset = state.assets[next.assetId];
+        if (!asset) return layer;
+        const limit = Math.min(
+          1,
+          (config.canvas.height * asset.width) /
+            (config.canvas.width * asset.height),
+        );
+        if (limit < 0.02) return layer;
+        const width = Math.min(next.width, limit);
+        const height =
+          (width * config.canvas.width * asset.height) /
+          (config.canvas.height * asset.width);
+        return {
+          ...next,
+          width,
+          x: Math.max(0, Math.min(1 - width, next.x)),
+          y: Math.max(0, Math.min(1 - height, next.y)),
+        };
+      }),
     });
   const selected = [...config.texts, ...config.images].find(
     (t) => t.id === state.selectedLayer,
   );
-  function duplicate() {
-    if (!selected) return;
-    const used = new Set([...config.texts, ...config.images].map((t) => t.id));
-    let n = 1;
-    while (used.has(`copy-${n}`)) n++;
-    const copy = {
-      ...selected,
-      id: `copy-${n}`,
-      x: Math.min(0.95, selected.x + 0.02),
-      y: Math.min(0.95, selected.y + 0.02),
-    };
-    if ("text" in copy && config.texts.length < 8)
-      update({ texts: [...config.texts, copy] });
-    else if (!("text" in copy) && config.images.length < 8)
-      update({ images: [...config.images, copy] });
-    state.selectLayer(copy.id);
-  }
   return (
     <section className="editor-settings" aria-label="Ajustes da composição">
-      <h2>Ajustes do lote</h2>
+      <h2>Propriedades</h2>
+      <p className="inspector-hint">
+        Selecione um elemento na prévia ou em Camadas.
+      </p>
       <div className="editor-tabs" aria-label="Seções de ajustes">
         {[
           ["video", "Vídeo"],
@@ -122,6 +153,8 @@ export function Controls({ state }: { state: EditorState }) {
             aria-pressed={tab === id}
             onClick={() => {
               setTab(id);
+              if (id === "video") state.selectLayer("@video");
+              if (id === "visual") state.selectLayer(null);
               const layers =
                 id === "text"
                   ? config.texts
@@ -137,77 +170,13 @@ export function Controls({ state }: { state: EditorState }) {
           </button>
         ))}
       </div>
-      <div className="layer-list" aria-label="Selecionar camada">
-        {[...config.texts, ...config.images].map((layer, i) => (
-          <button
-            key={layer.id}
-            aria-pressed={layer.id === state.selectedLayer}
-            onClick={() => state.selectLayer(layer.id)}
-          >
-            {"text" in layer
-              ? layer.text.slice(0, 24) || `Texto ${i + 1}`
-              : `Imagem: ${state.assets[layer.assetId]?.name || "ausente"}`}
-          </button>
-        ))}
-      </div>
-      {selected && (
-        <div className="layer-actions">
-          <span>Camada selecionada</span>
-          <button
-            className="secondary"
-            onClick={() => {
-              const b = layerBox(selected, config, state.assets);
-              state.change(
-                replaceLayer(config, {
-                  ...selected,
-                  x: Math.max(0, (1 - b.width) / 2),
-                }),
-              );
-            }}
-          >
-            Centralizar na horizontal
-          </button>
-          <button
-            className="secondary"
-            onClick={() => {
-              const b = layerBox(selected, config, state.assets);
-              state.change(
-                replaceLayer(config, {
-                  ...selected,
-                  y: Math.max(0, (1 - b.height) / 2),
-                }),
-              );
-            }}
-          >
-            Centralizar na vertical
-          </button>
-          <button
-            className="secondary"
-            disabled={
-              "text" in selected
-                ? config.texts.length >= 8
-                : config.images.length >= 8
-            }
-            onClick={duplicate}
-          >
-            Duplicar camada
-          </button>
-          <button
-            className="link remove"
-            onClick={() =>
-              update({
-                texts: config.texts.filter((t) => t.id !== selected.id),
-                images: config.images.filter((t) => t.id !== selected.id),
-              })
-            }
-          >
-            Excluir camada
-          </button>
-        </div>
-      )}
-      <div className="settings-content">
+      <Layers state={state} />
+      <fieldset className="settings-content">
         {tab === "video" && (
-          <>
+          <fieldset
+            className="layer-properties"
+            disabled={config.layers?.locked.includes("@video")}
+          >
             <p className="control-hint">
               Enquadre sem esticar a imagem. Zoom e posição respeitam a
               proporção original.
@@ -215,89 +184,134 @@ export function Controls({ state }: { state: EditorState }) {
             <label className="edit-control">
               Enquadramento
               <select
-                value={config.video.fit}
+                aria-label="Enquadramento"
+                value={config.video.mode ?? "custom"}
                 onChange={(event) =>
-                  video({ fit: event.target.value as "contain" | "cover" })
+                  state.change(
+                    framing(
+                      config,
+                      event.target.value as "contain" | "cover" | "custom",
+                    ),
+                  )
                 }
               >
-                <option value="contain">Ajustar · vídeo completo</option>
+                <option value="contain">Ajustar · mostrar inteiro</option>
                 <option value="cover">Preencher · recorta excedentes</option>
+                <option value="custom">Livre · personalizado</option>
               </select>
             </label>
-            <Slider
-              label="Zoom"
-              value={config.video.zoom * 100}
-              min={25}
-              max={400}
-              step={5}
-              suffix="%"
-              onChange={(n) => video({ zoom: n / 100 })}
-            />
-            <label className="edit-control">
-              Alinhamento horizontal
-              <select
-                value={config.video.alignX}
-                onChange={(e) => video({ alignX: Number(e.target.value) })}
-              >
-                <option value={0}>Esquerda</option>
-                <option value={0.5}>Centro</option>
-                <option value={1}>Direita</option>
-              </select>
-            </label>
-            <label className="edit-control">
-              Alinhamento vertical
-              <select
-                value={config.video.alignY}
-                onChange={(e) => video({ alignY: Number(e.target.value) })}
-              >
-                <option value={0}>Topo</option>
-                <option value={0.5}>Centro</option>
-                <option value={1}>Base</option>
-              </select>
-            </label>
-            <Slider
-              label="Deslocamento horizontal"
-              value={config.video.offsetX * 100}
-              min={-50}
-              max={50}
-              suffix="%"
-              onChange={(n) => video({ offsetX: n / 100 })}
-            />
-            <Slider
-              label="Deslocamento vertical"
-              value={config.video.offsetY * 100}
-              min={-50}
-              max={50}
-              suffix="%"
-              onChange={(n) => video({ offsetY: n / 100 })}
-            />
+            <p className="framing-note">
+              {config.video.mode === "contain"
+                ? "Vídeo inteiro, sem cortes. O espaço restante usa o fundo da composição."
+                : config.video.mode === "cover"
+                  ? "Preenche a área. As partes que ultrapassam a moldura serão recortadas."
+                  : "Ajuste a área com as alças ou use precisão. A base de escala e o recorte aparecem abaixo."}
+            </p>
             <button
               className="secondary"
-              onClick={() =>
-                video({ alignX: 0.5, alignY: 0.5, offsetX: 0, offsetY: 0 })
-              }
+              onClick={() => state.change(restoreFraming(config))}
             >
-              Centralizar vídeo
+              Restaurar enquadramento
             </button>
-            <details>
-              <summary>Área do vídeo no canvas</summary>
-              {(["x", "y", "width", "height"] as const).map((key, i) => (
-                <Slider
-                  key={key}
-                  label={
-                    ["Área: X", "Área: Y", "Área: largura", "Área: altura"][i]
-                  }
-                  value={config.video.frame[key] * 100}
-                  min={key === "width" || key === "height" ? 1 : 0}
-                  max={100}
-                  suffix="%"
-                  onChange={(n) =>
-                    video({ frame: { ...config.video.frame, [key]: n / 100 } })
-                  }
-                />
-              ))}
+            <details className="advanced-controls">
+              <summary>Escala e posição avançadas</summary>
+              {config.video.mode === "custom" && (
+                <label className="edit-control">
+                  Base da escala
+                  <select
+                    aria-label="Base da escala"
+                    value={config.video.fit}
+                    onChange={(event) =>
+                      video({
+                        fit: event.target.value as "contain" | "cover",
+                        mode: "custom",
+                      })
+                    }
+                  >
+                    <option value="contain">
+                      Ajustar · preservar imagem inteira
+                    </option>
+                    <option value="cover">Preencher · permitir recorte</option>
+                  </select>
+                </label>
+              )}
+              <Slider
+                label="Zoom"
+                value={config.video.zoom * 100}
+                min={25}
+                max={400}
+                step={5}
+                suffix="%"
+                onChange={(n) => video({ zoom: n / 100 })}
+              />
+              <label className="edit-control">
+                Alinhamento horizontal
+                <select
+                  value={config.video.alignX}
+                  onChange={(e) => video({ alignX: Number(e.target.value) })}
+                >
+                  <option value={0}>Esquerda</option>
+                  <option value={0.5}>Centro</option>
+                  <option value={1}>Direita</option>
+                </select>
+              </label>
+              <label className="edit-control">
+                Alinhamento vertical
+                <select
+                  value={config.video.alignY}
+                  onChange={(e) => video({ alignY: Number(e.target.value) })}
+                >
+                  <option value={0}>Topo</option>
+                  <option value={0.5}>Centro</option>
+                  <option value={1}>Base</option>
+                </select>
+              </label>
+              <Slider
+                label="Deslocamento horizontal"
+                value={config.video.offsetX * 100}
+                min={-50}
+                max={50}
+                suffix="%"
+                onChange={(n) => video({ offsetX: n / 100 })}
+              />
+              <Slider
+                label="Deslocamento vertical"
+                value={config.video.offsetY * 100}
+                min={-50}
+                max={50}
+                suffix="%"
+                onChange={(n) => video({ offsetY: n / 100 })}
+              />
+              <button
+                className="secondary"
+                onClick={() =>
+                  video({ alignX: 0.5, alignY: 0.5, offsetX: 0, offsetY: 0 })
+                }
+              >
+                Centralizar vídeo
+              </button>
+              <details>
+                <summary>Área do vídeo no canvas</summary>
+                {(["x", "y", "width", "height"] as const).map((key, i) => (
+                  <Slider
+                    key={key}
+                    label={
+                      ["Área: X", "Área: Y", "Área: largura", "Área: altura"][i]
+                    }
+                    value={config.video.frame[key] * 100}
+                    min={key === "width" || key === "height" ? 1 : 0}
+                    max={100}
+                    suffix="%"
+                    onChange={(n) =>
+                      video({
+                        frame: { ...config.video.frame, [key]: n / 100 },
+                      })
+                    }
+                  />
+                ))}
+              </details>
             </details>
-          </>
+          </fieldset>
         )}
         {tab === "visual" && (
           <>
@@ -306,25 +320,33 @@ export function Controls({ state }: { state: EditorState }) {
               value={config.background}
               onChange={(background) => update({ background })}
             />
-            <Slider
-              label="Espessura da borda"
-              value={config.video.border.width}
-              min={0}
-              max={40}
-              suffix=" px"
-              onChange={(width) =>
-                video({ border: { ...config.video.border, width } })
-              }
-            />
-            <Color
-              label="Cor da borda"
-              value={config.video.border.color}
-              onChange={(color) =>
-                video({ border: { ...config.video.border, color } })
-              }
-            />
+            <fieldset disabled={config.layers?.locked.includes("@video")}>
+              <legend>Borda do vídeo</legend>
+              <Slider
+                label="Espessura da borda"
+                value={config.video.border.width}
+                min={0}
+                max={40}
+                suffix=" px"
+                onChange={(width) =>
+                  video({ border: { ...config.video.border, width } })
+                }
+              />
+              <Color
+                label="Cor da borda"
+                value={config.video.border.color}
+                onChange={(color) =>
+                  video({ border: { ...config.video.border, color } })
+                }
+              />
+            </fieldset>
             {(["top", "bottom"] as const).map((edge, i) => (
-              <fieldset key={edge}>
+              <fieldset
+                key={edge}
+                disabled={config.layers?.locked.includes(
+                  edge === "top" ? "@top" : "@bottom",
+                )}
+              >
                 <legend>{i === 0 ? "Faixa superior" : "Faixa inferior"}</legend>
                 <label className="toggle-control">
                   <input
@@ -354,7 +376,14 @@ export function Controls({ state }: { state: EditorState }) {
                     update({
                       bands: {
                         ...config.bands,
-                        [edge]: { ...config.bands[edge], height: n / 100 },
+                        [edge]: {
+                          ...config.bands[edge],
+                          height: n / 100,
+                          y:
+                            edge === "bottom"
+                              ? Math.min(config.bands[edge].y ?? 1, 1 - n / 100)
+                              : config.bands[edge].y,
+                        },
                       },
                     })
                   }
@@ -387,7 +416,10 @@ export function Controls({ state }: { state: EditorState }) {
                 (!selected ||
                   !("text" in selected) ||
                   selected.id === layer.id) && (
-                  <fieldset key={layer.id}>
+                  <fieldset
+                    key={layer.id}
+                    disabled={config.layers?.locked.includes(layer.id)}
+                  >
                     <legend>
                       {index === 0 ? "Título superior" : `Texto ${index + 1}`}
                     </legend>
@@ -462,22 +494,25 @@ export function Controls({ state }: { state: EditorState }) {
                       />{" "}
                       Quebra automática
                     </label>
-                    <Slider
-                      label={`Margem interna do texto ${index + 1}`}
-                      value={layer.padding ?? 0}
-                      min={0}
-                      max={80}
-                      suffix=" px"
-                      onChange={(padding) => text(layer.id, { padding })}
-                    />
-                    <Slider
-                      label={`Entrelinhas do texto ${index + 1}`}
-                      value={layer.leading ?? 1.2}
-                      min={1}
-                      max={2}
-                      step={0.05}
-                      onChange={(leading) => text(layer.id, { leading })}
-                    />
+                    <details className="advanced-controls">
+                      <summary>Espaçamento do texto</summary>
+                      <Slider
+                        label={`Margem interna do texto ${index + 1}`}
+                        value={layer.padding ?? 0}
+                        min={0}
+                        max={80}
+                        suffix=" px"
+                        onChange={(padding) => text(layer.id, { padding })}
+                      />
+                      <Slider
+                        label={`Entrelinhas do texto ${index + 1}`}
+                        value={layer.leading ?? 1.2}
+                        min={1}
+                        max={2}
+                        step={0.05}
+                        onChange={(leading) => text(layer.id, { leading })}
+                      />
+                    </details>
                     <Slider
                       label={`Tamanho do texto ${index + 1}`}
                       value={layer.size}
@@ -506,17 +541,22 @@ export function Controls({ state }: { state: EditorState }) {
                         <option value="right">Direita</option>
                       </select>
                     </label>
-                    {(["x", "y", "width", "height"] as const).map((key, i) => (
-                      <Slider
-                        key={key}
-                        label={`Texto ${index + 1}: ${["X", "Y", "largura", "altura"][i]}`}
-                        value={layer[key] * 100}
-                        min={key === "width" || key === "height" ? 1 : 0}
-                        max={100}
-                        suffix="%"
-                        onChange={(n) => text(layer.id, { [key]: n / 100 })}
-                      />
-                    ))}
+                    <details className="advanced-controls">
+                      <summary>Posição e tamanho da caixa</summary>
+                      {(["x", "y", "width", "height"] as const).map(
+                        (key, i) => (
+                          <Slider
+                            key={key}
+                            label={`Texto ${index + 1}: ${["X", "Y", "largura", "altura"][i]}`}
+                            value={layer[key] * 100}
+                            min={key === "width" || key === "height" ? 1 : 0}
+                            max={100}
+                            suffix="%"
+                            onChange={(n) => text(layer.id, { [key]: n / 100 })}
+                          />
+                        ),
+                      )}
+                    </details>
                     <button
                       className="link remove"
                       onClick={() =>
@@ -590,7 +630,10 @@ export function Controls({ state }: { state: EditorState }) {
                 (!selected ||
                   "text" in selected ||
                   selected.id === layer.id) && (
-                  <fieldset key={layer.id}>
+                  <fieldset
+                    key={layer.id}
+                    disabled={config.layers?.locked.includes(layer.id)}
+                  >
                     <legend>Imagem {index + 1}</legend>
                     <p className="asset-name">
                       {state.assets[layer.assetId]?.name ??
@@ -604,15 +647,7 @@ export function Controls({ state }: { state: EditorState }) {
                         min={key === "width" ? 2 : 0}
                         max={100}
                         suffix="%"
-                        onChange={(n) =>
-                          update({
-                            images: config.images.map((image) =>
-                              image.id === layer.id
-                                ? { ...image, [key]: n / 100 }
-                                : image,
-                            ),
-                          })
-                        }
+                        onChange={(n) => image(layer.id, { [key]: n / 100 })}
                       />
                     ))}
                     <button
@@ -632,7 +667,7 @@ export function Controls({ state }: { state: EditorState }) {
             )}
           </>
         )}
-      </div>
+      </fieldset>
     </section>
   );
 }

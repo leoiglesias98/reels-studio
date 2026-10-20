@@ -1,5 +1,6 @@
 import {
   defaultComposition,
+  reconcileLayers,
   serializeComposition,
   validateComposition,
 } from "./model";
@@ -29,7 +30,7 @@ export function commit(history: History, document: EditorDocument): History {
   };
 }
 export function edit(history: History, draft: Composition): History {
-  const checked = validateComposition(draft);
+  const checked = validateComposition(reconcileLayers(draft));
   if (
     serializeComposition(checked) ===
     serializeComposition(history.current.draft)

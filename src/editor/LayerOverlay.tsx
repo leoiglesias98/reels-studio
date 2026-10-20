@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
 import type { PointerEvent } from "react";
 import type { Artwork, Composition } from "./model";
-import { layerBox, replaceLayer, transformLayer } from "./manipulation";
-import type { Layer } from "./manipulation";
+import { elements, removeElement, transformElement } from "./elements";
+import type { Element } from "./elements";
 export function LayerOverlay({
   config,
   assets,
@@ -25,7 +25,7 @@ export function LayerOverlay({
     y: number;
     width: number;
     height: number;
-    layer: Layer;
+    layer: Element;
     resize: boolean;
     base: Composition;
     next: Composition;
@@ -34,13 +34,14 @@ export function LayerOverlay({
   useEffect(() => () => cancelAnimationFrame(animation.current), []);
   function start(
     e: PointerEvent<HTMLButtonElement>,
-    layer: Layer,
+    layer: Element,
     resize: boolean,
   ) {
     if (e.button !== 0) return;
     e.preventDefault();
     e.stopPropagation();
     select(layer.id);
+    if (config.layers?.locked.includes(layer.id)) return;
     const bounds = root.current!.getBoundingClientRect();
     gesture.current = {
       id: e.pointerId,
@@ -59,15 +60,14 @@ export function LayerOverlay({
   function move(e: PointerEvent<HTMLButtonElement>) {
     const g = gesture.current;
     if (!g || g.id !== e.pointerId) return;
-    const layer = transformLayer(
+    g.next = transformElement(
+      g.base,
       g.layer,
-      layerBox(g.layer, g.base, assets),
       (e.clientX - g.x) / g.width,
       (e.clientY - g.y) / g.height,
       g.resize,
       !e.altKey,
     );
-    g.next = replaceLayer(g.base, layer);
     if (!animation.current)
       animation.current = requestAnimationFrame(() => {
         animation.current = 0;
@@ -87,69 +87,71 @@ export function LayerOverlay({
   }
   return (
     <div ref={root} className="manipulation" aria-label="Camadas interativas">
-      {[...config.texts, ...config.images].map((layer, index) => {
-        const box = layerBox(layer, config, assets),
-          active = selected === layer.id;
-        const name =
-          "text" in layer
-            ? `texto ${config.texts.indexOf(layer) + 1}`
-            : `imagem ${config.images.indexOf(layer) + 1}`;
-        const handlers = {
-          onPointerMove: move,
-          onPointerUp: (e: PointerEvent<HTMLButtonElement>) => finish(e),
-          onPointerCancel: (e: PointerEvent<HTMLButtonElement>) =>
-            finish(e, true),
-          onLostPointerCapture: (e: PointerEvent<HTMLButtonElement>) =>
-            finish(e, true),
-        };
-        return (
-          <div
-            className={`layer-box ${active ? "selected" : ""}`}
-            key={layer.id}
-            style={{
-              left: `${box.x * 100}%`,
-              top: `${box.y * 100}%`,
-              width: `${box.width * 100}%`,
-              height: `${box.height * 100}%`,
-              zIndex: index + 1,
-            }}
-          >
-            <button
-              className="layer-hit"
-              aria-label={`Mover ${name}`}
-              aria-pressed={active}
-              onFocus={() => select(layer.id)}
-              onPointerDown={(e) => start(e, layer, false)}
-              {...handlers}
-              onKeyDown={(e) => {
-                if (e.key === "Delete" || e.key === "Backspace") {
-                  e.preventDefault();
-                  commit({
-                    ...config,
-                    texts: config.texts.filter((t) => t.id !== layer.id),
-                    images: config.images.filter((i) => i.id !== layer.id),
-                  });
-                  return;
-                }
-                if (e.key === "Escape") {
-                  gesture.current = null;
-                  transient(null);
-                  return;
-                }
-                if (
-                  !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(
-                    e.key,
+      {elements(config, assets)
+        .filter((e) => !config.layers?.hidden.includes(e.id))
+        .map((layer, index) => {
+          const box = layer.box,
+            active = selected === layer.id;
+          const name =
+            layer.kind === "video"
+              ? "vídeo principal"
+              : layer.name.toLocaleLowerCase();
+          const locked = config.layers?.locked.includes(layer.id);
+          const handlers = {
+            onPointerMove: move,
+            onPointerUp: (e: PointerEvent<HTMLButtonElement>) => finish(e),
+            onPointerCancel: (e: PointerEvent<HTMLButtonElement>) =>
+              finish(e, true),
+            onLostPointerCapture: (e: PointerEvent<HTMLButtonElement>) =>
+              finish(e, true),
+          };
+          return (
+            <div
+              className={`layer-box ${active ? "selected" : ""} ${locked ? "locked" : ""}`}
+              key={layer.id}
+              style={{
+                left: `${box.x * 100}%`,
+                top: `${box.y * 100}%`,
+                width: `${box.width * 100}%`,
+                height: `${box.height * 100}%`,
+                zIndex: index + 1,
+              }}
+            >
+              <button
+                className="layer-hit"
+                aria-label={`Mover ${name}`}
+                aria-pressed={active}
+                onFocus={() => select(layer.id)}
+                onPointerDown={(e) => start(e, layer, false)}
+                {...handlers}
+                onKeyDown={(e) => {
+                  if (e.key === "Delete" || e.key === "Backspace") {
+                    e.preventDefault();
+                    commit(removeElement(config, layer.id));
+                    return;
+                  }
+                  if (e.key === "Escape") {
+                    cancelAnimationFrame(animation.current);
+                    animation.current = 0;
+                    gesture.current = null;
+                    transient(null);
+                    return;
+                  }
+                  if (
+                    ![
+                      "ArrowLeft",
+                      "ArrowRight",
+                      "ArrowUp",
+                      "ArrowDown",
+                    ].includes(e.key)
                   )
-                )
-                  return;
-                e.preventDefault();
-                const step = e.shiftKey ? 10 : 1;
-                commit(
-                  replaceLayer(
-                    config,
-                    transformLayer(
+                    return;
+                  e.preventDefault();
+                  const step = e.shiftKey ? 10 : 1;
+                  commit(
+                    transformElement(
+                      config,
                       layer,
-                      box,
                       (e.key === "ArrowLeft"
                         ? -step
                         : e.key === "ArrowRight"
@@ -163,34 +165,31 @@ export function LayerOverlay({
                       false,
                       false,
                     ),
-                  ),
-                );
-              }}
-            />
-            {active && (
-              <button
-                className="layer-resize"
-                aria-label={`Redimensionar ${name}`}
-                onPointerDown={(e) => start(e, layer, true)}
-                {...handlers}
-                onKeyDown={(e) => {
-                  if (
-                    ![
-                      "ArrowLeft",
-                      "ArrowRight",
-                      "ArrowUp",
-                      "ArrowDown",
-                    ].includes(e.key)
-                  )
-                    return;
-                  e.preventDefault();
-                  const n = e.shiftKey ? 10 : 1;
-                  commit(
-                    replaceLayer(
-                      config,
-                      transformLayer(
+                  );
+                }}
+              />
+              {active && !locked && (
+                <button
+                  className="layer-resize"
+                  aria-label={`Redimensionar ${name}`}
+                  onPointerDown={(e) => start(e, layer, true)}
+                  {...handlers}
+                  onKeyDown={(e) => {
+                    if (
+                      ![
+                        "ArrowLeft",
+                        "ArrowRight",
+                        "ArrowUp",
+                        "ArrowDown",
+                      ].includes(e.key)
+                    )
+                      return;
+                    e.preventDefault();
+                    const n = e.shiftKey ? 10 : 1;
+                    commit(
+                      transformElement(
+                        config,
                         layer,
-                        box,
                         (e.key === "ArrowLeft"
                           ? -n
                           : e.key === "ArrowRight"
@@ -202,15 +201,15 @@ export function LayerOverlay({
                             ? n
                             : 0) / config.canvas.height,
                         true,
+                        false,
                       ),
-                    ),
-                  );
-                }}
-              />
-            )}
-          </div>
-        );
-      })}
+                    );
+                  }}
+                />
+              )}
+            </div>
+          );
+        })}
       {selected && (
         <>
           <span className="snap-axis horizontal" />

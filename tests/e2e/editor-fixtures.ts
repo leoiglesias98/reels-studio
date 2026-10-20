@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Page } from "@playwright/test";
-export function syntheticFiles() {
+export function syntheticFiles(extraShapes = false) {
   const dir = mkdtempSync(join(tmpdir(), "reels-editor-synthetic-"));
   const make = (name: string, size: string) => {
     const png = join(dir, `${name}.png`);
@@ -46,6 +46,8 @@ export function syntheticFiles() {
   };
   const landscape = make("landscape", "160x90");
   const portrait = make("portrait", "90x160");
+  const square = extraShapes ? make("square", "128x128") : undefined;
+  const unusual = extraShapes ? make("unusual", "208x64") : undefined;
   const logo = join(dir, "logo.png");
   execFileSync("ffmpeg", [
     "-v",
@@ -65,6 +67,8 @@ export function syntheticFiles() {
     dir,
     landscape,
     portrait,
+    square,
+    unusual,
     logo,
     cleanup: () => rmSync(dir, { recursive: true, force: true }),
   };
@@ -109,6 +113,10 @@ export async function mockEditorDesktop(
     }),
   );
   await page.addInitScript(() => {
+    // Match the event plugin cleanup contract too (StrictMode / component disposal).
+    Object.defineProperty(window, "__TAURI_EVENT_PLUGIN_INTERNALS__", {
+      value: { unregisterListener: () => {} },
+    });
     Object.defineProperty(window, "isTauri", { value: true });
     Object.defineProperty(window, "__TAURI_INTERNALS__", {
       value: {

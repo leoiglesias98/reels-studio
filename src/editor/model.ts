@@ -21,13 +21,28 @@ export type ImageLayer = {
   width: number;
   opacity: number;
 };
+export type LayerState = {
+  order: string[];
+  locked: string[];
+  hidden: string[];
+};
+export type Band = {
+  enabled: boolean;
+  height: number;
+  color: string;
+  x?: number;
+  y?: number;
+  width?: number;
+};
 export type Composition = {
-  version: 2;
+  version: 2 | 3;
+  layers?: LayerState;
   canvas: { width: number; height: number };
   background: string;
   video: {
     frame: Rect;
     fit: "contain" | "cover";
+    mode?: "contain" | "cover" | "custom";
     zoom: number;
     alignX: number;
     alignY: number;
@@ -36,8 +51,8 @@ export type Composition = {
     border: { width: number; color: string };
   };
   bands: {
-    top: { enabled: boolean; height: number; color: string };
-    bottom: { enabled: boolean; height: number; color: string };
+    top: Band;
+    bottom: Band;
   };
   texts: TextLayer[];
   images: ImageLayer[];
@@ -67,12 +82,18 @@ export const FONT_FILES: Record<FontKey, string> = {
 };
 export function defaultComposition(): Composition {
   return {
-    version: 2,
+    version: 3,
+    layers: {
+      order: ["@top", "@bottom", "@video", "title"],
+      locked: [],
+      hidden: [],
+    },
     canvas: { width: 1080, height: 1920 },
     background: "#111827",
     video: {
       frame: { x: 0.04, y: 0.21, width: 0.92, height: 0.58 },
       fit: "contain",
+      mode: "contain",
       zoom: 1,
       alignX: 0.5,
       alignY: 0.5,
@@ -81,8 +102,22 @@ export function defaultComposition(): Composition {
       border: { width: 0, color: "#b7c5ff" },
     },
     bands: {
-      top: { enabled: false, height: 0.18, color: "#28334d" },
-      bottom: { enabled: false, height: 0.16, color: "#28334d" },
+      top: {
+        enabled: false,
+        height: 0.18,
+        color: "#28334d",
+        x: 0,
+        y: 0,
+        width: 1,
+      },
+      bottom: {
+        enabled: false,
+        height: 0.16,
+        color: "#28334d",
+        x: 0,
+        y: 0.84,
+        width: 1,
+      },
     },
     texts: [
       {
@@ -138,19 +173,47 @@ function choice<T extends string>(v: unknown, options: readonly T[]): T {
   if (!options.includes(v as T)) throw new Error("Opção de edição inválida.");
   return v as T;
 }
-function band(v: unknown) {
+function band(v: unknown, edge: "top" | "bottom") {
   const b = object(v);
   if (typeof b.enabled !== "boolean") throw new Error("Faixa inválida.");
   return {
     enabled: b.enabled,
     height: num(b.height, 0, 0.4),
     color: color(b.color),
+    x: num(b.x ?? 0, 0, 1),
+    y: num(b.y ?? (edge === "top" ? 0 : 1 - num(b.height, 0, 0.4)), 0, 1),
+    width: num(b.width ?? 1, 0.01, 1),
+  };
+}
+export function layerKeys(c: Pick<Composition, "texts" | "images">): string[] {
+  return [
+    "@top",
+    "@bottom",
+    "@video",
+    ...c.texts.map((t) => t.id),
+    ...c.images.map((i) => i.id),
+  ];
+}
+/** UI edits reconcile additions/removals before strict validation; stored data never drops unknown keys. */
+export function reconcileLayers(c: Composition): Composition {
+  const keys = layerKeys(c),
+    old = c.layers;
+  return {
+    ...c,
+    layers: {
+      order: [
+        ...(old?.order ?? []).filter((k) => keys.includes(k)),
+        ...keys.filter((k) => !old?.order.includes(k)),
+      ],
+      locked: (old?.locked ?? []).filter((k) => keys.includes(k)),
+      hidden: (old?.hidden ?? []).filter((k) => keys.includes(k)),
+    },
   };
 }
 /** Rebuilds clean data and rejects non-finite/out-of-range values before painting or applying. */
 export function validateComposition(input: unknown): Composition {
   const c = object(input);
-  if (c.version !== 1 && c.version !== 2)
+  if (c.version !== 1 && c.version !== 2 && c.version !== 3)
     throw new Error("Versão de composição não suportada.");
   const canvas = object(c.canvas);
   const width = num(canvas.width, 256, 4096);
@@ -226,13 +289,54 @@ export function validateComposition(input: unknown): Composition {
   const ids = [...texts, ...images].map((layer) => layer.id);
   if (new Set(ids).size !== ids.length)
     throw new Error("IDs de camada repetidos.");
+  const keys = layerKeys({ texts, images });
+  const rawLayers =
+    c.version === 3 && c.layers !== undefined
+      ? object(c.layers)
+      : { order: keys, locked: [], hidden: [] };
+  function checkedKeys(value: unknown, complete: boolean): string[] {
+    if (
+      !Array.isArray(value) ||
+      value.some((k) => typeof k !== "string" || !keys.includes(k)) ||
+      new Set(value).size !== value.length ||
+      (complete && value.length !== keys.length)
+    )
+      throw new Error("Ordem ou estado de camadas inválido.");
+    return value as string[];
+  }
+  const layers = {
+    order: checkedKeys(rawLayers.order, true),
+    locked: checkedKeys(rawLayers.locked, false),
+    hidden: checkedKeys(rawLayers.hidden, false),
+  };
+  const frame = rect(v.frame);
+  const fit = choice(v.fit, ["contain", "cover"] as const);
+  const canonical =
+    v.zoom === 1 &&
+    v.offsetX === 0 &&
+    v.offsetY === 0 &&
+    frame.x + frame.width <= 1.000000001 &&
+    frame.y + frame.height <= 1.000000001;
+  const requestedMode =
+    c.version === 3 && v.mode !== undefined
+      ? choice(v.mode, ["contain", "cover", "custom"] as const)
+      : canonical
+        ? fit
+        : "custom";
+  // Legacy advanced edits remain valid, visibly identified as Custom instead of promising no crop.
+  const mode =
+    requestedMode !== "custom" && (!canonical || requestedMode !== fit)
+      ? "custom"
+      : requestedMode;
   return {
-    version: 2,
+    version: 3,
+    layers,
     canvas: { width, height },
     background: color(c.background),
     video: {
-      frame: rect(v.frame),
-      fit: choice(v.fit, ["contain", "cover"]),
+      frame,
+      fit,
+      mode,
       zoom: num(v.zoom, 0.25, 4),
       alignX: num(v.alignX, 0, 1),
       alignY: num(v.alignY, 0, 1),
@@ -240,7 +344,10 @@ export function validateComposition(input: unknown): Composition {
       offsetY: num(v.offsetY, -0.5, 0.5),
       border: { width: num(border.width, 0, 40), color: color(border.color) },
     },
-    bands: { top: band(bands.top), bottom: band(bands.bottom) },
+    bands: {
+      top: band(bands.top, "top"),
+      bottom: band(bands.bottom, "bottom"),
+    },
     texts,
     images,
   };

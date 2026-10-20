@@ -154,6 +154,10 @@ export function Editor({
           <button className="link" onClick={onLibrary}>
             Abrir Biblioteca →
           </button>
+          <p className="batch-scope">
+            O estilo em edição é comum ao lote. Trocar o vídeo muda a prévia;
+            Aplicar confirma nos selecionados.
+          </p>
           <div className="batch-selection">
             <button className="link" onClick={state.selectAll}>
               Selecionar analisados

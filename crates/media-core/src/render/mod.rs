@@ -94,7 +94,11 @@ pub fn geometry(body: &Value, aspect: f64) -> Result<Geometry, String> {
         visible: Rect {
             x,
             y,
-            width: (right - x).max(0),
+            width: if composition::hidden(body, "@video") {
+                0
+            } else {
+                (right - x).max(0)
+            },
             height: (bottom - y).max(0),
         },
     })
