@@ -13,7 +13,7 @@ Main atualizada e conferida: `1678c148b3971c01ea4ec7c57e766cb0b148ba27`, com Mis
 | Missão extra — harness | Integrada na main d30b614, preservando a Missão 3 | [Relatório e retomada desta missão](HARNESS_OPTIMIZATION_REPORT.md) |
 | Missão 4 — fila/exportação | Integrada, main dc2abde; [PR #7](https://github.com/leoiglesias98/reels-studio/pull/7) | [Contrato](EXPORT.md), [relatório histórico](MISSION_4_REPORT.md). Proprietário confirmou teste real Windows (importação/editor/modelos/MP4) no pedido M5; não é validação GUI deste agente |
 | Primeiro teste Windows | Integrado por squash no PR #8, main 1678c14 | [Guia](WINDOWS_TEST_GUIDE.md), [build, CI e retomada](WINDOWS_TEST_BUILD_REPORT.md); não é a Missão 5 |
-| Missão 5 — editor direto/texto/fila | Implementada nesta branch; atualização com main 1678c14 em validação; [PR #9](https://github.com/leoiglesias98/reels-studio/pull/9) aberto | [Relatório e retomada](MISSION_5_REPORT.md); Composition v2, compatibilidade v1 e cancelamento do lote. Não integrada; pacote privado e pendências manuais no relatório |
+| Missão 5 — editor direto/texto/fila | Implementada nesta branch, atualizada com main 1678c14; CI da integração a5041f4 com os quatro jobs e pacote Windows aprovados; [PR #9](https://github.com/leoiglesias98/reels-studio/pull/9) aberto | [Relatório e retomada](MISSION_5_REPORT.md); Composition v2, compatibilidade v1 e cancelamento do lote. Não integrada; pacote privado e pendências manuais no relatório |
 
 ## Retomada de tarefas
 

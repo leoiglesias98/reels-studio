@@ -6,8 +6,8 @@ Atualização solicitada em 2026-10-20: o PR #8 foi integrado por squash à main
 `1678c148b3971c01ea4ec7c57e766cb0b148ba27`. A branch existente da Missão 5
 incorpora essa main; o PR #9 continua aberto e não é integrado automaticamente.
 [Relatório desta resolução](#resolução-dos-conflitos-do-pr-9-com-main-1678c14)
-contém conflitos, preservação, testes e ponto de retomada. As seções anteriores
-a essa atualização conservam seus SHAs/resultados históricos.
+contém conflitos, preservação, testes e ponto de retomada. As seções da entrega original
+conservam seus SHAs/resultados históricos.
 
 ## Base e escopo original
 
@@ -376,8 +376,8 @@ ignorado, verificam:
   conferir SHA/manifesto, evitando baixar o pacote da main M4 com o mesmo nome.
   Dependências oficiais, verificações e instruções de SmartScreen permanecem.
 
-O novo pacote será compilado pelo workflow privado a partir do commit desta
-integração. A prova de inclusão M5 combina árvore de fontes preservada, checkout
+O novo pacote foi compilado pelo workflow privado a partir do commit desta
+integração, `a5041f4800e44e2747d9e7c244a9ce442bc21bff`. A prova de inclusão M5 combina árvore de fontes preservada, checkout
 real do commit, build de frontend/host, testes comportamentais dos mesmos fontes
 e manifesto com SHA. Não é uma declaração de abertura interativa WebView2.
 Sem release pública, alteração de privacidade, binários FFmpeg, vídeos pessoais,
@@ -402,9 +402,59 @@ Executadas em 2026-10-20 sobre a integração resolvida, antes do commit:
 
 Não houve falhas nos testes executáveis neste host. Não foi executada GUI
 WebView2, teste no hardware do proprietário ou build Tauri Linux (GTK/WebKit).
-CI Windows e novo pacote ainda pendentes de push; não são declarados aprovados.
-Os resultados serão registrados nesta seção e no PR #9 após a execução real.
+### CI real da integração e entrega Windows
 
-Próxima ação: registrar commit de integração, fazer push na mesma branch,
-conferir os quatro jobs CI e pacote do SHA correto, verificar ausência de
-conflitos no GitHub. Não fazer merge do PR #9, não iniciar Missão 6.
+Commit de integração publicado: **`a5041f4800e44e2747d9e7c244a9ce442bc21bff`**,
+com pais 5075966 (Missão 5) e 1678c14 (main/PR #8). A consulta ao PR #9 depois
+do push confirmou base 1678c14, `mergeable=true`, aberto e `merged=false`.
+
+[Foundation checks 39458908154](https://github.com/leoiglesias98/reels-studio/actions/runs/39458908154),
+evento pull_request, SHA a5041f4, **concluído com sucesso nos quatro jobs**:
+
+| Job | Resultado confirmado |
+| --- | --- |
+| frontend | Aprovado: harness, distribuição aplicável Linux, lint, 59 React, TypeScript/Vite e 24 Playwright/equivalência |
+| media-core | Aprovado: formatação e Rust Linux/SQLite/FFmpeg reais |
+| security | Aprovado: npm audit/Gitleaks; cargo-audit mantém 1/6 avisos conhecidos, sem supressão |
+| desktop-check | Aprovado: Rust Windows, build Tauri locked e MP4 sintético real 1080×1920 H.264/AAC, 2,000 s, com decodificação integral |
+
+O run push 39458901007 foi cancelado automaticamente por concurrency quando
+começou o run pull_request; não é falha de teste. Nenhum teste foi retirado,
+relaxado ou desabilitado para aprovar esta integração.
+
+[Windows private test package 39458900908](https://github.com/leoiglesias98/reels-studio/actions/runs/39458900908)
+aprovado, mesmo SHA **a5041f4**: **7/7 testes** de distribuição no Windows,
+PE AMD64 GUI/allowlist de DLLs, licenças, manifesto e **494 arquivos do ZIP**
+conferidos por hash após reabertura do arquivo.
+
+- [Artifact privado reels-studio-windows-x64-test](https://github.com/leoiglesias98/reels-studio/actions/runs/39458900908/artifacts/12282640449),
+  ID 12282640449, **7.994.479 bytes**, retenção 7 dias, expiração informada pelo
+  GitHub: **2026-10-27 16:40:51 UTC**.
+- SHA-256 do ZIP interno `ReelsStudio-Windows-x64-test.zip`:
+  `4b8776e0f7fed82bab94efa05c6021e471d255d14b2193f553b21cedeae65c30`.
+- SHA-256 do executável `Reels Studio.exe`:
+  `a32a983ebd49471a47b02a76e020b4a1362a265d024d9867ad9796e720052e38`.
+- Digest do envelope artifact (diferente do ZIP interno):
+  `0e2750b13054a154af653399961d701a3d93f22f8c113acaefde971b4bb6ef9b`.
+
+A API e o manifesto do empacotador identificam o SHA da integração; fontes,
+assets/fonts e host são os da Missão 5 preservada. O pacote incorpora suas
+funcionalidades, sem depender do pacote histórico e8cce72. Este registro e o
+roadmap são finalizados em commit **somente documental** depois desse build:
+não mudam produto, workflow, scripts, dependências ou pacote a5041f4. O CI do
+HEAD documental será novamente conferido e seu link final registrado no PR #9.
+Isso evita confundir o SHA do manifesto com o SHA de uma atualização do relatório.
+
+### Arquivos e retomada desta resolução
+
+Os três conflitos foram resolvidos conservando as versões mais recentes da
+Missão 5. O diff da integração contra 5075966 altera somente:
+`docs/ARCHITECTURE.md`, `docs/DECISIONS.md`, `docs/MISSION_5_REPORT.md`,
+`docs/ROADMAP.md` e `docs/WINDOWS_TEST_GUIDE.md`. O commit final de evidência
+altera somente relatório e roadmap; nenhum arquivo privado/build/banco foi
+adicionado. Os arquivos de produto e distribuição herdados continuam versionados.
+
+Próxima ação: revisão do PR #9 e teste interativo do proprietário pelo guia
+Windows. Confirmar drag/resize, fontes/quebra, modelos/restauração e Cancelar
+tudo com mídia própria local. Abertura WebView2/desempenho no i5/HDD não foram
+executados pelo agente. Não fazer merge automático, não iniciar Missão 6.
