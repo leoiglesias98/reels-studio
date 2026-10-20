@@ -1,6 +1,15 @@
 # Missão 5 — editor direto e texto previsível
 
-## Base e escopo
+## Estado atual após a integração do PR #8
+
+Atualização solicitada em 2026-10-20: o PR #8 foi integrado por squash à main
+`1678c148b3971c01ea4ec7c57e766cb0b148ba27`. A branch existente da Missão 5
+incorpora essa main; o PR #9 continua aberto e não é integrado automaticamente.
+[Relatório desta resolução](#resolução-dos-conflitos-do-pr-9-com-main-1678c14)
+contém conflitos, preservação, testes e ponto de retomada. As seções anteriores
+a essa atualização conservam seus SHAs/resultados históricos.
+
+## Base e escopo original
 
 Main conferida por fetch: `dc2abde1d1d3fa3b50ebf52eb6783fdc99f4e77a`.
 Branch: `codex/missao-5-editor-fluido`, iniciada em `d9b4b47` para preservar
@@ -220,7 +229,7 @@ falha antes e aprovação depois. Não há alteração de schema, dependência o
 FFmpeg nessa correção. Windows e pacote foram confirmados na execução do código e8cce72 registrada abaixo.
 
 
-## Entrega publicada e resultados CI do código
+## Entrega original publicada e resultados CI do código (histórico)
 
 [PR #9 para main](https://github.com/leoiglesias98/reels-studio/pull/9), aberto,
 sem merge/auto-merge. Commits de produto: 1013f08 + e8cce72. O PR #8 continua
@@ -324,3 +333,78 @@ tests/e2e/export-equivalence.spec.ts
 tests/e2e/mission5.spec.ts
 tests/e2e/presets.spec.ts
 ```
+
+
+## Resolução dos conflitos do PR #9 com main 1678c14
+
+### Base e conflitos reais
+
+Branch existente `codex/missao-5-editor-fluido`, HEAD inicial `5075966`, checkout
+limpo. Fetch confirmou main `1678c148b3971c01ea4ec7c57e766cb0b148ba27` e API confirmou
+PR #8 merged=true nesse commit; PR #9 aberto, mergeable=false/dirty.
+Main foi incorporada localmente à branch com `git merge --no-commit --no-ff
+origin/main`; isso não integra o PR #9 à main.
+
+A árvore completa da main 1678c14 é **idêntica** à árvore d9b4b47, já ancestral da
+Missão 5. O squash mudou a ancestralidade: Git usou dc2abde como merge-base e
+reencontrou alterações já presentes. Os conflitos foram reproduzidos e resolvidos:
+
+| Arquivo | Conflito | Resolução |
+| --- | --- | --- |
+| .github/workflows/windows-test-package.yml | add/add; lista de branches | Mantida a versão da Missão 5, incluindo ambas as branches de teste. Preservados build Tauri, checkout, PE/ZIP/manifesto/licenças, Actions fixadas, contents read, guard de repositório privado e retenção de 7 dias |
+| docs/ROADMAP.md | estado antigo vs Missão 5 | Preservado o estado da Missão 5 e relato atribuído ao proprietário; atualizado PR #8 integrado/main 1678c14. Sem regressão para “Missão 5 não iniciada” |
+| scripts/repository-checks.mjs | formatação do laço de workflows | Mantida a versão M5: todos os workflows continuam auditados; guard de módulos ambíguos Windows preservado. Nenhuma regra de segurança removida |
+
+Após resolver e antes de atualizar documentação, `git diff HEAD` e
+`git diff --cached HEAD` ficaram vazios: o conteúdo resultante era integralmente
+igual ao HEAD inicial 5075966. A integração é de ancestralidade e memória, não
+uma reimplementação do produto.
+
+### Preservação e pacote Windows
+
+Comparações byte a byte contra a main e contra 5075966, registradas em work/
+ignorado, verificam:
+
+- Scripts/launcher/licenças de distribuição e relatório histórico Windows idênticos
+  à main, incluindo download FFmpeg verificado, PE x64, VCRuntime estático,
+  WebView2 externo, allowlist/manifesto/hashes e ZIP validado.
+- Workflow Foundation, capabilities/permissões/CSP/configuração Tauri preservados.
+- Todo `src`, `crates`, `src-tauri`, `public`, testes e manifests/lockfiles do produto
+  idênticos a 5075966: arraste, resize, wrap, fontes, controles, Cancelar tudo,
+  SQLite/presets/recursos/restauração e correção QueueLock preservados.
+- Guia Windows ganha somente instrução para escolher a execução da branch M5 e
+  conferir SHA/manifesto, evitando baixar o pacote da main M4 com o mesmo nome.
+  Dependências oficiais, verificações e instruções de SmartScreen permanecem.
+
+O novo pacote será compilado pelo workflow privado a partir do commit desta
+integração. A prova de inclusão M5 combina árvore de fontes preservada, checkout
+real do commit, build de frontend/host, testes comportamentais dos mesmos fontes
+e manifesto com SHA. Não é uma declaração de abertura interativa WebView2.
+Sem release pública, alteração de privacidade, binários FFmpeg, vídeos pessoais,
+bancos, credenciais, logs ou traces adicionados ao Git/pacote.
+
+### Verificações desta atualização
+
+Executadas em 2026-10-20 sobre a integração resolvida, antes do commit:
+
+| Comando / verificação | Resultado real |
+| --- | --- |
+| `npm run qa` | Aprovado; todos os 11 passos |
+| Harness / testes do runner | Aprovado; 13 testes |
+| Distribuição no Linux | 5 aprovados; 2 específicos de Windows não aplicáveis neste host |
+| ESLint / TypeScript / Vite | Aprovados |
+| React/Vitest | 59 testes, 9 arquivos, aprovados |
+| Rust core + SQLite/FFmpeg reais | 41 testes aprovados (22 unitários, 15 exportação/fila, 4 mídia); nenhum ignorado |
+| Playwright | 24 aprovados, incluindo editor/modelos/fila e equivalência com render Rust/FFmpeg sintético |
+| `npm run qa -- --suite security` | Aprovado: npm audit sem vulnerabilidades, Gitleaks sem achados; cargo-audit exit 0 com 1 aviso core / 6 host, já documentados em SECURITY.md e não suprimidos |
+| `npm run qa -- --suite desktop` local | **Bloqueado**, exit 1 esperado: host Linux, perfil exige Windows/CI. Não é falha de produto nem aprovação de desktop |
+| Preservação por hashes / `git diff --check` | Aprovados: 99 arquivos do produto, 11 de distribuição, workflow Foundation e 4 capabilities/permissões idênticos às referências |
+
+Não houve falhas nos testes executáveis neste host. Não foi executada GUI
+WebView2, teste no hardware do proprietário ou build Tauri Linux (GTK/WebKit).
+CI Windows e novo pacote ainda pendentes de push; não são declarados aprovados.
+Os resultados serão registrados nesta seção e no PR #9 após a execução real.
+
+Próxima ação: registrar commit de integração, fazer push na mesma branch,
+conferir os quatro jobs CI e pacote do SHA correto, verificar ausência de
+conflitos no GitHub. Não fazer merge do PR #9, não iniciar Missão 6.

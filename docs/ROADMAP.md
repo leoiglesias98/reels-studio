@@ -2,7 +2,7 @@
 
 ## Estado verificado
 
-Main sincronizada para o teste Windows: `dc2abde1d1d3fa3b50ebf52eb6783fdc99f4e77a`, com Missões 0–4 e harness integrados. Revisão em 2026-10-19. PR #8 de distribuição permanece aberto na consulta inicial da Missão 5. A branch `codex/missao-5-editor-fluido` parte de d9b4b47 (contém main e preserva PR #8), sem merge automático; confira Git/PR antes de retomar.
+Main atualizada e conferida: `1678c148b3971c01ea4ec7c57e766cb0b148ba27`, com Missões 0–4, harness e distribuição Windows do [PR #8](https://github.com/leoiglesias98/reels-studio/pull/8) integrados. Revisão em 2026-10-20. A branch `codex/missao-5-editor-fluido` incorpora essa main para resolver os conflitos do PR #9, preservando a Missão 5. Main e PR #9 continuam distintos: a Missão 5 ainda aguarda revisão e não foi integrada automaticamente.
 
 | Trabalho | Estado observado | Evidência / próximo passo |
 | --- | --- | --- |
@@ -12,8 +12,8 @@ Main sincronizada para o teste Windows: `dc2abde1d1d3fa3b50ebf52eb6783fdc99f4e77
 | Missão 3 — modelos/SQLite | Integrada | [PR #5](https://github.com/leoiglesias98/reels-studio/pull/5), main e3dcad2; [relatório](MISSION_3_REPORT.md) e [persistência/recuperação](PERSISTENCE.md). CRUD/busca de modelos, PNG/JPEG incorporados, SQLite versionado/transacional e restauração da sessão preservados |
 | Missão extra — harness | Integrada na main d30b614, preservando a Missão 3 | [Relatório e retomada desta missão](HARNESS_OPTIMIZATION_REPORT.md) |
 | Missão 4 — fila/exportação | Integrada, main dc2abde; [PR #7](https://github.com/leoiglesias98/reels-studio/pull/7) | [Contrato](EXPORT.md), [relatório histórico](MISSION_4_REPORT.md). Proprietário confirmou teste real Windows (importação/editor/modelos/MP4) no pedido M5; não é validação GUI deste agente |
-| Primeiro teste Windows | Preparação em branch/PR de distribuição | [Guia](WINDOWS_TEST_GUIDE.md), [build, CI e retomada](WINDOWS_TEST_BUILD_REPORT.md); não é a Missão 5 |
-| Missão 5 — editor direto/texto/fila | Implementada nesta branch, CI do código e8cce72 aprovado; [PR #9](https://github.com/leoiglesias98/reels-studio/pull/9) aberto | [Relatório e retomada](MISSION_5_REPORT.md); Composition v2, compatibilidade v1 e cancelamento do lote. Não integrada; pacote privado e pendências manuais no relatório |
+| Primeiro teste Windows | Integrado por squash no PR #8, main 1678c14 | [Guia](WINDOWS_TEST_GUIDE.md), [build, CI e retomada](WINDOWS_TEST_BUILD_REPORT.md); não é a Missão 5 |
+| Missão 5 — editor direto/texto/fila | Implementada nesta branch; atualização com main 1678c14 em validação; [PR #9](https://github.com/leoiglesias98/reels-studio/pull/9) aberto | [Relatório e retomada](MISSION_5_REPORT.md); Composition v2, compatibilidade v1 e cancelamento do lote. Não integrada; pacote privado e pendências manuais no relatório |
 
 ## Retomada de tarefas
 

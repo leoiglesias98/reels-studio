@@ -2,7 +2,7 @@
 
 ## Leitura inicial
 
-Estado da main observada: Missões 0–4 e harness integrados, main dc2abde (2026-10-19). Preparação de teste Windows isolada em branch de distribuição; [estado de integração](ROADMAP.md) distingue branch e main.
+Estado da main observada: Missões 0–4, harness e distribuição Windows integrados, main 1678c14 (2026-10-20, PR #8). A Missão 5 permanece na branch codex/missao-5-editor-fluido / PR #9, atualizada com essa main; [estado de integração](ROADMAP.md) distingue branch e main.
 
 | Responsabilidade | Entrada / contrato | Abra sob demanda |
 | --- | --- | --- |

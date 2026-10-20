@@ -57,3 +57,5 @@
 - Cancelar tudo é transação de pendentes + sinalização do worker sob lock store→current. Publicação é preservada; running só confirma cancelamento após encerrar, com a mesma limpeza segura da Missão 4. Sem exclusão de fontes/resultados e sem comandos genéricos novos.
 
 - CI M5: componente LayerOverlay tem basename distinto de manipulation.ts para resolução Windows. Harness detecta colisão de nomes de módulos e imprime erros TS sanitizados. Corrida Linux de flock reproduzida com filho entre fork/exec: guard faz unlock explícito depois de fechar SQLite, preservando exclusão entre instâncias e o teste original de recuperação.
+
+- 2026-10-20 (conflitos PR #9): main 1678c14 contém squash do PR #8 e tem árvore idêntica à base de distribuição d9b4b47 já usada na Missão 5. Integração local da main na mesma branch resolve conflitos no workflow privado, roadmap e formatação da checagem do repositório, preservando os controles de segurança e extensões da Missão 5. Sem rebase destrutivo, force push, alteração funcional, merge do PR para main ou Missão 6.
