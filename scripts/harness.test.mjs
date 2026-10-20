@@ -118,6 +118,14 @@ test("arquivos privados, JSON inválido e Actions mutáveis são recusados", (t)
   assert.ok(issues.some((s) => s.includes("SHA completo")));
   assert.ok(issues.some((s) => s.includes("privilegiado")));
 });
+test("política de Actions também cobre novos workflows de distribuição", (t) => {
+  const { root, put } = fixture(t);
+  const file = ".github/workflows/windows-test-package.yml";
+  put(file, "uses: actions/upload-artifact@v4\non: pull_request_target\n");
+  const issues = checkRepository(root, [file]);
+  assert.ok(issues.some((s) => s.includes(file) && s.includes("SHA completo")));
+  assert.ok(issues.some((s) => s.includes(file) && s.includes("privilegiado")));
+});
 test("execução usa argv sem shell, preserva log e propaga falha", async (t) => {
   const { root } = fixture(t);
   const log = join(root, "failure.log");

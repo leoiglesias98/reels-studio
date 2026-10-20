@@ -2,7 +2,7 @@
 
 ## Leitura inicial
 
-Estado da main observada: Missões 0–3 integradas, main d30b614 (2026-10-19), com harness integrado. Missão 4 implementada em branch própria para revisão; [estado de integração](ROADMAP.md) é a referência para não confundir planejamento, branch e main.
+Estado da main observada: Missões 0–4 e harness integrados, main dc2abde (2026-10-19). Preparação de teste Windows isolada em branch de distribuição; [estado de integração](ROADMAP.md) distingue branch e main.
 
 | Responsabilidade | Entrada / contrato | Abra sob demanda |
 | --- | --- | --- |
@@ -13,11 +13,34 @@ Estado da main observada: Missões 0–3 integradas, main d30b614 (2026-10-19), 
 | Autorização nativa | build.rs, permissions, capabilities, tauri.conf.json | [Fronteiras](SECURITY.md), skill security-auditor |
 | Exportação e fila | src/export → src-tauri/src/export.rs → media-core::render/queue | [Contrato de exportação](EXPORT.md), [relatório M4](MISSION_4_REPORT.md) |
 | QA/harness | scripts/qa.mjs, repository-checks.mjs, CI | [Comandos e resultados](ACCEPTANCE.md), [skills](SKILLS.md) |
+| Pacote privado Windows | windows-test-package.yml, scripts/windows-package.mjs e zip-windows-package.ps1 | [Guia do proprietário](WINDOWS_TEST_GUIDE.md), [relatório](WINDOWS_TEST_BUILD_REPORT.md) |
 | Estado/decisões | ROADMAP.md, DECISIONS.md, relatório de cada missão | [Retomada](ROADMAP.md#retomada-de-tarefas) |
 
 A main mantém catálogo/edição em memória durante o uso, PNG/JPEG autorizados e FFprobe local, com modelos e sessão durável em SQLite bundled. O banco guarda composições e imagens validadas, nunca os vídeos originais. Restauração revalida referências e exige reanálise. A Missão 4 adiciona exportação/fila separadas, descritas abaixo; studio.sqlite3 e seus contratos são preservados. Model/UI/processamento são fronteiras diferentes; os testes do browser usam IPC simulado, não host Windows.
 
 ## Histórico arquitetural por missão
+
+### Distribuição de teste (sem alterar o produto)
+
+CI compila `x86_64-pc-windows-msvc` release, VCRuntime estático padrão Tauri e frontend embarcado,
+mantendo `bundle.active=false`. O ZIP contém somente arquivos autorizados e
+avisos/licenças; PE/imports e cada entrada/hash do ZIP são validados antes do upload.
+O loader WebView2 MSVC é estático; o Runtime é pré-requisito externo. SQLite bundled
+continua estático, sem serviço ou banco no pacote. App identifier e diretórios de
+dados são preservados. O abridor usa ferramentas externas verificadas por PATH
+absoluto do processo, sem novos comandos IPC, permissões ou downloads no produto.
+
+```mermaid
+flowchart LR
+  MAIN[main dc2abde: produto intacto] --> CI[Actions Windows MSVC release]
+  CI --> PE[Validar AMD64 GUI e imports]
+  PE --> ZIP[ZIP allowlist e hashes]
+  ZIP --> ART[Artifact privado: 7 dias]
+  ART --> PC[Extrair no PC Windows]
+  WV[WebView2 oficial] --> PC
+  FF[FFmpeg original verificado pelo usuário] --> PC
+  PC --> DB[SQLite local existente preservado]
+```
 
 As seções abaixo preservam decisões anteriores. Não descrevem todas o estado atual; use o mapa acima e o código do checkout.
 

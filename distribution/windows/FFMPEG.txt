@@ -1,0 +1,8 @@
+O projeto NAO redistribui FFmpeg/FFprobe neste pacote.
+Siga LEIA-ME.txt para obter e verificar a distribuicao original indicada
+pelo site oficial do FFmpeg. Extraia o arquivo COMPLETO, com licencas,
+fontes/instrucoes e README do fornecedor, nesta pasta.
+
+Estrutura final: Ferramentas\ffmpeg\bin\ffmpeg.exe e ffprobe.exe.
+Abra sempre pelo arquivo "Abrir Reels Studio.cmd" para usar esta pasta.
+O PATH sera alterado somente para o processo, sem alterar o Windows.

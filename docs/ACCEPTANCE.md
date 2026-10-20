@@ -6,7 +6,7 @@ Node.js 24 e npm, `npm ci`, Rust estável com cargo/rustfmt e compilador C (SQLi
 
 ```sh
 npm run qa                     # web + Rust + e2e; sem build desktop nem scanners opcionais
-npm run qa -- --suite web       # links/skills/JSON/política, testes do harness, lint, React, build com tsc
+npm run qa -- --suite web       # links/skills/JSON/política, harness, distribuição, lint, React, build com tsc
 npm run qa -- --suite rust      # rustfmt core/host, testes reais media-core
 npm run qa -- --suite e2e       # compila renderer Rust + browser + equivalência MP4 real
 npm run qa -- --suite desktop   # build release Tauri locked; exige Windows
@@ -19,6 +19,15 @@ Os comandos individuais (`npm test`, `npm run build`, cargo test, etc.) continua
 Scanners opcionais: Gitleaks 8.30.1 e cargo-audit 0.22.2 foram avaliados nesta missão, instalados apenas em work/ no ambiente. Não há instalação global automática. Em outra máquina, obtenha uma versão oficial/revisada e confira checksum/licença; o perfil security registra bloqueado se estiverem ausentes. Cargo-audit precisa da base RustSec e npm audit da rede; falha de consulta não equivale a ausência de vulnerabilidades.
 
 ## Resultados e diagnóstico
+
+Distribuição Windows tem verificação adicional no workflow **Windows private test
+package**: compilação MSVC x64 release/VCRuntime estático padrão Tauri, testes do empacotador,
+imports PE/arquitetura/subsystem, allowlist, manifesto e reabertura/hash de cada
+entrada do ZIP. `npm run test:distribution` roda os testes isolados em qualquer
+host Node 24. A Foundation checks permanece completa, inclusive Windows/Rust,
+Playwright e exportação sintética. Upload do pacote exige repositório privado e
+mantém só ZIP/checksum por sete dias; não prova abertura interativa no WebView2.
+[Guia](WINDOWS_TEST_GUIDE.md) e [resultados](WINDOWS_TEST_BUILD_REPORT.md).
 
 Cada suite grava work/qa/SUITE/report.json, summary.md e um log por etapa. JSON inclui schema, SHA real do checkout, dirty, plataforma, comandos, exit codes, duração e resultado. Os arquivos são locais/ignorados, sobrescritos na próxima execução da mesma suite; preserve uma cópia em work/ se estiver comparando casos. Não execute a mesma suite simultaneamente no mesmo checkout. Não versione outputs ou traces brutos.
 

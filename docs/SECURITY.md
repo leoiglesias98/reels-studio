@@ -1,4 +1,27 @@
 # Regras de segurança
+
+## Pacote privado de teste Windows
+
+Distribuição autorizada neste escopo: artifact `reels-studio-windows-x64-test`,
+sete dias, somente neste repositório privado; sem release pública ou credenciais
+de assinatura. O workflow tem contents read, Actions por SHA e não roda em
+repositório público/fork. Nenhum trace, log bruto, vídeo ou banco é enviado.
+
+Empacotamento copia apenas arquivos conhecidos, verifica arquitetura/imports PE,
+conteúdo/hashes do ZIP e inclui manifesto de proveniência e licenças. Nunca copiar
+recursivamente target, work, perfil local ou repositório inteiro. VCRuntime/loader
+estáticos não dispensam WebView2 Runtime. FFmpeg/FFprobe são downloads separados
+do usuário, com origem/versão/checksum explícitos e licenças originais preservadas.
+O abridor só consulta o registro e ajusta o PATH do próprio processo; não instala,
+não eleva privilégios, não usa ExecutionPolicy Bypass e não desliga proteções.
+
+O programa continua sem download/rede de produto. Usuários autorizados ao repo
+podem baixar artifacts: privado não significa acesso exclusivo ao proprietário.
+Hashes dependem da confiança no run/commit; não substituem assinatura ou análise
+do Defender. Código do produto/IPC/CSP, identifier e bancos são preservados.
+Veja [instruções e SmartScreen](WINDOWS_TEST_GUIDE.md) e [proveniência/licenças](WINDOWS_TEST_BUILD_REPORT.md).
+
+## Regras gerais
 1. Repositório privado; segredos em armazenamento seguro do sistema, nunca no Git.
 2. Não versionar vídeos, miniaturas privadas, bancos, logs sensíveis, backups, chaves ou arquivos .env.
 3. Tauri: privilégios mínimos, IPC explícito, sem shell arbitrário, sem servidor público ou porta 0.0.0.0 por padrão.

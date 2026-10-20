@@ -1,4 +1,7 @@
 # Registro de decisões
+
+- 2026-10-19 (teste Windows): main dc2abde contém Missões 0–4 e harness. Branch de distribuição separada sem mudança no produto/lockfiles/identifier/bancos. ZIP portátil x64 MSVC com VCRuntime estático padrão Tauri e UCRT do Windows; imports PE e conteúdo/hash de ZIP obrigatórios antes de artifact privado de sete dias. Não publicar release ou fazer merge automático; não iniciar M5.
+- WebView2 Evergreen Runtime externo com orientação/detecção Microsoft; loader MSVC estático verificado contra SDK oficial, licença incluída. FFmpeg/FFprobe não redistribuídos: usuário baixa arquivo original Gyan 9.0.2 com SHA256, mantém todos os documentos/licenças e usa PATH só do processo pelo abridor. Evita repacotar componentes GPL e não adiciona instalador/downloader ao produto. Presets, sessão e fila permanecem no appLocalDataDir existente; portabilidade do EXE não implica bancos portáteis.
 - 2026-10-17: novo repositório privado independente do Shorts Studio IA.
 - Local-first e custo inicial zero; Windows como alvo.
 - Editor em massa, não gerador de conteúdos por IA.
