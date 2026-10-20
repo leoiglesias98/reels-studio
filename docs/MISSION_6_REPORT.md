@@ -9,7 +9,10 @@ interativo Windows do agente nesta missão. Nenhum merge automático/Missão 7.
 
 Implementados redesign funcional, manipulação de vídeo/faixas, modos de
 enquadramento, ordem/bloqueio/visibilidade e contrato compatível com presets.
-Publicação, CI Windows e artifact serão registrados abaixo após execução real.
+Publicado no [PR #10](https://github.com/leoiglesias98/reels-studio/pull/10),
+sem merge. Código: `ad1256ef8dec1fde29ca1f8c79ec1f78e3621a11`;
+documentação/evidências/pacote: `5cc022a22c07a080e75a0fdc9e5fbbaca56119d1`.
+CI e pacote desse SHA aprovados, com evidência abaixo.
 [Uso para Windows sem ferramentas de desenvolvimento](WINDOWS_TEST_GUIDE.md#7-roteiro-de-teste-da-missão-6).
 
 ## Diagnóstico e direção visual
@@ -187,9 +190,10 @@ commit (HEAD-base ff34776, dirty=true no relatório). Todos os 11 passos aprovad
 | Playwright | 38 aprovados, incluindo 20 casos MP4 reais, 3 PNG históricos e fluxos/regressões |
 | Segurança | npm audit, Gitleaks e cargo-audit executados; ressalvas abaixo |
 
-Não há falha local restante após as correções. CI/Windows é outra evidência e
-não foi antecipadamente marcado como aprovado. Registros brutos permanecem
-ignorados; os resultados remotos serão associados ao SHA publicado.
+Não há falha local restante após as correções. Windows foi confirmado depois,
+pelos runs abaixo; não foi antecipadamente marcado como aprovado. Registros
+brutos permanecem ignorados. Gitleaks repetido após os dois commits: 56 commits,
+2,84 MB examinados, nenhum achado. Os scanners do CI também aprovaram o SHA publicado.
 
 Segurança local: npm audit/Gitleaks aprovados; cargo-audit exit 0 com os mesmos
 1 aviso core / 6 host conhecidos, sem supressão. [Riscos](SECURITY.md).
@@ -245,6 +249,46 @@ arraste/resize, ordem/bloqueio, texto/logo, modelo salvo e restauração. Export
 lote pequeno em NTFS e compare os MP4s; confirme Cancelar tudo. Sem desligar
 SmartScreen/Defender, sem Node/Rust no computador de teste.
 
+### CI e pacote Windows efetivamente executados
+
+[Foundation checks 39512399358](https://github.com/leoiglesias98/reels-studio/actions/runs/39512399358),
+SHA **5cc022a22c07a080e75a0fdc9e5fbbaca56119d1**, quatro jobs aprovados:
+
+| Job | Resultado |
+| --- | --- |
+| frontend | Aprovado: harness, lint/React/TS/build e Playwright completo/equivalência |
+| media-core | Aprovado: Rust Linux, SQLite/FFmpeg reais e exportação sintética |
+| security | Aprovado: npm audit/Gitleaks; cargo-audit mantém 1/6 avisos conhecidos, não suprimidos |
+| desktop-check | Aprovado: Rust Windows, Tauri release locked e MP4 sintético 1080×1920 H.264/AAC de 2,000 s, com decodificação integral |
+
+[Windows private test package 39512261506](https://github.com/leoiglesias98/reels-studio/actions/runs/39512261506)
+aprovado no mesmo SHA: **7/7 testes** Windows, **zero ignorados**, executável PE
+AMD64 GUI e somente imports de DLLs do Windows, licenças/allowlist/manifesto e
+**494 arquivos do ZIP** reaberto e conferido por hash.
+
+- [Baixar artifact privado reels-studio-windows-x64-test](https://github.com/leoiglesias98/reels-studio/actions/runs/39512261506/artifacts/12306227586).
+- ID 12306227586; **8.002.883 bytes**; retenção de sete dias. Expiração informada
+  pelo GitHub: **27/10/2026 às 20:06:19, horário de Brasília (UTC−03)**.
+- SHA-256 do ZIP interno `ReelsStudio-Windows-x64-test.zip`:
+  `871c794b70ae44225c6f761f5158d5b92bd287364e4d55542567ddb9cec0c96c`.
+- SHA-256 de `Reels Studio.exe`:
+  `341c107ec799218e7e154459c946915132f315e9c92ea7f80914dcee9c3727fd`.
+- Digest do envelope artifact (distinto do ZIP interno):
+  `a8d13c22cc51084a02fad52a80fb9014726dd4e92fb9635e57905bd76a323228`.
+
+API e manifesto identificam 5cc022a: esse build incorpora os novos fontes React,
+CSS, fonts existentes e core v3, sem dados de adaptadores de teste no produto.
+O registro final de CI/roadmap é um commit **somente documental** posterior:
+não modifica executável/fontes de produto, scripts, dependências ou pacote.
+O CI desse HEAD documental será conferido novamente e seu link final ficará
+no PR #10. Não confundir SHA do manifesto com SHA de atualização do relatório.
+
+A execução push Foundation 39512261525 foi substituída por concurrency pela
+execução pull_request; cancelamento de duplicata não é falha nem aprovação de
+uma suíte. Nenhuma checagem foi desabilitada. Comparações Canvas/MP4 v3 foram
+executadas no Linux; Rust/compilação/exportação sintética no Windows são evidências
+separadas da interação GUI WebView2 no computador do proprietário.
+
 Pendente do proprietário: abrir o novo executável em WebView2 real, codecs/DPI e
 hardware de referência, comportamento de mouse/touch/atalhos e desempenho HDD.
 Scanners, screenshots, IPC simulado, SQLite/FFmpeg nativos e build Windows são
@@ -252,9 +296,11 @@ evidências distintas. Não foi declarada aprovação manual Windows pelo agente
 
 ## Publicação e retomada
 
-Próxima ação: consolidar QA/segurança, commitar/publicar a branch, abrir PR para
-main e conferir quatro jobs Foundation e pacote Windows do SHA correto. Registrar
-URLs/hash/limitações reais e manter PR aberto. Não fazer merge/Missão 7.
+PR #10 publicado e sem conflitos na consulta; base main ff34776. Código,
+regressões e distribuição permanecem na branch existente. Esta finalização
+muda somente MISSION_6_REPORT e ROADMAP. A revisão e a abertura/avaliação manual
+Windows são os próximos passos do proprietário pelo guia acima. Main não foi
+alterada pelo agente. Não fazer merge automático nem iniciar Missão 7.
 
 ## Arquivos alterados nesta missão
 

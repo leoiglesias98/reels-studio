@@ -19,7 +19,7 @@ foram relatados pelo proprietário; não são uma execução GUI deste agente.
 | Missão 4 — fila/exportação | Integrada, main dc2abde; [PR #7](https://github.com/leoiglesias98/reels-studio/pull/7) | [Contrato](EXPORT.md), [relatório histórico](MISSION_4_REPORT.md). Proprietário confirmou teste real Windows (importação/editor/modelos/MP4) no pedido M5; não é validação GUI deste agente |
 | Primeiro teste Windows | Integrado por squash no PR #8, main 1678c14 | [Guia](WINDOWS_TEST_GUIDE.md), [build, CI e retomada](WINDOWS_TEST_BUILD_REPORT.md); não é a Missão 5 |
 | Missão 5 — editor direto/texto/fila | Integrada na main ff34776, [PR #9](https://github.com/leoiglesias98/reels-studio/pull/9) | [Relatório histórico](MISSION_5_REPORT.md), Composition v2/legado e Cancelar tudo preservados |
-| Missão 6 — redesign e elementos | Implementada na branch codex/missao-6-redesign-editor; QA local aprovado, publicação/CI em preparação | [Estado, testes e retomada](MISSION_6_REPORT.md); Composition v3, ordem/bloqueio/visibilidade, manipulação de vídeo/faixas e redesign; 71 React, 44 Rust Linux e 38 Playwright locais aprovados; CI Windows ainda pendente |
+| Missão 6 — redesign e elementos | Implementada na branch codex/missao-6-redesign-editor / [PR #10](https://github.com/leoiglesias98/reels-studio/pull/10); CI 5cc022a com quatro jobs e pacote Windows aprovados | [Estado, testes e retomada](MISSION_6_REPORT.md); Composition v3, ordem/bloqueio/visibilidade, manipulação de vídeo/faixas e redesign; 71 React, 44 Rust Linux e 38 Playwright locais aprovados; build/Rust Windows e pacote privado validados; GUI/hardware aguardam proprietário |
 
 
 ## Retomada de tarefas
