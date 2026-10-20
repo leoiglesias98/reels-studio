@@ -12,7 +12,7 @@ describe("fundação", () => {
       screen.getByRole("button", { name: "Importar vídeos" }),
     ).toBeDisabled();
   });
-  it("navega pelas quatro áreas por teclado e expõe estados honestos", async () => {
+  it("navega pelas áreas funcionais por teclado e expõe estados honestos", async () => {
     const user = userEvent.setup();
     render(<App />);
     for (const page of pages) {

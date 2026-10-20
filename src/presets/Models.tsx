@@ -114,7 +114,15 @@ function ConfirmDialog({
     </dialog>
   );
 }
-export function Models({ state }: { state: PresetState }) {
+export function Models({
+  state,
+  compact = false,
+  onPreview,
+}: {
+  state: PresetState;
+  compact?: boolean;
+  onPreview?(): void;
+}) {
   const [query, setQuery] = useState("");
   const [action, setAction] = useState<Action | null>(null);
   const [page, setPage] = useState(0);
@@ -124,7 +132,10 @@ export function Models({ state }: { state: PresetState }) {
   const maxPage = Math.max(0, Math.ceil(results.length / 12) - 1);
   const current = Math.min(page, maxPage);
   return (
-    <section className="models-section" aria-label="Modelos reutilizáveis">
+    <section
+      className={`models-section ${compact ? "models-compact" : ""}`}
+      aria-label="Modelos reutilizáveis"
+    >
       <div className="models-toolbar">
         <div>
           <span className="eyebrow">ESTILOS CRIADOS POR VOCÊ</span>
@@ -234,7 +245,10 @@ export function Models({ state }: { state: PresetState }) {
                     className="primary"
                     disabled={state.busy}
                     onClick={() => {
-                      void state.load(model).catch(() => {});
+                      void state
+                        .load(model)
+                        .then(() => onPreview?.())
+                        .catch(() => {});
                     }}
                   >
                     Pré-visualizar no editor
@@ -297,7 +311,10 @@ export function Models({ state }: { state: PresetState }) {
 }
 export function SessionStatus({ state }: { state: PresetState }) {
   return (
-    <section className="session-status" aria-label="Persistência local">
+    <section
+      className={`session-status ${state.sessionChoice || state.error ? "session-attention" : ""}`}
+      aria-label="Persistência local"
+    >
       <div>
         <strong>
           {state.initializing

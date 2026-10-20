@@ -2,7 +2,12 @@
 
 ## Estado verificado
 
-Main atualizada e conferida: `1678c148b3971c01ea4ec7c57e766cb0b148ba27`, com Missões 0–4, harness e distribuição Windows do [PR #8](https://github.com/leoiglesias98/reels-studio/pull/8) integrados. Revisão em 2026-10-20. A branch `codex/missao-5-editor-fluido` incorpora essa main para resolver os conflitos do PR #9, preservando a Missão 5. Main e PR #9 continuam distintos: a Missão 5 ainda aguarda revisão e não foi integrada automaticamente.
+Main atualizada e conferida: `ff34776181f574d29fdee54e8b1a2c6b18cbcfc3`,
+com Missões 0–5, harness e distribuição Windows integrados. API confirmou PR #9
+merged=true em 2026-10-20. A Missão 6 foi autorizada no pedido próprio e está na
+branch `codex/missao-6-redesign-editor`, sem merge automático. Testes Windows M5
+foram relatados pelo proprietário; não são uma execução GUI deste agente.
+
 
 | Trabalho | Estado observado | Evidência / próximo passo |
 | --- | --- | --- |
@@ -13,7 +18,9 @@ Main atualizada e conferida: `1678c148b3971c01ea4ec7c57e766cb0b148ba27`, com Mis
 | Missão extra — harness | Integrada na main d30b614, preservando a Missão 3 | [Relatório e retomada desta missão](HARNESS_OPTIMIZATION_REPORT.md) |
 | Missão 4 — fila/exportação | Integrada, main dc2abde; [PR #7](https://github.com/leoiglesias98/reels-studio/pull/7) | [Contrato](EXPORT.md), [relatório histórico](MISSION_4_REPORT.md). Proprietário confirmou teste real Windows (importação/editor/modelos/MP4) no pedido M5; não é validação GUI deste agente |
 | Primeiro teste Windows | Integrado por squash no PR #8, main 1678c14 | [Guia](WINDOWS_TEST_GUIDE.md), [build, CI e retomada](WINDOWS_TEST_BUILD_REPORT.md); não é a Missão 5 |
-| Missão 5 — editor direto/texto/fila | Implementada nesta branch, atualizada com main 1678c14; CI da integração a5041f4 com os quatro jobs e pacote Windows aprovados; [PR #9](https://github.com/leoiglesias98/reels-studio/pull/9) aberto | [Relatório e retomada](MISSION_5_REPORT.md); Composition v2, compatibilidade v1 e cancelamento do lote. Não integrada; pacote privado e pendências manuais no relatório |
+| Missão 5 — editor direto/texto/fila | Integrada na main ff34776, [PR #9](https://github.com/leoiglesias98/reels-studio/pull/9) | [Relatório histórico](MISSION_5_REPORT.md), Composition v2/legado e Cancelar tudo preservados |
+| Missão 6 — redesign e elementos | Implementada na branch codex/missao-6-redesign-editor / [PR #10](https://github.com/leoiglesias98/reels-studio/pull/10); CI 5cc022a com quatro jobs e pacote Windows aprovados | [Estado, testes e retomada](MISSION_6_REPORT.md); Composition v3, ordem/bloqueio/visibilidade, manipulação de vídeo/faixas e redesign; 71 React, 44 Rust Linux e 38 Playwright locais aprovados; build/Rust Windows e pacote privado validados; push dos registros finais bloqueado por revisão automática, exige confirmação explícita; GUI/hardware aguardam proprietário |
+
 
 ## Retomada de tarefas
 
@@ -30,4 +37,7 @@ No relatório existente da tarefa, mantenha: objetivo/escopo; branch/base/head; 
 
 ## Direção do produto
 
-0. Fundação; 1. importação e análise; 2. editor e prévia; 3. modelos reutilizáveis; 4. fila/exportação/recuperação; 5. editor direto, tipografia/layout e fluidez; 6. escopo a definir após revisão do MVP. Novas funcionalidades exigem missão própria. O pacote privado de teste atual é um ajuste de distribuição autorizado, sem alterar o produto na sua entrega histórica. A Missão 5 atual foi autorizada separadamente; não inicia a Missão 6.
+0. Fundação; 1. importação/análise; 2. editor/prévia; 3. modelos reutilizáveis;
+4. fila/exportação; 5. editor direto/tipografia; 6. redesign e transformação
+universal, autorizada separadamente. Missão 7 não iniciada. O pacote Windows
+privado e as garantias de processamento local permanecem no escopo atual.

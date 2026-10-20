@@ -1,5 +1,5 @@
 import { textLayout } from "./typography";
-import { validateComposition } from "./model";
+import { layerKeys, reconcileLayers, validateComposition } from "./model";
 import type { Artwork, Composition, Rect } from "./model";
 export type PixelRect = Rect;
 export function pixels(
@@ -60,7 +60,9 @@ export function videoGeometry(config: Composition, aspectRatio: number) {
     visible: {
       x,
       y,
-      width: Math.max(0, right - x),
+      width: config.layers?.hidden.includes("@video")
+        ? 0
+        : Math.max(0, right - x),
       height: Math.max(0, bottom - y),
     },
     border: v.border,
@@ -71,32 +73,32 @@ export function buildScene(
   aspectRatio: number,
   assets: Record<string, Artwork>,
 ) {
-  const config = validateComposition(input);
+  const config = validateComposition(reconcileLayers(input));
   const { width, height } = config.canvas;
   return {
     canvas: config.canvas,
     background: config.background,
     video: videoGeometry(config, aspectRatio),
-    bands: [
-      config.bands.top.enabled
-        ? {
-            x: 0,
-            y: 0,
-            width,
-            height: Math.round(height * config.bands.top.height),
-            color: config.bands.top.color,
-          }
-        : null,
-      config.bands.bottom.enabled
-        ? {
-            x: 0,
-            y: Math.round(height * (1 - config.bands.bottom.height)),
-            width,
-            height: Math.round(height * config.bands.bottom.height),
-            color: config.bands.bottom.color,
-          }
-        : null,
-    ].filter((b): b is NonNullable<typeof b> => b !== null),
+    order: config.layers?.order ?? layerKeys(config),
+    hidden: config.layers?.hidden ?? [],
+    bands: (["top", "bottom"] as const)
+      .filter((edge) => config.bands[edge].enabled)
+      .map((edge) => {
+        const band = config.bands[edge];
+        return {
+          ...pixels(
+            {
+              x: band.x ?? 0,
+              y: band.y ?? (edge === "top" ? 0 : 1 - band.height),
+              width: band.width ?? 1,
+              height: band.height,
+            },
+            config.canvas,
+          ),
+          id: edge === "top" ? "@top" : "@bottom",
+          color: band.color,
+        };
+      }),
     texts: config.texts.map((t) => {
       const box = pixels(t, config.canvas);
       return {

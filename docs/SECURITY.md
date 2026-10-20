@@ -137,3 +137,20 @@ Auditoria local M5: npm audit sem vulnerabilidades; Gitleaks sem achados no
 histórico examinado; cargo-audit core/host exit 0 com os mesmos 1/6 avisos,
 incluindo RUSTSEC-2026-0192. Não foram atualizadas dependências/lockfiles nem
 suprimidos avisos; CI deve verificar o novo commit completo.
+
+## Missão 6 — fronteiras preservadas
+
+Sem novas dependências de produto, plugins, capabilities, CSP, seletores,
+permissões, comandos IPC, serviços ou downloads. Composition v3 é validada
+independentemente no Rust: versão, chaves exatas, estados e ordem fechada de
+camadas, números finitos/limites, modos e IDs de imagens autorizadas. Ordem
+visual nunca vira filtro recebido do frontend; FFmpeg continua com argv interno.
+Flags de bloqueio/visibilidade não autorizam acesso a novos arquivos.
+
+SQLite, recursos e worker preservam transações/revisões/revalidação. Ocultar ou
+excluir uma camada não remove arquivo; ocultar vídeo mantém o áudio. Fontes
+continuam as seis Liberation locais. As capturas desta missão contêm somente
+vídeos/logos gerados por FFmpeg e dados de adaptadores sintéticos; bancos,
+traces, logs brutos, caches e mídia privada permanecem ignorados. Pacote privado
+Windows conserva SHA de Actions, PE/allowlist/licenças/ZIP, sete dias e fonte
+FFmpeg externa verificada. A branch M6 é adicionada ao trigger existente.

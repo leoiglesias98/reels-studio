@@ -95,3 +95,14 @@ fazem parte do cancelamento anterior. Crash antes do reconhecimento da parada
 running ainda pode deixá-la interrompida (reinício explícito); pendentes canceladas
 já ficam salvas assim na reabertura. Limpeza própria/NTFS e proteção dos originais
 seguem iguais. Novo teste nativo cancela worker FFmpeg real e confere temporários.
+
+## Evolução na Missão 6
+
+Composition v3 mantém a geometria contain/cover do motor existente e distingue
+modo de interface Ajustar/Preencher/Livre. Ordem e flags são validadas no core;
+camadas são rasterizadas abaixo/acima do vídeo conforme layers.order. Faixas
+podem ser posicionadas. Vídeo e borda são um grupo; vídeo oculto mantém áudio e
+originais. Guias/bloqueio não mudam pixels. Não há novo perfil de codec, filtro
+recebido do frontend, GPU obrigatória ou mudança de publicação segura/fila.
+V1/v2 e jobs já salvos continuam válidos. Casos MP4 novos mantêm as tolerâncias;
+[resultados e limitações](MISSION_6_REPORT.md) distinguem CI de teste GUI Windows.

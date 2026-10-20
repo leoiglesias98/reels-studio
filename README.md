@@ -1,6 +1,12 @@
 # Reels Studio
 
-Estúdio desktop Windows, gratuito e privado. Importe/análise vídeos, configure composições com texto e imagens, salve modelos no SQLite local e exporte MP4s reais com FFmpeg. A fila persistente mantém progresso, cancelamento e reinício do começo. A Missão 5 adiciona manipulação direta de textos/imagens, quebra automática, fontes locais Regular/Negrito e Cancelar tudo com confirmação. [Uso, compatibilidade e resultados](docs/MISSION_5_REPORT.md).
+Estúdio desktop Windows, gratuito e privado. Importe e analise vídeos, componha
+com texto/imagens, salve modelos no SQLite local e exporte MP4s reais com FFmpeg.
+A fila persistente mantém cancelamento e recuperação. A Missão 6 redesenha as
+áreas funcionais e permite manipular também vídeo e faixas, com enquadramento
+Ajustar/Preencher/Livre, camadas ordenadas/bloqueadas/ocultas e presets compatíveis.
+[Uso, evidências, resultados e limites](docs/MISSION_6_REPORT.md).
+
 
 ## Testar no Windows sem ferramentas de desenvolvimento
 
@@ -35,9 +41,26 @@ Os scripts não alteram a política de execução do PowerShell. O comando `chec
 
 Se FFprobe estiver ausente, a importação continua disponível; o diagnóstico explica como corrigir. Depois de instalar/reiniciar, use **Verificar novamente** e **Analisar todos**. Erros de arquivo não interrompem os demais. A análise tem timeout de 30 s por arquivo. Use somente discos locais: caminhos UNC, links simbólicos e arquivos especiais são recusados.
 
+## Compor com o editor
+
+1. No Estúdio, escolha o vídeo do lote e selecione um elemento na prévia ou em
+   **Camadas**. Arraste, use a alça ou as setas; Shift move 10 pixels.
+2. **Vídeo → Enquadramento:** Ajustar mostra a imagem inteira; Preencher admite
+   recortes; Livre preserva a base de escala e permite ajustes manuais. Restaurar
+   enquadramento mantém textos/imagens. A prévia informa recortes efetivos.
+3. Os controles seguem o elemento selecionado. Avançados ficam recolhidos;
+   fontes, cores, alinhamento e tamanho continuam disponíveis. Camadas podem
+   ser ordenadas, bloqueadas ou ocultadas; originais não são apagados.
+4. **Em edição** altera o estilo comum, sem sobrescrever um modelo salvo.
+   Trocar vídeo muda a mídia da prévia. **Aplicar a … selecionados** confirma
+   snapshots para a seleção; escolha a fonte correta no diálogo de exportação.
+5. Em **Modelos**, salve seu próprio estilo e reutilize no próximo lote. Atualizar
+   um modelo exige confirmação. v1/v2 continuam abrindo; novas gravações v3
+   exigem esta versão do aplicativo. Preserve seus bancos ao trocar de versão.
+
 ## Desenvolvimento e testes
 
-Comece por [AGENTS.md](AGENTS.md) para trabalho assistido, [estado/retomada](docs/ROADMAP.md) e [QA reproduzível](docs/ACCEPTANCE.md). Main verificada nesta preparação: `dc2abde`, com Missões 0–4 e harness integrados. Ajustes de distribuição ficam em branch/PR próprios, sem merge automático. Os perfis de QA incluem os testes de persistência, reabertura e fila.
+Comece por [AGENTS.md](AGENTS.md) para trabalho assistido, [estado/retomada](docs/ROADMAP.md) e [QA reproduzível](docs/ACCEPTANCE.md). Main verificada: `ff34776`, Missões 0–5 e distribuição integradas. Missão 6 fica em branch/PR próprio, sem merge automático. Os perfis de QA incluem os testes de persistência, reabertura e fila.
 
 ```sh
 npm run qa                       # harness + web + Rust + browser

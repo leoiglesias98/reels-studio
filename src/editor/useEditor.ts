@@ -4,6 +4,7 @@ import { errorMessage } from "../library/types";
 import { apply, edit, initialHistory, redo, undo } from "./history";
 import {
   defaultComposition,
+  reconcileLayers,
   validateArtwork,
   validateComposition,
 } from "./model";
@@ -11,12 +12,13 @@ import type { Artwork, ArtworkClient, Composition } from "./model";
 export function useEditor(items: Item[], artwork: ArtworkClient) {
   const [selectedLayer, setSelectedLayer] = useState<string | null>(null);
   const [settingsTab, setSettingsTab] = useState("video");
-  function selectLayer(id: string) {
+  function selectLayer(id: string | null) {
     setSelectedLayer(id);
     if (history.current.draft.texts.some((t) => t.id === id))
       setSettingsTab("text");
     else if (history.current.draft.images.some((t) => t.id === id))
       setSettingsTab("images");
+    else setSettingsTab(id === "@video" ? "video" : "visual");
   }
   const [history, setHistory] = useState(initialHistory);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -57,7 +59,7 @@ export function useEditor(items: Item[], artwork: ArtworkClient) {
         : defaultComposition();
   function change(config: Composition) {
     try {
-      const checked = validateComposition(config);
+      const checked = validateComposition(reconcileLayers(config));
       setHistory((old) => edit(old, checked));
       setMode("draft");
       setMessage(
@@ -102,6 +104,15 @@ export function useEditor(items: Item[], artwork: ArtworkClient) {
         return;
       }
       const asset = validateArtwork(result);
+      const canvas = history.current.draft.canvas;
+      const initialWidth = Math.min(
+        0.16,
+        (0.25 * canvas.height * asset.width) / (canvas.width * asset.height),
+      );
+      if (initialWidth < 0.02)
+        throw new Error(
+          "Proporção da imagem muito extrema para a largura mínima. Prepare uma cópia com outra proporção; o original foi preservado.",
+        );
       setAssets((old) => ({ ...old, [asset.id]: asset }));
       setHistory((old) => {
         const draft = old.current.draft;
@@ -120,7 +131,7 @@ export function useEditor(items: Item[], artwork: ArtworkClient) {
               assetId: asset.id,
               x: 0.76,
               y: 0.04,
-              width: 0.16,
+              width: initialWidth,
               opacity: 1,
             },
           ],

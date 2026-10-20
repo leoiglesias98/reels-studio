@@ -39,6 +39,7 @@ test("editor real: composição, navegação, seleção, imagem e histórico sem
   await page.getByLabel("Fonte do texto 1").selectOption("serif");
   await page.getByRole("button", { name: "Vídeo", exact: true }).click();
   await page.getByLabel("Enquadramento").selectOption("cover");
+  await page.getByText("Escala e posição avançadas", { exact: true }).click();
   await page.getByLabel("Zoom", { exact: true }).fill("130");
   await expect
     .poll(() =>

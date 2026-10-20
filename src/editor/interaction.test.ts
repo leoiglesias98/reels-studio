@@ -13,7 +13,7 @@ describe("layout offline e compatibilidade M5", () => {
   it("migra v1 em memória sem reformatar nem modificar o original", () => {
     const before = JSON.stringify(legacy),
       c = validateComposition(legacy);
-    expect(c.version).toBe(2);
+    expect(c.version).toBe(3);
     expect(c.texts[0]).toMatchObject({
       layout: "legacy",
       weight: 400,

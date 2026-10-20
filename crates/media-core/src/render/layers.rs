@@ -45,31 +45,60 @@ pub fn prepare(
     composition::composition(body)?;
     let w = n(&body["canvas"]["width"]) as u32;
     let h = n(&body["canvas"]["height"]) as u32;
-    let mut background = RgbaImage::from_pixel(w, h, color(&body["background"]));
-    for name in ["top", "bottom"] {
-        let band = &body["bands"][name];
-        if band["enabled"] == true {
-            let height = round(h as f64 * n(&band["height"]));
-            let y = if name == "top" {
-                0
-            } else {
-                round(h as f64 * (1. - n(&band["height"])))
-            };
-            fill(
-                &mut background,
-                0,
-                y,
-                w as i64,
-                height,
-                color(&band["color"]),
-            );
+    let mut bg = RgbaImage::from_pixel(w, h, color(&body["background"]));
+    let mut fg = RgbaImage::new(w, h);
+    let mut above = false;
+    for key in composition::layer_order(body) {
+        if key == "@video" {
+            above = true;
+            if !composition::hidden(body, &key) {
+                draw_border(&mut fg, body, geo);
+            }
+            continue;
+        }
+        if composition::hidden(body, &key) {
+            continue;
+        }
+        let target = if above { &mut fg } else { &mut bg };
+        if key == "@top" || key == "@bottom" {
+            let name = if key == "@top" { "top" } else { "bottom" };
+            let band = &body["bands"][name];
+            if band["enabled"] == true {
+                let height = round(h as f64 * n(&band["height"]));
+                let x = round(w as f64 * band["x"].as_f64().unwrap_or(0.));
+                let y = round(
+                    h as f64
+                        * band["y"].as_f64().unwrap_or(if name == "top" {
+                            0.
+                        } else {
+                            1. - n(&band["height"])
+                        }),
+                );
+                let width = round(w as f64 * band["width"].as_f64().unwrap_or(1.));
+                fill(target, x, y, width, height, color(&band["color"]));
+            }
+        } else if let Some(text) = body["texts"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|t| t["id"] == key)
+        {
+            draw_text(target, text, w, h)?;
+        } else if let Some(image) = body["images"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|t| t["id"] == key)
+        {
+            draw_image(target, image, images, w, h)?;
         }
     }
-    background
-        .save(stage.join("background.png"))
-        .map_err(|_| "Não foi possível preparar fundo; verifique o destino/espaço.")?;
-    drop(background);
-    let mut fg = RgbaImage::new(w, h);
+    bg.save(stage.join("background.png"))
+        .map_err(|_| "Não foi possível preparar fundo; verifique destino/espaço.")?;
+    fg.save(stage.join("foreground.png"))
+        .map_err(|_| "Não foi possível preparar camadas; verifique destino/espaço.".into())
+}
+fn draw_border(fg: &mut RgbaImage, body: &Value, geo: &Geometry) {
     let f = &geo.frame;
     let b = &body["video"]["border"];
     let t = round(
@@ -85,10 +114,12 @@ pub fn prepare(
             (f.x, f.y, t, f.height),
             (f.x + f.width - t, f.y, t, f.height),
         ] {
-            fill(&mut fg, x, y, width, height, c)
+            fill(fg, x, y, width, height, c)
         }
     }
-    for text in body["texts"].as_array().unwrap() {
+}
+fn draw_text(fg: &mut RgbaImage, text: &Value, w: u32, h: u32) -> Result<(), String> {
+    for text in std::iter::once(text) {
         let content = s(&text["text"]);
         if content.is_empty() {
             continue;
@@ -207,7 +238,16 @@ pub fn prepare(
             }
         }
     }
-    for layer in body["images"].as_array().unwrap() {
+    Ok(())
+}
+fn draw_image(
+    fg: &mut RgbaImage,
+    layer: &Value,
+    images: &HashMap<String, Vec<u8>>,
+    w: u32,
+    h: u32,
+) -> Result<(), String> {
+    for layer in std::iter::once(layer) {
         let bytes = images
             .get(s(&layer["assetId"]))
             .ok_or("Imagem do lote ausente; autorize o recurso novamente.")?;
@@ -227,12 +267,11 @@ pub fn prepare(
             pixel[3] = (pixel[3] as f64 * n(&layer["opacity"])).round() as u8;
         }
         overlay(
-            &mut fg,
+            fg,
             &scaled,
             round(n(&layer["x"]) * w as f64),
             round(n(&layer["y"]) * h as f64),
         );
     }
-    fg.save(stage.join("foreground.png"))
-        .map_err(|_| "Não foi possível preparar textos/imagens; verifique o destino/espaço.".into())
+    Ok(())
 }

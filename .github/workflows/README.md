@@ -36,3 +36,13 @@ Os comandos são descobertos por suite, sem lista fixa de arquivos: Vitest inclu
 Chocolatey foi substituído pelo instalador portátil CI scripts/install-ci-ffmpeg.ps1: GyanD/codexffmpeg 9.0.2, URL/versionamento e SHA-256 fixos (metadata da release e download conferidos), TLS e retries limitados. Só ffmpeg.exe/ffprobe.exe são extraídos em RUNNER_TEMP; ambos precisam executar e corresponder à versão antes de adicionar GITHUB_PATH. Checksum, download ou versão inválidos reprovam o job. Não instala no aplicativo, não baixa script remoto, não altera permissões e não publica binários. Origem/licença: build Essentials do provedor Windows apontado por ffmpeg.org, para testes somente; revisar antes de futura redistribuição.
 
 Falha do harness agora imprime diagnóstico sanitizado e tabela no log do job, sem depender de work/qa sobreviver ao runner. Cabeçalhos de erro/asserção são limitados; DOM, excerpts, attachments, mídia e traces não são enviados. Cada linha tem prefixo para impedir comandos de workflow vindos da saída. Nenhuma sanitização autoriza testes com dados pessoais.
+
+## Missão 6
+
+Foundation mantém os mesmos quatro jobs e descobre automaticamente novos testes
+React/Rust/Playwright. `Windows private test package` inclui a branch
+codex/missao-6-redesign-editor, preservando build locked, guard privado,
+contents read, SHAs, licenças, PE, manifesto, ZIP/hashes e retenção. Nenhuma
+verificação Windows foi retirada. Consulte o [relatório M6](../../docs/MISSION_6_REPORT.md)
+para os SHAs/runs efetivamente validados; logs/traces/bancos privados não são
+publicados. Cancelamento da duplicata push por concurrency não é aprovação.

@@ -4,7 +4,7 @@ import { describe, it, expect, vi } from "vitest";
 import { App } from "../App";
 import type { LibraryClient } from "../library/types";
 import type { Composition } from "../editor/model";
-import { defaultComposition } from "../editor/model";
+import { reconcileLayers, defaultComposition } from "../editor/model";
 import type {
   Loaded,
   ModelSummary,
@@ -353,12 +353,12 @@ describe("modelos e sessão", () => {
     await imported(db);
     await title("Atual");
     await saveNew("Quebrado");
-    db.models.get(1)!.body = {
+    db.models.get(1)!.body = reconcileLayers({
       ...defaultComposition(),
       images: [
         { id: "logo", assetId: "art-99", x: 0, y: 0, width: 0.2, opacity: 1 },
       ],
-    };
+    });
     await userEvent.click(
       screen.getByRole("button", { name: /Abrir modelos/ }),
     );

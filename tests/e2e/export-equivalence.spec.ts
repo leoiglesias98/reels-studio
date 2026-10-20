@@ -2,13 +2,17 @@ import { test, expect } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { defaultComposition } from "../../src/editor/model";
+import {
+  defaultComposition,
+  reconcileLayers,
+  serializeComposition,
+} from "../../src/editor/model";
 import { buildScene } from "../../src/editor/scene";
 import type { Composition } from "../../src/editor/model";
 import { syntheticFiles } from "./editor-fixtures";
 let files: ReturnType<typeof syntheticFiles>;
 test.beforeAll(() => {
-  files = syntheticFiles();
+  files = syntheticFiles(true);
 });
 test.afterAll(() => files.cleanup());
 /** Real production Rust renderer -> MP4 H.264 -> decoded PNG. No reference implementation. */
@@ -16,7 +20,7 @@ function renderProduction(config: Composition, source: string, name: string) {
   const directory = join(files.dir, `production-${name}`);
   mkdirSync(directory);
   const configFile = join(directory, "config.json");
-  writeFileSync(configFile, JSON.stringify(config));
+  writeFileSync(configFile, serializeComposition(reconcileLayers(config)));
   const binary = resolve(
     "crates/media-core/target/debug/examples",
     process.platform === "win32" ? "render_fixture.exe" : "render_fixture",
@@ -49,6 +53,16 @@ for (const variant of [
   "wrapped-mono",
   "wrapped-serif",
   "wrapped-mono-bold",
+  "m6-contain-portrait",
+  "m6-text-order",
+  "m6-contain-square",
+  "m6-cover-square",
+  "m6-contain-ultrawide",
+  "m6-cover-ultrawide",
+  "m6-custom",
+  "m6-reordered",
+  "m6-hidden-video",
+  "m6-positioned-band",
 ] as const)
   test(`MP4 real / prévia Canvas: ${variant}`, async ({ page }) => {
     const config = defaultComposition();
@@ -118,9 +132,73 @@ for (const variant of [
         layout: "wrap",
         padding: 8,
       });
-    const ratio = variant === "cover-portrait" ? 9 / 16 : 16 / 9;
-    const source =
-      variant === "cover-portrait" ? files.portrait.png : files.landscape.png;
+    const shape = variant.includes("square")
+      ? files.square!
+      : variant.includes("ultrawide")
+        ? files.unusual!
+        : variant.includes("portrait")
+          ? files.portrait
+          : files.landscape;
+    const ratio = variant.includes("square")
+      ? 1
+      : variant.includes("ultrawide")
+        ? 208 / 64
+        : variant.includes("portrait")
+          ? 9 / 16
+          : 16 / 9;
+    const source = shape.png;
+    if (variant.includes("m6-contain")) config.video.fit = "contain";
+    if (variant === "m6-text-order") {
+      config.texts.push({
+        ...config.texts[0],
+        id: "under-text",
+        text: "TEXTO SOB O VÍDEO",
+        x: 0.2,
+        y: 0.4,
+        width: 0.6,
+        height: 0.1,
+        size: 28,
+      });
+      config.layers = {
+        order: ["@top", "@bottom", "under-text", "@video", "title", "logo"],
+        locked: [],
+        hidden: [],
+      };
+    }
+    if (variant === "m6-custom")
+      Object.assign(config.video, {
+        mode: "custom",
+        fit: "contain",
+        frame: { x: 0.18, y: 0.32, width: 0.56, height: 0.4 },
+        zoom: 1.2,
+        offsetX: 0.06,
+        offsetY: -0.03,
+      });
+    if (variant === "m6-reordered") {
+      Object.assign(config.images[0], { x: 0.3, y: 0.4, width: 0.3 });
+      config.layers = {
+        order: ["@bottom", "logo", "@video", "@top", "title"],
+        locked: ["@video"],
+        hidden: [],
+      };
+      Object.assign(config.bands.top, {
+        x: 0.3,
+        y: 0.4,
+        width: 0.45,
+        height: 0.15,
+        color: "#28334d",
+      });
+    }
+    if (variant === "m6-positioned-band")
+      Object.assign(config.bands.top, {
+        x: 0.2,
+        y: 0.35,
+        width: 0.4,
+        height: 0.15,
+        color: "#823aff",
+      });
+    if (variant === "m6-hidden-video")
+      config.layers = { ...config.layers!, hidden: ["@video"] };
     const scene = buildScene(config, ratio, {
       "art-1": {
         id: "art-1",
@@ -131,11 +209,7 @@ for (const variant of [
         mime: "image/png",
       },
     });
-    const reference = renderProduction(
-      config,
-      variant === "cover-portrait" ? files.portrait.webm : files.landscape.webm,
-      variant,
-    );
+    const reference = renderProduction(config, shape.webm, variant);
     await page.route("**/__editor-fixture/*", (route) => {
       const file = route.request().url().endsWith("reference")
         ? reference
@@ -225,7 +299,28 @@ for (const variant of [
             )
               close++;
           }
+        const under = scene.texts.find((t) => t.id === "under-text");
+        const whiteInk = (pixels: Uint8ClampedArray) => {
+          if (!under) return null;
+          let count = 0;
+          for (let y = under.y; y < under.y + under.height; y++)
+            for (let x = under.x; x < under.x + under.width; x++) {
+              const i = (y * canvas.width + x) * 4;
+              if (pixels[i] > 230 && pixels[i + 1] > 230 && pixels[i + 2] > 230)
+                count++;
+            }
+          return count;
+        };
+        const sample = (pixels: Uint8ClampedArray) =>
+          Array.from(
+            pixels.slice(
+              (288 * canvas.width + 144) * 4,
+              (288 * canvas.width + 144) * 4 + 3,
+            ),
+          );
         return {
+          stackPixel: [sample(a), sample(b)],
+          underTextWhite: [whiteInk(a), whiteInk(b)],
           matching: close / total,
           browserText: bounds(a),
           ffmpegText: bounds(b),
@@ -235,6 +330,12 @@ for (const variant of [
     );
     console.log(`MP4 real ${variant}: ${JSON.stringify(metrics)}`);
     expect(metrics.matching).toBeGreaterThan(0.97);
+    if (variant === "m6-text-order")
+      expect(metrics.underTextWhite).toEqual([0, 0]);
+    if (variant === "m6-reordered")
+      for (const pixel of metrics.stackPixel)
+        for (let i = 0; i < 3; i++)
+          expect(Math.abs(pixel[i] - [40, 51, 77][i])).toBeLessThanOrEqual(16);
     expect(metrics.browserText.every(Number.isFinite)).toBe(true);
     expect(metrics.ffmpegText.every(Number.isFinite)).toBe(true);
     for (let i = 0; i < 4; i++)

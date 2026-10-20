@@ -8,6 +8,7 @@ import { presetClient as desktopPresets } from "./presets/client";
 import type { PresetClient } from "./presets/client";
 import { usePresets } from "./presets/usePresets";
 import { Models, SessionStatus } from "./presets/Models";
+import { Icon } from "./components/Icon";
 import { Panel } from "./components/Panel";
 import { Library } from "./library/Library";
 import { useLibrary } from "./library/useLibrary";
@@ -20,6 +21,7 @@ import type { LibraryClient } from "./library/types";
 export const pages = [
   "Estúdio",
   "Biblioteca",
+  "Modelos",
   "Fila",
   "Configurações",
 ] as const;
@@ -50,19 +52,30 @@ export function App({
         <a className="brand" href="#conteudo" aria-label="Reels Studio início">
           <span className="mark">R</span>
           <span>
-            REELS<span className="brand-sub">STUDIO / LOCAL</span>
+            REELS<span className="brand-sub">STUDIO</span>
           </span>
         </a>
-        <div className="nav-label">ÁREA DE TRABALHO</div>
+        <div className="nav-label">CRIAR E ORGANIZAR</div>
         <nav aria-label="Navegação principal">
-          {pages.map((item, i) => (
+          {pages.map((item) => (
             <button
               key={item}
+              title={item}
               aria-current={page === item ? "page" : undefined}
-              onClick={() => setPage(item)}
+              onClick={() => {
+                setPage(item);
+                if (item === "Modelos") presets.setOpen(true);
+              }}
             >
-              <span aria-hidden="true">{["◫", "▤", "☷", "⚙"][i]}</span>
+              <Icon name={item} />
               {item}
+              {(item === "Biblioteca" || item === "Fila") && (
+                <span className="nav-count" aria-hidden="true">
+                  {item === "Biblioteca"
+                    ? library.items.length
+                    : (exports.status?.overview.waiting ?? 0)}
+                </span>
+              )}
             </button>
           ))}
         </nav>
@@ -79,9 +92,11 @@ export function App({
       <div className="workspace">
         <header>
           <span>
-            Workspace pessoal <span className="muted">/ {page}</span>
+            Meu espaço <span className="muted">/ {page}</span>
           </span>
-          <span className="badge">LOCAL FIRST</span>
+          <span className="header-local">
+            <span className="dot" /> Processamento local
+          </span>
         </header>
         <main
           id="conteudo"
@@ -92,61 +107,71 @@ export function App({
               : undefined
           }
         >
-          <div className="eyebrow">REELS STUDIO / COMPOSIÇÃO LOCAL</div>
+          <div className="eyebrow">SEU ESPAÇO DE CRIAÇÃO</div>
           <h1>{page}</h1>
           <p className="intro">
             {page === "Estúdio"
               ? "Uma composição própria. Todos os vídeos do seu lote."
               : page === "Biblioteca"
                 ? "Todos os seus arquivos, em um só lugar."
-                : page === "Fila"
-                  ? "Acompanhe cada etapa das suas exportações."
-                  : "Uma base privada para o seu fluxo de trabalho."}
+                : page === "Modelos"
+                  ? "Seu estilo, pronto para o próximo lote."
+                  : page === "Fila"
+                    ? "Acompanhe cada etapa das suas exportações."
+                    : "Uma base privada para o seu fluxo de trabalho."}
           </p>
           {presetsClient.available && <SessionStatus state={presets} />}
           <div inert={presets.initializing || presets.sessionChoice}>
-            {page === "Estúdio" && <Models state={presets} />}
-            {(page === "Estúdio" || page === "Biblioteca") &&
-              library.items.length > 0 && (
-                <div className="export-toolbar">
-                  <div>
-                    <strong>
-                      {editor.selectedIds.length} vídeos selecionados
-                    </strong>
-                    <span>Composição própria → MP4 local</span>
-                  </div>
-                  {page === "Biblioteca" && (
-                    <>
-                      <button className="secondary" onClick={editor.selectAll}>
-                        Selecionar analisados
-                      </button>
-                      <button className="link" onClick={editor.clearSelection}>
-                        Limpar seleção
-                      </button>
-                    </>
-                  )}
-                  <button
-                    className="primary"
-                    disabled={
-                      !exportsClient.available || !editor.selectedIds.length
-                    }
-                    onClick={() => setExportIds([...editor.selectedIds])}
-                  >
-                    Exportar selecionados
-                  </button>
-                  {page === "Estúdio" && (
+            <div className={page === "Estúdio" ? "studio-tools" : "page-tools"}>
+              {page === "Estúdio" && <Models state={presets} compact />}
+              {(page === "Estúdio" || page === "Biblioteca") &&
+                library.items.length > 0 && (
+                  <div className="export-toolbar">
+                    <div>
+                      <strong>
+                        {editor.selectedIds.length} vídeos selecionados
+                      </strong>
+                      <span>Composição própria → MP4 local</span>
+                    </div>
+                    {page === "Biblioteca" && (
+                      <>
+                        <button
+                          className="secondary"
+                          onClick={editor.selectAll}
+                        >
+                          Selecionar analisados
+                        </button>
+                        <button
+                          className="link"
+                          onClick={editor.clearSelection}
+                        >
+                          Limpar seleção
+                        </button>
+                      </>
+                    )}
                     <button
-                      className="secondary"
-                      disabled={!exportsClient.available || !editor.active}
-                      onClick={() =>
-                        editor.active && setExportIds([editor.active.id])
+                      className="primary"
+                      disabled={
+                        !exportsClient.available || !editor.selectedIds.length
                       }
+                      onClick={() => setExportIds([...editor.selectedIds])}
                     >
-                      Exportar vídeo atual
+                      Exportar selecionados
                     </button>
-                  )}
-                </div>
-              )}
+                    {page === "Estúdio" && (
+                      <button
+                        className="secondary"
+                        disabled={!exportsClient.available || !editor.active}
+                        onClick={() =>
+                          editor.active && setExportIds([editor.active.id])
+                        }
+                      >
+                        Exportar vídeo atual
+                      </button>
+                    )}
+                  </div>
+                )}
+            </div>
             {page === "Estúdio" &&
             (library.items.length > 0 || !!presets.activeModel) ? (
               <Editor
@@ -226,24 +251,73 @@ export function App({
                 exportVideo={(id) => setExportIds([id])}
                 canExport={exportsClient.available}
               />
+            ) : page === "Modelos" ? (
+              <Models
+                state={presets}
+                onPreview={() => {
+                  presets.setOpen(false);
+                  setPage("Estúdio");
+                }}
+              />
             ) : page === "Configurações" ? (
-              <Panel title="Privacidade por padrão">
-                <dl>
-                  <dt>Armazenamento</dt>
-                  <dd>SQLite local: modelos, recursos e última sessão</dd>
-                  <dt>Conexões externas do aplicativo</dt>
-                  <dd>Nenhum serviço online integrado</dd>
-                  <dt>Processamento de mídia</dt>
-                  <dd>
-                    FFprobe para análise · FFmpeg local para exportar MP4 H.264
-                    / AAC
-                  </dd>
-                </dl>
-                <p className="muted">
-                  As preferências editáveis serão adicionadas quando houver
-                  funções configuráveis.
-                </p>
-              </Panel>
+              <div className="settings-grid">
+                <Panel title="Privacidade por padrão">
+                  <dl>
+                    <dt>Armazenamento</dt>
+                    <dd>SQLite local: modelos, recursos e última sessão</dd>
+                    <dt>Conexões externas do aplicativo</dt>
+                    <dd>Nenhum serviço online integrado</dd>
+                    <dt>Processamento de mídia</dt>
+                    <dd>
+                      FFprobe para análise · FFmpeg local para exportar MP4
+                      H.264 / AAC
+                    </dd>
+                  </dl>
+                  <p className="muted">
+                    As preferências editáveis serão adicionadas quando houver
+                    funções configuráveis.
+                  </p>
+                </Panel>
+                <Panel title="Ferramentas de mídia">
+                  <p>O aplicativo usa as ferramentas do seu computador.</p>
+                  <dl>
+                    <dt>Análise de vídeos</dt>
+                    <dd>
+                      {library.diagnostic?.message ??
+                        "Diagnóstico ainda não disponível"}
+                    </dd>
+                    <dt>Exportação</dt>
+                    <dd>
+                      {exports.status?.error ??
+                        (exports.status
+                          ? "Fila local disponível. FFmpeg e FFprobe são conferidos ao exportar."
+                          : "Abra o aplicativo desktop para consultar a fila.")}
+                    </dd>
+                  </dl>
+                </Panel>
+                <Panel title="Dados e continuidade">
+                  <p>
+                    Modelos, recursos e sessão ficam no SQLite privado. Os
+                    vídeos originais permanecem nas pastas escolhidas.
+                  </p>
+                  <p>
+                    Antes de trocar de versão, preserve sua pasta de dados. A
+                    restauração revalida os arquivos e pede nova análise.
+                  </p>
+                </Panel>
+                <Panel title="Teclado no Estúdio">
+                  <dl>
+                    <dt>Setas / Shift + setas</dt>
+                    <dd>Mover 1 / 10 pixels</dd>
+                    <dt>Ctrl + Z / Ctrl + Shift + Z</dt>
+                    <dd>Desfazer / refazer</dd>
+                    <dt>Escape / Delete</dt>
+                    <dd>Cancelar gesto / remover camada editável</dd>
+                    <dt>Alt durante arraste</dt>
+                    <dd>Desativar encaixe ao centro</dd>
+                  </dl>
+                </Panel>
+              </div>
             ) : (
               <Queue state={exports} />
             )}

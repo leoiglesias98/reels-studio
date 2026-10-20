@@ -10,6 +10,7 @@ import type { Item, LibraryClient } from "../library/types";
 import { formatDuration } from "../library/types";
 import { fitSafeArea, replaceLayer } from "./manipulation";
 import { LayerOverlay } from "./LayerOverlay";
+import { elements, replaceElement } from "./elements";
 import { FONT_FAMILIES } from "./model";
 import type { Artwork, ArtworkClient, Composition } from "./model";
 import { buildScene, safeRect, SAFE_PROFILES } from "./scene";
@@ -36,6 +37,37 @@ export function Preview({
   const [transient, setTransient] = useState<Composition | null>(null);
   const [safeError, setSafeError] = useState("");
   const [previewScale, setPreviewScale] = useState(1);
+  const [fitWidth, setFitWidth] = useState(340);
+  const viewerRef = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const resize = () => {
+      const viewer = viewerRef.current;
+      if (!viewer) return;
+      const available =
+        window.innerHeight -
+        Math.max(0, viewer.getBoundingClientRect().top) -
+        165;
+      const width = Math.round(
+        Math.max(
+          150,
+          Math.min(
+            420,
+            (available * config.canvas.width) / config.canvas.height,
+          ),
+        ),
+      );
+      setFitWidth((old) => (old === width ? old : width));
+    };
+    resize();
+    const observer =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(resize);
+    if (viewerRef.current) observer?.observe(viewerRef.current);
+    window.addEventListener("resize", resize);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", resize);
+    };
+  }, [config.canvas.width, config.canvas.height]);
   useLayoutEffect(() => {
     setTransient(null);
   }, [config, item.id]);
@@ -79,12 +111,22 @@ export function Preview({
     paintScene(
       ctx,
       scene,
-      fontsReady && mediaState === "ready" && video && video.readyState >= 2
-        ? video
-        : null,
+      fontsReady && video && video.readyState >= 2 ? video : null,
       imagesRef.current,
     );
-  }, [scene, fontsReady, mediaState]);
+  }, [scene, fontsReady]);
+  const latestPaint = useRef(paint);
+  useLayoutEffect(() => {
+    latestPaint.current = paint;
+  }, [paint]);
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || typeof video.requestVideoFrameCallback !== "function") return;
+    // loadeddata/canplay can precede the first drawable paused frame in Chromium.
+    // One callback per source, not a continuous loop while paused; use current fonts/scene.
+    const id = video.requestVideoFrameCallback(() => latestPaint.current());
+    return () => video.cancelVideoFrameCallback(id);
+  }, [item.id, sourceUrl]);
   useEffect(() => {
     let cancelled = false;
     if (!document.fonts) {
@@ -161,7 +203,7 @@ export function Preview({
   }, [imageKey, artwork]);
   useEffect(() => {
     paint();
-  }, [paint, imageLoading, imageError]);
+  }, [paint, imageLoading, imageError, mediaState]);
   useEffect(() => {
     if (!playing) return;
     let animation = 0;
@@ -207,18 +249,41 @@ export function Preview({
       ? "Vídeo ausente, alterado ou incompatível com o WebView2. Não há prévia de vídeo confiável."
       : "");
   return (
-    <section className="editor-viewer" aria-label="Visualizador de composição">
+    <section
+      ref={viewerRef}
+      className="editor-viewer"
+      aria-label="Visualizador de composição"
+    >
       <div className="viewer-heading">
         <span>PRÉVIA LOCAL</span>
         <span>
           {config.canvas.width} × {config.canvas.height} · 9:16
         </span>
       </div>
+      <div className="framing-status" role="status">
+        <span>
+          {config.layers?.hidden.includes("@video")
+            ? "Vídeo oculto · áudio preservado"
+            : config.video.mode === "contain"
+              ? "AJUSTAR · imagem inteira"
+              : config.video.mode === "cover"
+                ? "PREENCHER · com recorte"
+                : "LIVRE · personalizado"}
+        </span>
+        {scene && !config.layers?.hidden.includes("@video") && (
+          <span>
+            {scene.video.visible.width + 1 < scene.video.rect.width ||
+            scene.video.visible.height + 1 < scene.video.rect.height
+              ? "Parte da imagem fica fora da composição"
+              : "Enquadramento completo"}
+          </span>
+        )}
+      </div>
       <div
         className="composition-wrap"
         style={{
           aspectRatio: `${config.canvas.width}/${config.canvas.height}`,
-          width: `min(100%, ${340 * previewScale}px)`,
+          width: `min(100%, ${fitWidth * previewScale}px)`,
         }}
       >
         <video
@@ -236,7 +301,11 @@ export function Preview({
             setPlaying(false);
             setTime(0);
           }}
-          onLoadedData={() => setMediaState("ready")}
+          onLoadedData={() => {
+            setMediaState("ready");
+            paint();
+          }}
+          onCanPlay={paint}
           onSeeked={paint}
           onError={() => {
             setMediaState("error");
@@ -345,7 +414,12 @@ export function Preview({
         />
       </div>
       {scene?.texts
-        .filter((t) => t.text && (t.overflow || t.unsupported || t.outside))
+        .filter(
+          (t) =>
+            !config.layers?.hidden.includes(t.id) &&
+            t.text &&
+            (t.overflow || t.unsupported || t.outside),
+        )
         .map((t) => (
           <p className="text-warning" role="alert" key={t.id}>
             {t.outside
@@ -367,7 +441,7 @@ export function Preview({
             onChange={(e) => setPreviewScale(Number(e.target.value))}
           >
             <option value={0.75}>75%</option>
-            <option value={1}>Ajustar</option>
+            <option value={1}>Ajustar à janela</option>
             <option value={1.25}>125%</option>
             <option value={1.5}>150%</option>
           </select>
@@ -400,22 +474,42 @@ export function Preview({
         <button
           className="secondary"
           onClick={() => {
-            const layer = [...config.texts, ...config.images].find(
+            const element = elements(config, assets).find(
               (t) => t.id === selected,
             );
-            if (!layer) return;
+            if (!element || config.layers?.locked.includes(selected)) return;
             try {
-              onChange(
-                replaceLayer(
-                  config,
-                  fitSafeArea(layer, config, assets, {
-                    x: safe.x / config.canvas.width,
-                    y: safe.y / config.canvas.height,
-                    width: safe.width / config.canvas.width,
-                    height: safe.height / config.canvas.height,
+              const area = {
+                x: safe.x / config.canvas.width,
+                y: safe.y / config.canvas.height,
+                width: safe.width / config.canvas.width,
+                height: safe.height / config.canvas.height,
+              };
+              if (element.layer)
+                onChange(
+                  replaceLayer(
+                    config,
+                    fitSafeArea(element.layer, config, assets, area),
+                  ),
+                );
+              else {
+                const b = element.box,
+                  scale = Math.min(
+                    1,
+                    area.width / b.width,
+                    area.height / b.height,
+                  );
+                const width = b.width * scale,
+                  height = b.height * scale;
+                onChange(
+                  replaceElement(config, element, {
+                    width,
+                    height,
+                    x: area.x + (area.width - width) / 2,
+                    y: area.y + (area.height - height) / 2,
                   }),
-                ),
-              );
+                );
+              }
               setSafeError("");
             } catch (error) {
               setSafeError(
