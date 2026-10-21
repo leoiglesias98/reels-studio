@@ -94,14 +94,29 @@ pub fn validate_pattern(pattern: &str) -> Result<(), String> {
     {
         return Err("Padrão de nome inválido: use texto e {nome}/{indice}, sem separadores ou caracteres reservados.".into());
     }
-    let stripped = pattern.replace("{nome}", "video").replace("{indice}", "1");
+    let stripped = pattern
+        .replace("{nome}", "video")
+        .replace("{indice}", "1")
+        .replace("{ordem}", "001")
+        .replace("{ordem4}", "0001");
     if stripped.contains(['{', '}']) {
-        return Err("Tokens permitidos: {nome} e {indice}.".into());
+        return Err("Tokens permitidos: {nome}, {indice}, {ordem} e {ordem4}.".into());
     }
     validate_name(&format!("{stripped}.mp4"))
 }
 pub fn filename(pattern: &str, source: &AuthorizedFile, index: i64) -> Result<String, String> {
+    filename_numbered(pattern, source, index, index)
+}
+pub fn filename_numbered(
+    pattern: &str,
+    source: &AuthorizedFile,
+    index: i64,
+    order: i64,
+) -> Result<String, String> {
     validate_pattern(pattern)?;
+    if order < 1 || order > 1_000_000_000 {
+        return Err("Índice de lote inválido.".into());
+    }
     let original = source
         .path
         .file_stem()
@@ -124,6 +139,8 @@ pub fn filename(pattern: &str, source: &AuthorizedFile, index: i64) -> Result<St
         pattern
             .replace("{nome}", base)
             .replace("{indice}", &index.to_string())
+            .replace("{ordem}", &format!("{order:03}"))
+            .replace("{ordem4}", &format!("{order:04}"))
     );
     validate_name(&name)?;
     Ok(name)

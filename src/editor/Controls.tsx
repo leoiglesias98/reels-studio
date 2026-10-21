@@ -1,5 +1,5 @@
-import { FONT_FAMILIES } from "./model";
-import { Layers } from "./Layers";
+import { FONT_PACK } from "./fonts";
+import { FontPicker } from "./FontPicker";
 import { boundedBox, framing, restoreFraming } from "./elements";
 import type { Composition, ImageLayer, TextLayer } from "./model";
 import type { EditorState } from "./useEditor";
@@ -87,7 +87,7 @@ export function Controls({ state }: { state: EditorState }) {
       video: {
         ...config.video,
         ...part,
-        ...(part.frame ? { frame: boundedBox(part.frame) } : {}),
+
         ...("zoom" in part ||
         "offsetX" in part ||
         "offsetY" in part ||
@@ -170,7 +170,6 @@ export function Controls({ state }: { state: EditorState }) {
           </button>
         ))}
       </div>
-      <Layers state={state} />
       <fieldset className="settings-content">
         {tab === "video" && (
           <fieldset
@@ -205,7 +204,7 @@ export function Controls({ state }: { state: EditorState }) {
                 ? "Vídeo inteiro, sem cortes. O espaço restante usa o fundo da composição."
                 : config.video.mode === "cover"
                   ? "Preenche a área. As partes que ultrapassam a moldura serão recortadas."
-                  : "Ajuste a área com as alças ou use precisão. A base de escala e o recorte aparecem abaixo."}
+                  : "Mova e amplie além das bordas: o conteúdo externo é permitido e será recortado na exportação. Alt desativa o alinhamento magnético."}
             </p>
             <button
               className="secondary"
@@ -299,8 +298,8 @@ export function Controls({ state }: { state: EditorState }) {
                       ["Área: X", "Área: Y", "Área: largura", "Área: altura"][i]
                     }
                     value={config.video.frame[key] * 100}
-                    min={key === "width" || key === "height" ? 1 : 0}
-                    max={100}
+                    min={key === "width" || key === "height" ? 1 : -400}
+                    max={400}
                     suffix="%"
                     onChange={(n) =>
                       video({
@@ -441,36 +440,27 @@ export function Controls({ state }: { state: EditorState }) {
                         }
                       />
                     </label>
-                    <label className="edit-control">
-                      Fonte do texto {index + 1}
-                      <select
-                        aria-label={`Fonte do texto ${index + 1}`}
-                        style={{ fontFamily: FONT_FAMILIES[layer.font] }}
-                        value={layer.font}
-                        onChange={(e) =>
-                          text(layer.id, {
-                            font: e.target.value as TextLayer["font"],
-                          })
-                        }
-                      >
-                        {Object.entries(FONT_FAMILIES).map(([key, family]) => (
-                          <option
-                            key={key}
-                            value={key}
-                            style={{ fontFamily: family }}
-                          >
-                            {key === "sans"
-                              ? "Liberation Sans · títulos"
-                              : key === "serif"
-                                ? "Liberation Serif · editorial"
-                                : "Liberation Mono · técnico"}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                    <FontPicker
+                      index={index}
+                      value={layer.font}
+                      sample={layer.text}
+                      onChange={(font) =>
+                        text(layer.id, {
+                          font,
+                          ...(font in FONT_PACK &&
+                          FONT_PACK[font as keyof typeof FONT_PACK].single
+                            ? { weight: 400 as const }
+                            : {}),
+                        })
+                      }
+                    />
                     <label className="edit-control">
                       Peso do texto {index + 1}
                       <select
+                        disabled={
+                          layer.font in FONT_PACK &&
+                          FONT_PACK[layer.font as keyof typeof FONT_PACK].single
+                        }
                         value={layer.weight ?? 400}
                         onChange={(e) =>
                           text(layer.id, {
@@ -635,6 +625,13 @@ export function Controls({ state }: { state: EditorState }) {
                     disabled={config.layers?.locked.includes(layer.id)}
                   >
                     <legend>Imagem {index + 1}</legend>
+                    <button
+                      className="secondary"
+                      disabled={state.importing || !state.artwork.available}
+                      onClick={() => void state.replaceImage(layer.id)}
+                    >
+                      Substituir imagem {index + 1}
+                    </button>
                     <p className="asset-name">
                       {state.assets[layer.assetId]?.name ??
                         "Imagem não autorizada"}

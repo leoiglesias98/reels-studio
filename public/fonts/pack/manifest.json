@@ -1,0 +1,646 @@
+{
+  "schema": 1,
+  "sourceCommit": "47d54ca1ebb14fd864695f1d39dc734f39017c33",
+  "generator": "fontTools 4.61.1; static wght 400/700, remaining axes default; variable derivatives renamed RS Pack F01..F22, without upstream Reserved Font Names",
+  "fonts": {
+    "inter": {
+      "name": "Inter",
+      "tags": [
+        "Popular",
+        "Sans"
+      ],
+      "license": "OFL-1.1",
+      "licenseFile": "inter-LICENSE.txt",
+      "licenseSha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57",
+      "sourceDirectory": "https://github.com/google/fonts/tree/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/inter",
+      "weights": {
+        "400": {
+          "file": "inter-400.ttf",
+          "sha256": "a11bd64fe0055f8b3d6fb2dc375504f6c7735e41f3116d56f1b007139179a9cf",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/inter/Inter%5Bopsz%2Cwght%5D.ttf",
+          "sourceSha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031",
+          "modified": true
+        },
+        "700": {
+          "file": "inter-700.ttf",
+          "sha256": "a8c0d0bf257b1859dcbceb687a91a03032236703575fae7263e24bc90d26e9af",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/inter/Inter%5Bopsz%2Cwght%5D.ttf",
+          "sourceSha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031",
+          "modified": true
+        }
+      },
+      "displayName": "RS F01",
+      "localFamily": "RS Pack F01"
+    },
+    "montserrat": {
+      "name": "Montserrat",
+      "tags": [
+        "Popular",
+        "Sans"
+      ],
+      "license": "OFL-1.1",
+      "licenseFile": "montserrat-LICENSE.txt",
+      "licenseSha256": "8b7141c03fa4f8d44e6345d5d4931709290f0f67875e452e95ac1fd3a027802e",
+      "sourceDirectory": "https://github.com/google/fonts/tree/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/montserrat",
+      "weights": {
+        "400": {
+          "file": "montserrat-400.ttf",
+          "sha256": "feb24fbacf6291a73ea23a38b27d1bd7a0d7b32a747a18676df4ef22fe5a2bc1",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/montserrat/Montserrat%5Bwght%5D.ttf",
+          "sourceSha256": "0f7b311b2f3279e4eef9b2f968bcdbab6e28f4daeb1f049f4f278a902bcd82f7",
+          "modified": true
+        },
+        "700": {
+          "file": "montserrat-700.ttf",
+          "sha256": "48c22f7c4ca1d415102f4096393061145ede442613c3de176e7843475af6f0f5",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/montserrat/Montserrat%5Bwght%5D.ttf",
+          "sourceSha256": "0f7b311b2f3279e4eef9b2f968bcdbab6e28f4daeb1f049f4f278a902bcd82f7",
+          "modified": true
+        }
+      },
+      "displayName": "RS F02",
+      "localFamily": "RS Pack F02"
+    },
+    "poppins": {
+      "name": "Poppins",
+      "tags": [
+        "Popular",
+        "Sans"
+      ],
+      "license": "OFL-1.1",
+      "licenseFile": "poppins-LICENSE.txt",
+      "licenseSha256": "6be04893d770899a015649c7aa3b582f871b272f8747a92b78b17c3e5c8b2573",
+      "sourceDirectory": "https://github.com/google/fonts/tree/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/poppins",
+      "weights": {
+        "400": {
+          "file": "poppins-400.ttf",
+          "sha256": "7e65201e9b79159e2300267cc885e16c8dcef2424cdfa09a29bfb0980a94a7ba",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/poppins/Poppins-Regular.ttf",
+          "sourceSha256": "7e65201e9b79159e2300267cc885e16c8dcef2424cdfa09a29bfb0980a94a7ba",
+          "modified": false
+        },
+        "700": {
+          "file": "poppins-700.ttf",
+          "sha256": "983676516167748b74de6f4771fb384c664fd913acb8b471122ecacf5da5ea6c",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/poppins/Poppins-Bold.ttf",
+          "sourceSha256": "983676516167748b74de6f4771fb384c664fd913acb8b471122ecacf5da5ea6c",
+          "modified": false
+        }
+      },
+      "displayName": "Poppins",
+      "localFamily": "RS Pack poppins"
+    },
+    "dmsans": {
+      "name": "DM Sans",
+      "tags": [
+        "Popular",
+        "Sans"
+      ],
+      "license": "OFL-1.1",
+      "licenseFile": "dmsans-LICENSE.txt",
+      "licenseSha256": "9af36190332437f5ecd09974de43c1f7c77a310a996cdd8ceb25628b458840e1",
+      "sourceDirectory": "https://github.com/google/fonts/tree/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/dmsans",
+      "weights": {
+        "400": {
+          "file": "dmsans-400.ttf",
+          "sha256": "a22bb52f0a7a67aa629435b5d8c26b12211cd0c4ac0760adcfd05034fabff2fc",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/dmsans/DMSans%5Bopsz%2Cwght%5D.ttf",
+          "sourceSha256": "8cd08d97e89c24d0aa92edd2f0f4c8ee6195eee9b7c9f154865a58b02f0c1c0d",
+          "modified": true
+        },
+        "700": {
+          "file": "dmsans-700.ttf",
+          "sha256": "d8e1fd76fb02b60412afd763492f20c99c94977da743be1d0c9652b754a64253",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/dmsans/DMSans%5Bopsz%2Cwght%5D.ttf",
+          "sourceSha256": "8cd08d97e89c24d0aa92edd2f0f4c8ee6195eee9b7c9f154865a58b02f0c1c0d",
+          "modified": true
+        }
+      },
+      "displayName": "RS F04",
+      "localFamily": "RS Pack F04"
+    },
+    "raleway": {
+      "name": "Raleway",
+      "tags": [
+        "Popular",
+        "Sans"
+      ],
+      "license": "OFL-1.1",
+      "licenseFile": "raleway-LICENSE.txt",
+      "licenseSha256": "7e946cf1171784d1015279e7dc35f827957a6b5d1f1f659ae0c98e5f5e37ed9b",
+      "sourceDirectory": "https://github.com/google/fonts/tree/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/raleway",
+      "weights": {
+        "400": {
+          "file": "raleway-400.ttf",
+          "sha256": "58f1d591db44cedb4d91fb52c1e81ea3151b6c278317f65521b84756035febd4",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/raleway/Raleway%5Bwght%5D.ttf",
+          "sourceSha256": "8bbcc3eb8275c388f4bcd998832f8a4b943eadbaf6a595205312774b5951aefb",
+          "modified": true
+        },
+        "700": {
+          "file": "raleway-700.ttf",
+          "sha256": "22edd702692fe6eef131e85dbe304fe12abaaa01ada9a1e5c97c8d801aca5af9",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/raleway/Raleway%5Bwght%5D.ttf",
+          "sourceSha256": "8bbcc3eb8275c388f4bcd998832f8a4b943eadbaf6a595205312774b5951aefb",
+          "modified": true
+        }
+      },
+      "displayName": "RS F05",
+      "localFamily": "RS Pack F05"
+    },
+    "manrope": {
+      "name": "Manrope",
+      "tags": [
+        "Popular",
+        "Sans"
+      ],
+      "license": "OFL-1.1",
+      "licenseFile": "manrope-LICENSE.txt",
+      "licenseSha256": "58172e0c0fac2cda8a37b348164bb55e44b0e69051e557e92b1d3f6910141f7b",
+      "sourceDirectory": "https://github.com/google/fonts/tree/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/manrope",
+      "weights": {
+        "400": {
+          "file": "manrope-400.ttf",
+          "sha256": "47780463a4cf82bd8d960b8d28a94eb5180a9bac23215f7e90b3c233f713c212",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/manrope/Manrope%5Bwght%5D.ttf",
+          "sourceSha256": "3ae11c49db0455a3cc33e37d380f20fdb8c7f8b41dc07625c177e3d87a9d6ae6",
+          "modified": true
+        },
+        "700": {
+          "file": "manrope-700.ttf",
+          "sha256": "5576d9073b6c8f9884ad94d00e4ac735e87bceadbde0fa9d64c6b9c141658b95",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/manrope/Manrope%5Bwght%5D.ttf",
+          "sourceSha256": "3ae11c49db0455a3cc33e37d380f20fdb8c7f8b41dc07625c177e3d87a9d6ae6",
+          "modified": true
+        }
+      },
+      "displayName": "RS F06",
+      "localFamily": "RS Pack F06"
+    },
+    "rubik": {
+      "name": "Rubik",
+      "tags": [
+        "Popular",
+        "Sans"
+      ],
+      "license": "OFL-1.1",
+      "licenseFile": "rubik-LICENSE.txt",
+      "licenseSha256": "472cbe7c25441df63e9c7864b43eb3c0f4b3df950c66a76224e6cfe1eae843fb",
+      "sourceDirectory": "https://github.com/google/fonts/tree/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/rubik",
+      "weights": {
+        "400": {
+          "file": "rubik-400.ttf",
+          "sha256": "78b93b5fab59c71cbfcc45761ecb148affe4a99484e2ca95c9d9774cce18cd4d",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/rubik/Rubik%5Bwght%5D.ttf",
+          "sourceSha256": "1b3a7437ba2af80e465e773ed60c5036d1ba6ace492d89046dbcf18fb31e4e88",
+          "modified": true
+        },
+        "700": {
+          "file": "rubik-700.ttf",
+          "sha256": "ebe004b26e32e57f469ca06a6d86dce7aa228ce20893d93e91003053660ef0a3",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/rubik/Rubik%5Bwght%5D.ttf",
+          "sourceSha256": "1b3a7437ba2af80e465e773ed60c5036d1ba6ace492d89046dbcf18fb31e4e88",
+          "modified": true
+        }
+      },
+      "displayName": "RS F07",
+      "localFamily": "RS Pack F07"
+    },
+    "bebasneue": {
+      "name": "Bebas Neue",
+      "tags": [
+        "T\u00edtulo",
+        "Display"
+      ],
+      "license": "OFL-1.1",
+      "licenseFile": "bebasneue-LICENSE.txt",
+      "licenseSha256": "72082f6cb4d04be2ecf7cc7d9e1e7d73787f0af8a5a278a47cade70c16b78341",
+      "sourceDirectory": "https://github.com/google/fonts/tree/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/bebasneue",
+      "weights": {
+        "400": {
+          "file": "bebasneue-400.ttf",
+          "sha256": "08e4623805102d819f58601e46e345648846075e363b2ceb23313c2d1c83ec73",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/bebasneue/BebasNeue-Regular.ttf",
+          "sourceSha256": "08e4623805102d819f58601e46e345648846075e363b2ceb23313c2d1c83ec73",
+          "modified": false
+        },
+        "700": {
+          "file": "bebasneue-400.ttf",
+          "sha256": "08e4623805102d819f58601e46e345648846075e363b2ceb23313c2d1c83ec73",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/bebasneue/BebasNeue-Regular.ttf",
+          "sourceSha256": "08e4623805102d819f58601e46e345648846075e363b2ceb23313c2d1c83ec73",
+          "modified": false
+        }
+      },
+      "displayName": "Bebas Neue",
+      "localFamily": "RS Pack bebasneue"
+    },
+    "anton": {
+      "name": "Anton",
+      "tags": [
+        "T\u00edtulo",
+        "Display"
+      ],
+      "license": "OFL-1.1",
+      "licenseFile": "anton-LICENSE.txt",
+      "licenseSha256": "ee67e6ee22790b7929f1a3769ca2801d565c64b5a9096942c1adf5596de9c9e4",
+      "sourceDirectory": "https://github.com/google/fonts/tree/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/anton",
+      "weights": {
+        "400": {
+          "file": "anton-400.ttf",
+          "sha256": "a4ba3a92350ebb031da0cb47630ac49eb265082ca1bc0450442f4a83ab947cab",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/anton/Anton-Regular.ttf",
+          "sourceSha256": "a4ba3a92350ebb031da0cb47630ac49eb265082ca1bc0450442f4a83ab947cab",
+          "modified": false
+        },
+        "700": {
+          "file": "anton-400.ttf",
+          "sha256": "a4ba3a92350ebb031da0cb47630ac49eb265082ca1bc0450442f4a83ab947cab",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/anton/Anton-Regular.ttf",
+          "sourceSha256": "a4ba3a92350ebb031da0cb47630ac49eb265082ca1bc0450442f4a83ab947cab",
+          "modified": false
+        }
+      },
+      "displayName": "Anton",
+      "localFamily": "RS Pack anton"
+    },
+    "oswald": {
+      "name": "Oswald",
+      "tags": [
+        "T\u00edtulo",
+        "Display"
+      ],
+      "license": "OFL-1.1",
+      "licenseFile": "oswald-LICENSE.txt",
+      "licenseSha256": "0fd731a904b729a4e02eaf5e8ebd06783edd9abe400e8882760160230675b652",
+      "sourceDirectory": "https://github.com/google/fonts/tree/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/oswald",
+      "weights": {
+        "400": {
+          "file": "oswald-400.ttf",
+          "sha256": "963f2b411a1972b282f593e1447cb0a7e7dbb2327e915aedb56a3ecb425c5a7e",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/oswald/Oswald%5Bwght%5D.ttf",
+          "sourceSha256": "5b38c246e255a12f5712d640d56bcced0472466fc68983d2d0410ec0457c2817",
+          "modified": true
+        },
+        "700": {
+          "file": "oswald-700.ttf",
+          "sha256": "50fb8cf59a91282108fe796c9f5a55e76e7bdacba76906bdc405539ce26d0e05",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/oswald/Oswald%5Bwght%5D.ttf",
+          "sourceSha256": "5b38c246e255a12f5712d640d56bcced0472466fc68983d2d0410ec0457c2817",
+          "modified": true
+        }
+      },
+      "displayName": "RS F10",
+      "localFamily": "RS Pack F10"
+    },
+    "archivoblack": {
+      "name": "Archivo Black",
+      "tags": [
+        "T\u00edtulo",
+        "Display"
+      ],
+      "license": "OFL-1.1",
+      "licenseFile": "archivoblack-LICENSE.txt",
+      "licenseSha256": "3173acd82f8c6159b5b1037b539fcbd4edff68e65c2ea8b9412b5a5ca97b08ff",
+      "sourceDirectory": "https://github.com/google/fonts/tree/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/archivoblack",
+      "weights": {
+        "400": {
+          "file": "archivoblack-400.ttf",
+          "sha256": "dd9a89a019b4849f66ab75455fe7bdf931311042cbb0f0f97acc061539703180",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/archivoblack/ArchivoBlack-Regular.ttf",
+          "sourceSha256": "dd9a89a019b4849f66ab75455fe7bdf931311042cbb0f0f97acc061539703180",
+          "modified": false
+        },
+        "700": {
+          "file": "archivoblack-400.ttf",
+          "sha256": "dd9a89a019b4849f66ab75455fe7bdf931311042cbb0f0f97acc061539703180",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/archivoblack/ArchivoBlack-Regular.ttf",
+          "sourceSha256": "dd9a89a019b4849f66ab75455fe7bdf931311042cbb0f0f97acc061539703180",
+          "modified": false
+        }
+      },
+      "displayName": "Archivo Black",
+      "localFamily": "RS Pack archivoblack"
+    },
+    "leaguespartan": {
+      "name": "League Spartan",
+      "tags": [
+        "T\u00edtulo",
+        "Display"
+      ],
+      "license": "OFL-1.1",
+      "licenseFile": "leaguespartan-LICENSE.txt",
+      "licenseSha256": "41c9980cacc325ccd1afa6553bcae038cc6c74fa519aff60bacb99e3854292ce",
+      "sourceDirectory": "https://github.com/google/fonts/tree/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/leaguespartan",
+      "weights": {
+        "400": {
+          "file": "leaguespartan-400.ttf",
+          "sha256": "dfac80b0cd5e3f618f87fee36b406595eeec2fd9b82fc8e0b137201f70a6358b",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/leaguespartan/LeagueSpartan%5Bwght%5D.ttf",
+          "sourceSha256": "2dbb6290b39ab7c48a40b18f74ca59ef48a69a015c3ea0542703f0c6ce51d617",
+          "modified": true
+        },
+        "700": {
+          "file": "leaguespartan-700.ttf",
+          "sha256": "725c3512d1f22cd6fdaa6d5d3c69b63977f926bbe19dddab47df0ad2bec44e46",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/leaguespartan/LeagueSpartan%5Bwght%5D.ttf",
+          "sourceSha256": "2dbb6290b39ab7c48a40b18f74ca59ef48a69a015c3ea0542703f0c6ce51d617",
+          "modified": true
+        }
+      },
+      "displayName": "RS F12",
+      "localFamily": "RS Pack F12"
+    },
+    "barlowcondensed": {
+      "name": "Barlow Condensed",
+      "tags": [
+        "T\u00edtulo",
+        "Display"
+      ],
+      "license": "OFL-1.1",
+      "licenseFile": "barlowcondensed-LICENSE.txt",
+      "licenseSha256": "186d750eb496a4c17a76385f82be6aea2ac1cf2de074a811d63786cf374ea73f",
+      "sourceDirectory": "https://github.com/google/fonts/tree/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/barlowcondensed",
+      "weights": {
+        "400": {
+          "file": "barlowcondensed-400.ttf",
+          "sha256": "583cec5da3b84bc4dc7c9c72e2a565c94d34e431518b19d7e250b7830ad5f996",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/barlowcondensed/BarlowCondensed-Regular.ttf",
+          "sourceSha256": "583cec5da3b84bc4dc7c9c72e2a565c94d34e431518b19d7e250b7830ad5f996",
+          "modified": false
+        },
+        "700": {
+          "file": "barlowcondensed-700.ttf",
+          "sha256": "e476562ec9c1e16cf16475895b511f08c804f438cc9a9f80a44ea50a0eeb5b65",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/barlowcondensed/BarlowCondensed-Bold.ttf",
+          "sourceSha256": "e476562ec9c1e16cf16475895b511f08c804f438cc9a9f80a44ea50a0eeb5b65",
+          "modified": false
+        }
+      },
+      "displayName": "Barlow Condensed",
+      "localFamily": "RS Pack barlowcondensed"
+    },
+    "alfaslabone": {
+      "name": "Alfa Slab One",
+      "tags": [
+        "Retro",
+        "Display"
+      ],
+      "license": "OFL-1.1",
+      "licenseFile": "alfaslabone-LICENSE.txt",
+      "licenseSha256": "e315abc82a78710c7242e2f2e6529651fd631d4d50e6ad98ea194f9b54c3d701",
+      "sourceDirectory": "https://github.com/google/fonts/tree/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/alfaslabone",
+      "weights": {
+        "400": {
+          "file": "alfaslabone-400.ttf",
+          "sha256": "28664afa698a3393bd5a29eec750230a0645c5301d62200e5f2d3a027fb2299d",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/alfaslabone/AlfaSlabOne-Regular.ttf",
+          "sourceSha256": "28664afa698a3393bd5a29eec750230a0645c5301d62200e5f2d3a027fb2299d",
+          "modified": false
+        },
+        "700": {
+          "file": "alfaslabone-400.ttf",
+          "sha256": "28664afa698a3393bd5a29eec750230a0645c5301d62200e5f2d3a027fb2299d",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/alfaslabone/AlfaSlabOne-Regular.ttf",
+          "sourceSha256": "28664afa698a3393bd5a29eec750230a0645c5301d62200e5f2d3a027fb2299d",
+          "modified": false
+        }
+      },
+      "displayName": "Alfa Slab One",
+      "localFamily": "RS Pack alfaslabone"
+    },
+    "permanentmarker": {
+      "name": "Permanent Marker",
+      "tags": [
+        "Street",
+        "Display"
+      ],
+      "license": "Apache-2.0",
+      "licenseFile": "permanentmarker-LICENSE.txt",
+      "licenseSha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "sourceDirectory": "https://github.com/google/fonts/tree/47d54ca1ebb14fd864695f1d39dc734f39017c33/apache/permanentmarker",
+      "weights": {
+        "400": {
+          "file": "permanentmarker-400.ttf",
+          "sha256": "28f82c8a7943cb8e9d599f8554da1d4fc75dbcf69b9885ad6c0611d20c6946c5",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/apache/permanentmarker/PermanentMarker-Regular.ttf",
+          "sourceSha256": "28f82c8a7943cb8e9d599f8554da1d4fc75dbcf69b9885ad6c0611d20c6946c5",
+          "modified": false
+        },
+        "700": {
+          "file": "permanentmarker-400.ttf",
+          "sha256": "28f82c8a7943cb8e9d599f8554da1d4fc75dbcf69b9885ad6c0611d20c6946c5",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/apache/permanentmarker/PermanentMarker-Regular.ttf",
+          "sourceSha256": "28f82c8a7943cb8e9d599f8554da1d4fc75dbcf69b9885ad6c0611d20c6946c5",
+          "modified": false
+        }
+      },
+      "displayName": "Permanent Marker",
+      "localFamily": "RS Pack permanentmarker"
+    },
+    "playfairdisplay": {
+      "name": "Playfair Display",
+      "tags": [
+        "Cinem\u00e1tico",
+        "Display"
+      ],
+      "license": "OFL-1.1",
+      "licenseFile": "playfairdisplay-LICENSE.txt",
+      "licenseSha256": "566be814f8e96e93dfa16101331557eb6b5467e9e03f627c0910fe93ca12300e",
+      "sourceDirectory": "https://github.com/google/fonts/tree/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/playfairdisplay",
+      "weights": {
+        "400": {
+          "file": "playfairdisplay-400.ttf",
+          "sha256": "0a418bd9976cd48cb623cec7d7740d44cb4860053aea54d359667331019e039a",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/playfairdisplay/PlayfairDisplay%5Bwght%5D.ttf",
+          "sourceSha256": "c40f2293766a503bc70cce9e512ef844a4ccb7cbcde792fe2ea31d191917d8d6",
+          "modified": true
+        },
+        "700": {
+          "file": "playfairdisplay-700.ttf",
+          "sha256": "f66ad88fcfcf4c8c58ac9d234b90b70e0cb0a5ce56f22bb6bd766ad9aace42b0",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/playfairdisplay/PlayfairDisplay%5Bwght%5D.ttf",
+          "sourceSha256": "c40f2293766a503bc70cce9e512ef844a4ccb7cbcde792fe2ea31d191917d8d6",
+          "modified": true
+        }
+      },
+      "displayName": "RS F16",
+      "localFamily": "RS Pack F16"
+    },
+    "librebaskerville": {
+      "name": "Libre Baskerville",
+      "tags": [
+        "Cinem\u00e1tico",
+        "Display"
+      ],
+      "license": "OFL-1.1",
+      "licenseFile": "librebaskerville-LICENSE.txt",
+      "licenseSha256": "3624eddd4c8f8a908130a417ae7cd089c9da69899c4e0ca1a5217d0a6fae16fd",
+      "sourceDirectory": "https://github.com/google/fonts/tree/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/librebaskerville",
+      "weights": {
+        "400": {
+          "file": "librebaskerville-400.ttf",
+          "sha256": "469db3aa7045f856a7764bb6366b72d59ec8508f714759ab1b29b6e65aa49c9c",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/librebaskerville/LibreBaskerville%5Bwght%5D.ttf",
+          "sourceSha256": "05a95421961341c5b2556285e8415df9db27dab4f4abe22b446b3c6a8b916c5d",
+          "modified": true
+        },
+        "700": {
+          "file": "librebaskerville-700.ttf",
+          "sha256": "427b746f9a0735466b32a90f1d254aeb85c9c49b8d9433b18a972b6aa67e4ed2",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/librebaskerville/LibreBaskerville%5Bwght%5D.ttf",
+          "sourceSha256": "05a95421961341c5b2556285e8415df9db27dab4f4abe22b446b3c6a8b916c5d",
+          "modified": true
+        }
+      },
+      "displayName": "RS F17",
+      "localFamily": "RS Pack F17"
+    },
+    "orbitron": {
+      "name": "Orbitron",
+      "tags": [
+        "Cinem\u00e1tico",
+        "Display"
+      ],
+      "license": "OFL-1.1",
+      "licenseFile": "orbitron-LICENSE.txt",
+      "licenseSha256": "ab609b0e110d622435ff337cdf233288556e011bbf9bd0550be98846c0630819",
+      "sourceDirectory": "https://github.com/google/fonts/tree/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/orbitron",
+      "weights": {
+        "400": {
+          "file": "orbitron-400.ttf",
+          "sha256": "753089cba0446c9f98df2af78a6c97e57b435b936509b8524dd7dcefc1d4b695",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/orbitron/Orbitron%5Bwght%5D.ttf",
+          "sourceSha256": "f42db2dd16e642258e35782916eceb1dcdbea06fb958d77ad71dc5963587e8fd",
+          "modified": true
+        },
+        "700": {
+          "file": "orbitron-700.ttf",
+          "sha256": "dd7588980cf0c60c493da9de3f116b637562702ea20e5810e015da8cb9f491a0",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/orbitron/Orbitron%5Bwght%5D.ttf",
+          "sourceSha256": "f42db2dd16e642258e35782916eceb1dcdbea06fb958d77ad71dc5963587e8fd",
+          "modified": true
+        }
+      },
+      "displayName": "RS F18",
+      "localFamily": "RS Pack F18"
+    },
+    "exo2": {
+      "name": "Exo 2",
+      "tags": [
+        "Cinem\u00e1tico",
+        "Display"
+      ],
+      "license": "OFL-1.1",
+      "licenseFile": "exo2-LICENSE.txt",
+      "licenseSha256": "7f95a8eeecc6904ffc81cd10cc8ebc7fcee72a67922924bf45f02dff03b88127",
+      "sourceDirectory": "https://github.com/google/fonts/tree/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/exo2",
+      "weights": {
+        "400": {
+          "file": "exo2-400.ttf",
+          "sha256": "66added61eef3efd2946fc9897103d08874eeff856e9f2dc141418e419b9cfff",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/exo2/Exo2%5Bwght%5D.ttf",
+          "sourceSha256": "205a448676a2586f9c57c25f3d5c58ca8db7e6cf5edf7506783a010c6fe2bfb5",
+          "modified": true
+        },
+        "700": {
+          "file": "exo2-700.ttf",
+          "sha256": "939eac534817d0ef64f16f5ffea6ebf39dd249780d3950270a17a2e6fd12b3ff",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/exo2/Exo2%5Bwght%5D.ttf",
+          "sourceSha256": "205a448676a2586f9c57c25f3d5c58ca8db7e6cf5edf7506783a010c6fe2bfb5",
+          "modified": true
+        }
+      },
+      "displayName": "RS F19",
+      "localFamily": "RS Pack F19"
+    },
+    "sora": {
+      "name": "Sora",
+      "tags": [
+        "Popular",
+        "Sans"
+      ],
+      "license": "OFL-1.1",
+      "licenseFile": "sora-LICENSE.txt",
+      "licenseSha256": "ba0b9729c9428ba79a0459ab8ec575791b51509dbec213e383d0316d37fec299",
+      "sourceDirectory": "https://github.com/google/fonts/tree/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/sora",
+      "weights": {
+        "400": {
+          "file": "sora-400.ttf",
+          "sha256": "1ea021de2c16b90d5a1fdd786e6c95a5a5b309be20bd5f324694457c7c5e9c23",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/sora/Sora%5Bwght%5D.ttf",
+          "sourceSha256": "84ff7096ae3ec6c8be47d906d1a0ba4de7f2ce78c615275c77301964a316e16c",
+          "modified": true
+        },
+        "700": {
+          "file": "sora-700.ttf",
+          "sha256": "2b26d02c791d8a4e25f4a873ea7395ce501f3c8d9ffaf763227ad2e5b1234e91",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/sora/Sora%5Bwght%5D.ttf",
+          "sourceSha256": "84ff7096ae3ec6c8be47d906d1a0ba4de7f2ce78c615275c77301964a316e16c",
+          "modified": true
+        }
+      },
+      "displayName": "RS F20",
+      "localFamily": "RS Pack F20"
+    },
+    "russoone": {
+      "name": "Russo One",
+      "tags": [
+        "Street",
+        "Display"
+      ],
+      "license": "OFL-1.1",
+      "licenseFile": "russoone-LICENSE.txt",
+      "licenseSha256": "3ac1301549523d9861fedca12871f24e575fbd26d520632fc00ba849b471d275",
+      "sourceDirectory": "https://github.com/google/fonts/tree/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/russoone",
+      "weights": {
+        "400": {
+          "file": "russoone-400.ttf",
+          "sha256": "bc0abcc660bd8b7ad3000ecb2898a27c58a29a50f7ec81652fa12e75148d09df",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/russoone/RussoOne-Regular.ttf",
+          "sourceSha256": "bc0abcc660bd8b7ad3000ecb2898a27c58a29a50f7ec81652fa12e75148d09df",
+          "modified": false
+        },
+        "700": {
+          "file": "russoone-400.ttf",
+          "sha256": "bc0abcc660bd8b7ad3000ecb2898a27c58a29a50f7ec81652fa12e75148d09df",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/russoone/RussoOne-Regular.ttf",
+          "sourceSha256": "bc0abcc660bd8b7ad3000ecb2898a27c58a29a50f7ec81652fa12e75148d09df",
+          "modified": false
+        }
+      },
+      "displayName": "Russo One",
+      "localFamily": "RS Pack russoone"
+    },
+    "audiowide": {
+      "name": "Audiowide",
+      "tags": [
+        "Retro",
+        "Display"
+      ],
+      "license": "OFL-1.1",
+      "licenseFile": "audiowide-LICENSE.txt",
+      "licenseSha256": "4fe01b13ffb41faa8f030d84843a95dab32792dfeeca7c072abbfd3f4d6896ad",
+      "sourceDirectory": "https://github.com/google/fonts/tree/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/audiowide",
+      "weights": {
+        "400": {
+          "file": "audiowide-400.ttf",
+          "sha256": "c7c0f2b0f6fad8c623e31772ce79f94a4edb9321ffce9fce978ea892d20ae730",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/audiowide/Audiowide-Regular.ttf",
+          "sourceSha256": "c7c0f2b0f6fad8c623e31772ce79f94a4edb9321ffce9fce978ea892d20ae730",
+          "modified": false
+        },
+        "700": {
+          "file": "audiowide-400.ttf",
+          "sha256": "c7c0f2b0f6fad8c623e31772ce79f94a4edb9321ffce9fce978ea892d20ae730",
+          "source": "https://raw.githubusercontent.com/google/fonts/47d54ca1ebb14fd864695f1d39dc734f39017c33/ofl/audiowide/Audiowide-Regular.ttf",
+          "sourceSha256": "c7c0f2b0f6fad8c623e31772ce79f94a4edb9321ffce9fce978ea892d20ae730",
+          "modified": false
+        }
+      },
+      "displayName": "Audiowide",
+      "localFamily": "RS Pack audiowide"
+    }
+  },
+  "fontToolsVersion": "4.61.1"
+}

@@ -1,0 +1,185 @@
+# Missão 7 — Studio 2.0 e exportação organizada
+
+## Escopo e base
+
+Branch `codex/missao-7-studio-2`, criada a partir da main
+`c0bc591edfa5ec623bb716936dae46a5312e3e62`. PR #10/Missão 6 confirmado
+integrado pela API antes de iniciar. Missões 0–6, distribuição e harness
+preservados. Não fazer merge nem iniciar Missão 8.
+
+O objetivo é melhorar o acabamento sem perder seleção progressiva, aplicação
+da composição ao lote, modelos próprios, sessão e fila locais. A imagem do
+pedido orienta a hierarquia; não são implementados áudio externo, rotação,
+edição temporal ou resultados demonstrativos só porque aparecem na referência.
+
+## Implementação
+
+- Studio com lote à esquerda, prévia central, propriedades à direita e camadas
+  abaixo. Ação de aplicar aos selecionados preservada; navegar não altera o
+  estilo do lote. Camadas representam a composição inteira, sem uma linha do
+  tempo fictícia com durações editáveis.
+- Sistema visual compartilhado nas cinco áreas, com grafite, lavanda, contraste,
+  superfícies e destaque discreto. A marca visual Studio 2.0 não altera app ID,
+  diretórios, versão de banco ou compatibilidade das instalações existentes.
+- Área segura com preferência local validada, perfil Reels/Shorts/TikTok e
+  atalho Alt+Shift+S quando o foco está no visualizador. Nunca entra no vídeo
+  exportado, modelo ou histórico. Falha de armazenamento dessa preferência não
+  impede edição nem altera a sessão SQLite.
+- Vídeo Livre atravessa as bordas durante arraste/resize/precisão. Posições
+  de −4 a +4 canvas e dimensões de 0,01 a 4 canvas são limites numéricos de
+  segurança, não barreiras nas bordas visíveis. Escala uniforme e recorte
+  canônico preservados; escalas intermediárias acima de 32768 px são recusadas.
+  Ajustar/Preencher reenquadram dentro do canvas; restaurar é reversível.
+- 22 famílias adicionais e as três Liberation anteriores, inteiramente locais.
+  Catálogo com busca, categorias, amostra e paginação. Arquivos, hashes, origem
+  imutável e licenças acompanham o pacote. Detalhes em
+  [fontes](../public/fonts/README.md). Fontes são carregadas/analisadas conforme
+  o uso, sem parsing nativo de todo o pack a cada primeira exportação.
+- Fila segmentada por Em andamento, Aguardando, Concluídos, Erros e
+  Cancelados/pulados. Interrompidos ficam em Erros e pedidos de confirmação em
+  Aguardando, preservando seus estados individuais e ações. Contadores globais
+  e paginação filtrada vêm do SQLite; não são inferidos da página de 25 itens.
+  Cancelar tudo, reinício individual/interrompidos e limpeza confirmada
+  continuam disponíveis. Resumo no Studio abre o grupo correspondente.
+- Imagem indisponível identifica o recurso e permite substituição por novo
+  seletor autorizado, mantendo camada/posição, demais recursos e histórico.
+  A prévia avisa que está incompleta; exportação continua revalidando e
+  recusando imagens ausentes. A alteração exige aplicar/salvar novamente e não
+  modifica snapshots de tarefas/modelos existentes.
+- Exportação oferece numeração 001/0001, separador, nome original ou título
+  base, prefixo e exemplos antes de enviar. Ordem é a seleção na ordem do lote,
+  não a ordem dos cliques nos checkboxes. Cada envio completo começa em 1 e
+  continua pelos chunks de 64; nomes são persistidos na inclusão transacional.
+  Padrão avançado histórico permanece. Colisões continuam usando renomear,
+  pular ou pedir confirmação; nenhum original pode ser substituído.
+
+## Contratos e segurança
+
+Composition v4 é a versão de novas gravações; v1/v2/v3 são lidas e convertidas
+em memória. A versão nova distingue fontes adicionais e coordenadas negativas
+que aplicativos antigos não reconhecem. SQLite studio v2, Session v1 e queue
+v1 permanecem, sem migração destrutiva. Testes de reabertura verificam documentos
+antigos coexistindo com v4.
+
+O comando `export_command` existente recebe filtro opcional e início da
+numeração. O núcleo usa apenas grupos fechados; parâmetros não viram SQL ou
+shell. Não há novos privilégios, CSP, plugins, caminhos arbitrários ou
+dependências de produto. FFmpeg continua externo; novas fontes livres são
+recursos embarcados com proveniência e avisos em LICENCAS.
+
+```mermaid
+flowchart LR
+  Studio[Studio / seleção do lote] --> V4[Composition v4 validada]
+  V4 --> Preview[Canvas / recursos locais]
+  V4 --> Models[(studio SQLite v2)]
+  Studio --> Names[Nomes e prévia / ordem do lote]
+  Names --> Queue[(queue SQLite v1 / snapshots)]
+  Queue --> Groups[Filtros e contadores globais]
+  Queue --> Worker[Worker FFmpeg existente]
+  Worker --> Output[MP4 / publicação segura]
+  Guides[Área segura local] --> Preview
+```
+
+## Evidências visuais
+
+Todas as mídias e nomes são sintéticos, gerados localmente com FFmpeg. Antes:
+main c0bc591. Depois: código desta branch. Mesmo lote de três itens e mesma
+composição de texto para comparação; capturas não são evidência de GUI Windows.
+O teste de fila com estados usa adaptador IPC explicitamente sintético, não
+renderizações concluídas pelo desktop. Nada disso instala modelos/dados demo.
+
+| Área | Antes | Depois |
+| --- | --- | --- |
+| Estúdio | [captura](images/mission7-before-studio.png) | [captura](images/mission7-after-studio.png) |
+| Biblioteca | [captura](images/mission7-before-library.png) | [captura](images/mission7-after-library.png) |
+| Modelos | [captura](images/mission7-before-models.png) | [captura](images/mission7-after-models.png) |
+| Fila vazia | [captura](images/mission7-before-queue.png) | [captura](images/mission7-after-queue.png) |
+
+[Catálogo de fontes](images/mission7-fonts.png) e
+[fila com estados sintéticos](images/mission7-queue-statuses.png).
+
+## Arquivos e fronteiras alterados
+
+| Área | Arquivos principais |
+| --- | --- |
+| Studio/visual | src/App.tsx, src/styles.css; editor/Editor, Controls, Layers, Preview, LayerOverlay existente preservado |
+| Modelo/gestos | editor/model, elements, viewPreferences, useEditor; Composition v4 |
+| Fontes | editor/FontPicker, fonts, font-pack.css, font-metrics.json; public/fonts/pack (37 TTFs + 22 licenças + manifesto); media-core/font_sources e typography |
+| Fila/nomes | export/Queue, QueueSummary, useExport, client, ExportDialog, naming; media-core/queue e render/output; src-tauri/export |
+| QA/distribuição | scripts/font-pack, prepare-font-pack.py, qa, harness.test, windows-package e seus testes; branch no workflow privado existente |
+| Regressão | React de editor/exportação; mission7.rs; fixture v4; Playwright de fontes/MP4/Studio/fila e seletores históricos ajustados |
+| Documentação | README; arquitetura, modelo, segurança, persistência, exportação, decisões, roadmap, skills, QA, guia Windows e este relatório |
+
+Não foram alterados lockfiles, dependências de produto, Tauri identifier/CSP/
+capabilities/permissões, esquema SQLite, worker FFmpeg, ferramentas externas ou
+políticas de publicação/colisão. O pipeline de distribuição preserva PE/allowlist/
+licenças/manifesto/hashes/ZIP e acrescenta avisos explícitos das novas fontes.
+
+## Verificação
+
+Rodada completa local `npm run qa`, exit 0: todas as 12 etapas aprovadas no
+checkout desta missão (base c0bc591 + alterações desta branch).
+
+| Verificação executada | Resultado real |
+| --- | --- |
+| Lint / TypeScript / Vite | Aprovados; JS 862,36 kB / gzip 213,42 kB na medição intermediária. Vite mantém aviso de chunk >500 kB, não ocultado |
+| React | 77 testes, 13 arquivos, aprovados |
+| Rust Linux | 47 testes: 22 unitários + 3 editor v3 + 15 exportação/fila + 4 mídia + 3 M7; rustfmt core/host aprovados |
+| Playwright Chromium | 66 aprovados, nenhum pulado: fluxos M1–M7, 44 MP4 reais e três equivalências PNG históricas |
+| Harness | 14 aprovados; contagem adicional explícita com test-isolation=none |
+| Distribuição Linux | 5 aprovados / 2 exclusivos Windows não aplicáveis; licenças de fontes e pacote conferidas |
+| Font pack | 22 famílias / 37 TTFs, hashes/licenças conferidos; reprodução dos 22 com fontTools 4.61.1 aprovada |
+| Segurança | npm audit sem vulnerabilidades; Gitleaks sem achados no histórico examinado; cargo-audit exit 0 com 1 aviso no core / 6 no host, IDs conhecidos em SECURITY.md, sem supressões |
+| Desktop local | Bloqueado, exit 1: host Linux; nenhum build/GUI Windows local declarado |
+| Windows CI / pacote privado | Pendente de execução remota no commit publicado; não declarado aprovado antecipadamente |
+
+As novas equivalências usam as 22 famílias em negrito/alias de peso único e
+vídeo parcial/totalmente fora do canvas. RGB/bbox mantêm os limites anteriores
+(>97% de amostras com diferença RGB ≤16/255 no MP4; bbox ≤4 px; PNG mantém RGB ≤8).
+A suíte nativa verifica avanços de todas as 25 famílias em 400/700. Não se afirma
+identidade pixel a pixel. Teste de gesto atual manteve zero novas requisições de
+mídia; não é medição de performance no computador Windows do proprietário.
+
+Logs completos e mídias temporárias ficam em work/test-results, fora do Git.
+Capturas foram revistas visualmente. Windows GUI/WebView2 não foi executado aqui.
+PR, SHA e artifact serão acrescentados após publicação e resultados reais.
+
+### Falhas encontradas e tratadas
+
+- Chromium esperado pelo Playwright não estava no cache padrão; foi usado o
+  Chromium instalado via REELS_CHROMIUM_PATH. A primeira tentativa bloqueada
+  não conta como teste de navegador aprovado.
+- Consulta direta ao host api.github.com recebeu 403 pela política de rede.
+  Metadados foram lidos pelo conector GitHub autorizado e TTFs/licenças pelo
+  host oficial raw.githubusercontent.com permitido, com commit/hashes fixos.
+- Lint detectou regex com caracteres de controle; sanitização passou a usar
+  pontos de código, sem desativar regra.
+- Teste de métrica exata encontrou ruído de parsing JSON f64 de ~5e-14 numa
+  métrica originalmente f32. A asserção compara os valores no tipo nativo f32;
+  tolerâncias de RGB/bbox não mudaram e os mesmos avanços continuam compartilhados.
+- Novos controles fizeram seletores históricos parciais se tornarem ambíguos.
+  Usam agora nome exato ou status dentro do cartão da tarefa. Nenhuma asserção
+  de funcionamento foi removida.
+- Camadas abaixo da prévia exigem rolagem. O teste bloqueio mede coordenadas
+  relativas ao canvas e o teste imagem traz o elemento à vista antes de arrastar.
+  Foi corrigida também a causa real de resize ao rolar: o cálculo usa posição
+  documental estável, sem depender da rolagem atual da janela.
+- Revisão corrigiu centralização de vídeo maior que o canvas (posição negativa
+  é válida) e página filtrada que ficava fora do intervalo após tarefas terminarem.
+- npx offline buscava Prettier mais recente ausente no cache; foi utilizado o
+  Prettier 3.6.2 já presente em work/, sem mudar dependências do aplicativo.
+
+## Limitações e próximos passos
+
+Não há áudio adicional, rotação, keyframes, cortes temporais, camadas de vídeo
+duplicadas ou mudança de duração nesta missão. Há uma fonte de vídeo por item;
+texto/imagem continuam duplicáveis e faixas editáveis. Conteúdo fora do canvas
+é recortado no MP4; controles muito afastados podem exigir os campos de precisão
+ou Restaurar enquadramento. Exportação sem numeração e com título único pode
+produzir colisões, tratadas pela política escolhida.
+
+Modelos e sessão novos em v4 exigem esta versão para serem abertos; documentos
+antigos permanecem legíveis. Emoji, shaping complexo, HDR e diferenças de
+rasterização mantêm os limites documentados. Guias são aproximadas. Uso real
+de WebView2, codecs variados, DPI, teclado assistivo e performance no hardware
+do proprietário exigem teste manual. Futuras melhorias dependem de outra missão.

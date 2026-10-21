@@ -88,6 +88,42 @@ export function useEditor(items: Item[], artwork: ArtworkClient) {
       return next;
     });
   }
+  async function replaceImage(layerId: string) {
+    if (
+      !artwork.available ||
+      importingRef.current ||
+      history.current.draft.layers?.locked.includes(layerId)
+    )
+      return;
+    importingRef.current = true;
+    setImporting(true);
+    try {
+      const result = await artwork.importImage();
+      if (!result) {
+        setMessage("Substituição cancelada. A camada anterior foi preservada.");
+        return;
+      }
+      const asset = validateArtwork(result);
+      setAssets((old) => ({ ...old, [asset.id]: asset }));
+      setHistory((old) =>
+        edit(old, {
+          ...old.current.draft,
+          images: old.current.draft.images.map((layer) =>
+            layer.id === layerId ? { ...layer, assetId: asset.id } : layer,
+          ),
+        }),
+      );
+      setMode("draft");
+      setMessage(
+        "Imagem substituída nesta camada. Confira sua proporção e aplique aos selecionados; modelos e tarefas já salvos permanecem intactos.",
+      );
+    } catch (error) {
+      setMessage(errorMessage(error));
+    } finally {
+      importingRef.current = false;
+      setImporting(false);
+    }
+  }
   async function importImage() {
     if (
       !artwork.available ||
@@ -159,6 +195,7 @@ export function useEditor(items: Item[], artwork: ArtworkClient) {
     active,
     selected,
     selectedIds,
+    items,
     mode,
     setMode,
     assets,
@@ -203,6 +240,7 @@ export function useEditor(items: Item[], artwork: ArtworkClient) {
     applySelected,
     toggle,
     importImage,
+    replaceImage,
     setActiveId,
     selectAll: () => setSelected(new Set(eligible.map((item) => item.id))),
     clearSelection: () => setSelected(new Set()),

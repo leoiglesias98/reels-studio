@@ -20,6 +20,7 @@ export function Queue({ state }: { state: ExportState }) {
   const [includeRunning, setIncludeRunning] = useState(false);
   const [cancelMessage, setCancelMessage] = useState("");
   const overview = state.status?.overview;
+  const filteredTotal = overview?.filtered_total ?? overview?.total ?? 0;
   return (
     <section className="export-queue" aria-label="Fila de exportação">
       <div className="queue-heading">
@@ -55,23 +56,40 @@ export function Queue({ state }: { state: ExportState }) {
       )}
       {overview && (
         <>
-          <div className="queue-counts">
-            <div>
-              <strong>{overview.total}</strong>
-              <span>Tarefas salvas</span>
-            </div>
-            <div>
-              <strong>{overview.finished}</strong>
-              <span>Finalizadas (inclui erros)</span>
-            </div>
-            <div>
-              <strong>{overview.waiting}</strong>
-              <span>Aguardando / confirmação</span>
-            </div>
-            <div>
-              <strong>{overview.interrupted}</strong>
-              <span>Interrompidas</span>
-            </div>
+          <div className="queue-overview">
+            <strong>{overview.total} tarefas salvas</strong>
+            <span>
+              {overview.finished} finalizadas (inclui erros e cancelamentos)
+            </span>
+            <span>{overview.interrupted} interrompidas</span>
+          </div>
+          <div
+            className="queue-filters"
+            role="group"
+            aria-label="Filtrar fila por status"
+          >
+            {(
+              [
+                [undefined, "Todas"],
+                ["processing", "Em andamento"],
+                ["waiting", "Aguardando"],
+                ["completed", "Concluídos"],
+                ["errors", "Erros"],
+                ["cancelled", "Cancelados / pulados"],
+              ] as const
+            ).map(([group, label]) => (
+              <button
+                key={group ?? "all"}
+                className={`queue-filter filter-${group ?? "all"}`}
+                aria-pressed={state.group === group}
+                onClick={() => state.setGroup(group)}
+              >
+                <span>{label}</span>
+                <strong>
+                  {group ? (overview.counts?.[group] ?? "—") : overview.total}
+                </strong>
+              </button>
+            ))}
           </div>
           <label className="queue-total">
             Progresso do lote: {overview.finished} de {overview.total}{" "}
@@ -129,6 +147,12 @@ export function Queue({ state }: { state: ExportState }) {
                 escolha Exportar selecionados.
               </p>
             </div>
+          )}
+          {overview.total > 0 && !overview.jobs.length && (
+            <p className="panel" role="status">
+              Nenhuma tarefa neste grupo. Os outros grupos continuam
+              disponíveis.
+            </p>
           )}
           <div className="queue-list">
             {overview.jobs.map((job) => (
@@ -207,7 +231,7 @@ export function Queue({ state }: { state: ExportState }) {
               </article>
             ))}
           </div>
-          {overview.total > 25 && (
+          {filteredTotal > 25 && (
             <div className="pagination">
               <button
                 disabled={state.offset === 0}
@@ -217,10 +241,10 @@ export function Queue({ state }: { state: ExportState }) {
               </button>
               <span>
                 Página {Math.floor(state.offset / 25) + 1} de{" "}
-                {Math.ceil(overview.total / 25)}
+                {Math.ceil(filteredTotal / 25)}
               </span>
               <button
-                disabled={state.offset + 25 >= overview.total}
+                disabled={state.offset + 25 >= filteredTotal}
                 onClick={() => state.setOffset(state.offset + 25)}
               >
                 Próxima

@@ -73,6 +73,9 @@ describe("exportação local", () => {
     expect(vi.mocked(api.enqueue).mock.calls.map((c) => c[0].length)).toEqual([
       64, 64, 2,
     ]);
+    expect(vi.mocked(api.enqueue).mock.calls.map((c) => c[3])).toEqual([
+      1, 65, 129,
+    ]);
     expect(vi.mocked(api.enqueue).mock.calls[0][0][0].body.canvas).toEqual({
       width: 1080,
       height: 1920,
@@ -96,6 +99,7 @@ describe("exportação local", () => {
     );
     expect(api.enqueue).not.toHaveBeenCalled();
     await userEvent.selectOptions(screen.getByLabelText("Composição"), "draft");
+    await userEvent.click(screen.getByLabelText("Usar padrão avançado"));
     await userEvent.clear(screen.getByLabelText("Padrão de nomes"));
     await userEvent.type(screen.getByLabelText("Padrão de nomes"), "../escape");
     await userEvent.click(
@@ -231,8 +235,9 @@ describe("exportação local", () => {
     await waitFor(() =>
       expect(api.enqueue).toHaveBeenCalledWith(
         [expect.objectContaining({ id: "1" })] as Selection[],
-        "{nome}_reels_{indice}",
+        "{ordem} - {nome}",
         "rename",
+        1,
       ),
     );
     expect(

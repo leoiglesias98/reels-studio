@@ -17,7 +17,7 @@ import {
 import { dirname, resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 export const suites = {
-  web: ["harness", "harness-tests", "distribution-tests", "lint", "react", "web-build"],
+  web: ["font-pack", "harness", "harness-tests", "distribution-tests", "lint", "react", "web-build"],
   rust: ["rust-format-core", "rust-format-host", "rust-core"],
   e2e: ["render-fixture-build", "playwright"],
   desktop: ["desktop-build"],
@@ -201,6 +201,7 @@ export async function main(args = process.argv.slice(2)) {
   };
   const definitions = {
     harness: [process.execPath, ["scripts/repository-checks.mjs"]],
+    "font-pack": [process.execPath, ["scripts/font-pack.mjs"]],
     "harness-tests": [process.execPath, ["--test", "scripts/harness.test.mjs"]],
     "distribution-tests": [process.execPath, ["--test", "scripts/windows-package.test.mjs"]],
     lint: ["npm", ["run", "lint"]],

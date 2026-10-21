@@ -59,7 +59,7 @@ Corrija regressão demonstrada antes de ampliar testes. Depois de checks pertine
 
 ## Interface e identidade
 
-Preserve grafite (#101215/#15171b), texto claro, lavanda da marca (#abb9ff) e foco visível (#b1bfff) existentes em src/styles.css. Não inicialize shadcn/Tailwind nem copie outro produto apenas para seguir uma skill.
+O sistema atual usa grafite (#0d1017/#141923), texto claro, lavanda da marca (#abb9ff) e foco visível (#b1bfff), centralizados em src/styles.css. Não inicialize shadcn/Tailwind nem copie outro produto apenas para seguir uma skill.
 
 - Fluxo Estúdio/Biblioteca/Modelos/Fila/Configurações, uma ação principal por tarefa e estados vazios/erro honestos.
 - Teclado, labels/nome acessível estável, foco, contraste e largura de 390 px sem overflow. Modal, escape e confirmação devem ser testados se forem alterados.
@@ -115,3 +115,21 @@ Não editar/formatar fontes enquanto Playwright usa Vite: HMR altera a instânci
 em teste e pode invalidar a execução. Capture antes/depois apenas com os helpers
 sintéticos. Build e ZIP Windows mantêm todas as verificações de distribuição;
 a branch codex/missao-6-redesign-editor usa o workflow privado existente.
+
+## Regressão da Missão 7
+
+Perfis existentes preservados; web acrescenta font-pack (hashes/proveniência/
+licenças). React verifica fronteiras, métricas e nomes; Rust inclui mission7.rs
+com v4/legado/SQLite, 65 nomes através de chunks, filtros globais/paginação e
+rollback. Equivalência MP4 cobre as 22 fontes novas e vídeo parcial/totalmente
+fora do canvas sem afrouxar RGB/bbox. Playwright M7 verifica área segura, lote,
+fontes, substituição de imagem e filtros/nomes. `REELS_CAPTURE_M7=after` grava
+somente capturas sintéticas; revise antes de versionar. Não editar/formatar
+fontes enquanto Playwright estiver usando Vite.
+
+Node deste ambiente resume execução isolada por arquivo; para contagens
+explícitas também foram usados `node --test --test-isolation=none
+scripts/harness.test.mjs` e `node --test --test-isolation=none
+scripts/windows-package.test.mjs`. Isso não remove nenhum teste ou isolamento
+de banco/fixture; não muda scripts do CI. Windows ainda exige execução real
+no Actions e aceitação manual do proprietário para GUI/WebView2.

@@ -75,3 +75,20 @@
   SVGs próprios. Sem nova dependência de produto/UI, fontes remotas ou reescrita.
   Modelos tem acesso próprio e continua disponível no Estúdio; alterações do
   rascunho não sobrescrevem o modelo salvo sem confirmação.
+
+## Missão 7 — Studio 2.0 preservando contratos locais
+
+- Composition v4, em vez de ampliar silenciosamente v3: versões antigas não
+  reconhecem as fontes novas nem coordenadas negativas. Conversão só em memória;
+  sem migração SQL ou sobrescrita de documentos antigos.
+- Vídeo Livre pode sair do canvas; limites finitos protegem alocações, sem snap
+  obrigatório nas bordas. Área segura é preferência visual e não um efeito.
+- Fontes estáticas locais iguais no Canvas/Rust. Variáveis são instanciadas
+  offline com nomes próprios e licença preservada; evita depender do suporte
+  variável de parsers/rasterizadores distintos. Peso único não finge negrito.
+- Contadores e paginação por status são consultas globais SQLite, não filtros
+  da página carregada. Estados e worker existentes preservados.
+- Ordem numerada explícita por envio/chunk, separada do ID durável da fila;
+  snapshot de nome mantém reinício/reabertura e políticas de colisão existentes.
+- Camadas globais abaixo da prévia em vez de uma timeline com timing fictício.
+  Sem novo motor temporal, áudio ou rotação nesta missão.

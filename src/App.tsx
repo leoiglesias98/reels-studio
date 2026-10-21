@@ -52,7 +52,10 @@ export function App({
         <a className="brand" href="#conteudo" aria-label="Reels Studio início">
           <span className="mark">R</span>
           <span>
-            REELS<span className="brand-sub">STUDIO</span>
+            REELS
+            <span className="brand-sub">
+              STUDIO <b>2.0</b>
+            </span>
           </span>
         </a>
         <div className="nav-label">CRIAR E ORGANIZAR</div>
@@ -175,6 +178,11 @@ export function App({
             {page === "Estúdio" &&
             (library.items.length > 0 || !!presets.activeModel) ? (
               <Editor
+                exports={exports}
+                onQueue={(group) => {
+                  exports.setGroup(group);
+                  setPage("Fila");
+                }}
                 items={library.items}
                 client={client}
                 state={editor}

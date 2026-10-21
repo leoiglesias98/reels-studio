@@ -1,3 +1,4 @@
+import { fontNotices } from "./font-pack.mjs";
 import {
   readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync,
   readdirSync, lstatSync, realpathSync,
@@ -212,6 +213,7 @@ export function stagePackage({ repo, executable, metadata, out, commit, runUrl }
     if (target.endsWith(".cmd")) writeFileSync(join(out, target), readFileSync(source, "utf8").replace(/\r?\n/g, "\r\n"));
     else copyFileSync(source, join(out, target));
   }
+  for (const [name, bytes] of fontNotices(repo)) writeFileSync(join(out, "LICENCAS", name), bytes);
   collectNotices(repo, metadata, out);
   const manifest = {
     schema: 1, product: "Reels Studio", version: "0.1.0-test", commit, runUrl,

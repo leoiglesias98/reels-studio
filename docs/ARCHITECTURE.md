@@ -2,9 +2,9 @@
 
 ## Leitura inicial
 
-Main conferida: Missões 0–5, harness e distribuição integrados em ff34776
-(2026-10-20, PR #9). Missão 6 implementada em branch própria, em validação;
-[estado de integração](ROADMAP.md) e [relatório](MISSION_6_REPORT.md).
+Main conferida: Missões 0–6, harness e distribuição integrados em c0bc591
+(PR #10). Missão 7 implementada em branch própria, em validação;
+[estado de integração](ROADMAP.md) e [relatório atual](MISSION_7_REPORT.md).
 
 
 | Responsabilidade | Entrada / contrato | Abra sob demanda |
@@ -201,3 +201,24 @@ flowchart LR
   Scene --> Planes[Raster abaixo e acima do vídeo]
   Planes --> FF[FFmpeg local e fila existente]
 ```
+
+## Missão 7 — Studio 2.0
+
+Composition v4 amplia somente a área do vídeo para coordenadas fora do canvas e
+as chaves de fontes. TypeScript converte v1/v2/v3 em memória; Rust valida cada
+versão de forma independente. Não há mudança de schema SQL: studio v2, Session
+v1 e queue v1. Preview, geometria e planos raster mantêm a mesma transformação;
+limite intermediário de 32768 px continua aplicável.
+
+`FontPicker` consulta catálogo fechado em fonts.ts; faces CSS e TTFs são locais.
+`typography::font` usa OnceLock por face, carregando somente fontes utilizadas.
+Métricas de avanços são geradas dos mesmos bytes. O manifesto de fontes é a
+allowlist de hashes/proveniência/licenças usada pelo harness e empacotador.
+
+Camadas ficam abaixo da prévia; são globais na duração do vídeo. QueueSummary
+reutiliza o polling de useExport, sem abrir outro loop. QueueStore aplica grupos
+fechados em consulta paginada e contadores globais. O status tem filtered_total
+separado do total persistente. Numeração usa start_index opcional por chunk;
+nomes completos entram na mesma transação dos snapshots, preservando colisões.
+ViewPreferences usa apenas localStorage validado para guia/visibilidade, sem
+arquivos, paths ou dados pessoais. Nenhum estado crítico sai do SQLite.

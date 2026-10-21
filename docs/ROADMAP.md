@@ -2,12 +2,12 @@
 
 ## Estado verificado
 
-Main atualizada e conferida: `ff34776181f574d29fdee54e8b1a2c6b18cbcfc3`,
-com Missões 0–5, harness e distribuição Windows integrados. API confirmou PR #9
-merged=true em 2026-10-20. A Missão 6 foi autorizada no pedido próprio e está na
-branch `codex/missao-6-redesign-editor`, sem merge automático. Testes Windows M5
-foram relatados pelo proprietário; não são uma execução GUI deste agente.
-
+Main atualizada e conferida: `c0bc591edfa5ec623bb716936dae46a5312e3e62`,
+com Missões 0–6, harness e distribuição Windows integrados. API confirmou PR #10
+merged=true antes da Missão 7. Publicação final documental M6 foi autorizada e
+concluída em da5ea7e, com [CI 4/4 aprovado](https://github.com/leoiglesias98/reels-studio/actions/runs/39515434176).
+A Missão 7 está na branch codex/missao-7-studio-2, sem merge automático.
+Relatos Windows do proprietário não equivalem a execução GUI deste agente.
 
 | Trabalho | Estado observado | Evidência / próximo passo |
 | --- | --- | --- |
@@ -19,7 +19,8 @@ foram relatados pelo proprietário; não são uma execução GUI deste agente.
 | Missão 4 — fila/exportação | Integrada, main dc2abde; [PR #7](https://github.com/leoiglesias98/reels-studio/pull/7) | [Contrato](EXPORT.md), [relatório histórico](MISSION_4_REPORT.md). Proprietário confirmou teste real Windows (importação/editor/modelos/MP4) no pedido M5; não é validação GUI deste agente |
 | Primeiro teste Windows | Integrado por squash no PR #8, main 1678c14 | [Guia](WINDOWS_TEST_GUIDE.md), [build, CI e retomada](WINDOWS_TEST_BUILD_REPORT.md); não é a Missão 5 |
 | Missão 5 — editor direto/texto/fila | Integrada na main ff34776, [PR #9](https://github.com/leoiglesias98/reels-studio/pull/9) | [Relatório histórico](MISSION_5_REPORT.md), Composition v2/legado e Cancelar tudo preservados |
-| Missão 6 — redesign e elementos | Implementada na branch codex/missao-6-redesign-editor / [PR #10](https://github.com/leoiglesias98/reels-studio/pull/10); CI 5cc022a com quatro jobs e pacote Windows aprovados | [Estado, testes e retomada](MISSION_6_REPORT.md); Composition v3, ordem/bloqueio/visibilidade, manipulação de vídeo/faixas e redesign; 71 React, 44 Rust Linux e 38 Playwright locais aprovados; build/Rust Windows e pacote privado validados; push dos registros finais bloqueado por revisão automática, exige confirmação explícita; GUI/hardware aguardam proprietário |
+| Missão 6 — redesign e elementos | Integrada por PR #10, main c0bc591 | [Relatório histórico](MISSION_6_REPORT.md); bloqueio de publicação documental resolvido por autorização explícita e push da5ea7e |
+| Missão 7 — Studio 2.0 | Implementada e validada localmente, branch codex/missao-7-studio-2 | [Relatório e próxima ação](MISSION_7_REPORT.md): 25 fontes, vídeo fora do canvas, preferências, recursos e fila/nomeação; 77 React / 47 Rust Linux / 66 Playwright aprovados, 14 harness; CI/pacote pendentes até execução real |
 
 
 ## Retomada de tarefas
@@ -39,5 +40,5 @@ No relatório existente da tarefa, mantenha: objetivo/escopo; branch/base/head; 
 
 0. Fundação; 1. importação/análise; 2. editor/prévia; 3. modelos reutilizáveis;
 4. fila/exportação; 5. editor direto/tipografia; 6. redesign e transformação
-universal, autorizada separadamente. Missão 7 não iniciada. O pacote Windows
+universal, autorizada separadamente. Missão 7 autorizada separadamente; Missão 8 não iniciada. O pacote Windows
 privado e as garantias de processamento local permanecem no escopo atual.

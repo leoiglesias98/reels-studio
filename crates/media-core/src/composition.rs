@@ -53,7 +53,7 @@ fn position(v: &Value) -> Check {
     number(&v["height"], 0.01, 1.)
 }
 pub fn composition(v: &Value) -> Check {
-    if v["version"] != 1 && v["version"] != 2 && v["version"] != 3 {
+    if v["version"] != 1 && v["version"] != 2 && v["version"] != 3 && v["version"] != 4 {
         return Err("Versão de composição não suportada. Atualize o aplicativo; nenhum dado foi substituído.".into());
     }
     let mut fields = vec![
@@ -65,7 +65,7 @@ pub fn composition(v: &Value) -> Check {
         "texts",
         "images",
     ];
-    if v["version"] == 3 {
+    if v["version"] == 3 || v["version"] == 4 {
         fields.push("layers");
     }
     keys(v, &fields)?;
@@ -83,13 +83,20 @@ pub fn composition(v: &Value) -> Check {
     let mut video_fields = vec![
         "frame", "fit", "zoom", "alignX", "alignY", "offsetX", "offsetY", "border",
     ];
-    if v["version"] == 3 {
+    if v["version"] == 3 || v["version"] == 4 {
         video_fields.push("mode");
         choice(&video["mode"], &["contain", "cover", "custom"])?;
     }
     keys(video, &video_fields)?;
     keys(&video["frame"], &["x", "y", "width", "height"])?;
-    position(&video["frame"])?;
+    if v["version"] == 4 {
+        number(&video["frame"]["x"], -4., 4.)?;
+        number(&video["frame"]["y"], -4., 4.)?;
+        number(&video["frame"]["width"], 0.01, 4.)?;
+        number(&video["frame"]["height"], 0.01, 4.)?;
+    } else {
+        position(&video["frame"])?;
+    }
     choice(&video["fit"], &["contain", "cover"])?;
     number(&video["zoom"], 0.25, 4.)?;
     for field in ["alignX", "alignY"] {
@@ -104,7 +111,7 @@ pub fn composition(v: &Value) -> Check {
     keys(&v["bands"], &["top", "bottom"])?;
     for name in ["top", "bottom"] {
         let b = &v["bands"][name];
-        if v["version"] == 3 {
+        if v["version"] == 3 || v["version"] == 4 {
             keys(b, &["enabled", "height", "color", "x", "y", "width"])?;
             number(&b["x"], 0., 1.)?;
             number(&b["y"], 0., 1.)?;
@@ -154,14 +161,20 @@ pub fn composition(v: &Value) -> Check {
         {
             return Err(fail());
         }
-        choice(
-            &t["font"],
-            if v["version"] == 1 {
-                &["sans", "serif"]
-            } else {
-                &["sans", "serif", "mono"]
-            },
-        )?;
+        if v["version"] == 4 {
+            if !crate::typography::font_keys().contains(&t["font"].as_str().ok_or_else(fail)?) {
+                return Err(fail());
+            }
+        } else {
+            choice(
+                &t["font"],
+                if v["version"] == 1 {
+                    &["sans", "serif"]
+                } else {
+                    &["sans", "serif", "mono"]
+                },
+            )?;
+        }
         number(&t["size"], 16., 200.)?;
         color(&t["color"])?;
         choice(&t["align"], &["left", "center", "right"])?;
@@ -185,7 +198,7 @@ pub fn composition(v: &Value) -> Check {
         number(&i["width"], 0.02, 1.)?;
         number(&i["opacity"], 0., 1.)?;
     }
-    if v["version"] == 3 {
+    if v["version"] == 3 || v["version"] == 4 {
         let state = &v["layers"];
         keys(state, &["order", "locked", "hidden"])?;
         let mut expected = vec![
@@ -209,7 +222,9 @@ pub fn composition(v: &Value) -> Check {
         }
         if video["mode"] != "custom" {
             let f = &video["frame"];
-            if video["mode"] != video["fit"]
+            if f["x"].as_f64().unwrap() < 0.
+                || f["y"].as_f64().unwrap() < 0.
+                || video["mode"] != video["fit"]
                 || video["zoom"].as_f64() != Some(1.)
                 || video["offsetX"].as_f64() != Some(0.)
                 || video["offsetY"].as_f64() != Some(0.)

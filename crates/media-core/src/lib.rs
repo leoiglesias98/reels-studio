@@ -396,4 +396,5 @@ pub fn read_preview(
     Ok((bytes, start, end, partial))
 }
 
+mod font_sources;
 pub mod typography;

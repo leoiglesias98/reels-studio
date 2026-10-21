@@ -148,6 +148,14 @@ export async function mockEditorDesktop(
                   waiting: 0,
                   interrupted: 0,
                   active: null,
+                  filtered_total: 0,
+                  counts: {
+                    processing: 0,
+                    waiting: 0,
+                    completed: 0,
+                    errors: 0,
+                    cancelled: 0,
+                  },
                 },
                 error: null,
               };

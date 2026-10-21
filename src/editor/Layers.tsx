@@ -6,6 +6,7 @@ import {
   removeElement,
   reorderLayer,
   replaceElement,
+  centerElement,
 } from "./elements";
 import { layerBox } from "./manipulation";
 export function Layers({ state }: { state: EditorState }) {
@@ -90,28 +91,14 @@ export function Layers({ state }: { state: EditorState }) {
             <button
               className="secondary"
               disabled={!!locked}
-              onClick={() =>
-                state.change(
-                  replaceElement(c, selected, {
-                    ...selected.box,
-                    x: Math.max(0, (1 - selected.box.width) / 2),
-                  }),
-                )
-              }
+              onClick={() => state.change(centerElement(c, selected, "x"))}
             >
               Centralizar na horizontal
             </button>
             <button
               className="secondary"
               disabled={!!locked}
-              onClick={() =>
-                state.change(
-                  replaceElement(c, selected, {
-                    ...selected.box,
-                    y: Math.max(0, (1 - selected.box.height) / 2),
-                  }),
-                )
-              }
+              onClick={() => state.change(centerElement(c, selected, "y"))}
             >
               Centralizar na vertical
             </button>

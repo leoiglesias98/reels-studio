@@ -134,3 +134,24 @@ do vídeo. Ocultar vídeo preserva áudio e arquivo original. Guias e seleção 
 são exportadas. Bloqueio é auxílio de edição; não altera pixels nem substitui
 validação nativa. Equivalência é medida, não perfeita: mantenha as limitações
 anteriores de cor/YUV, rasterização, shaping, codecs e WebView2.
+
+## Contrato atual — Missão 7
+
+Novas composições são v4. Leitura v1/v2/v3 e sua geometria/ordem permanecem;
+a conversão ocorre em memória. Apenas video.frame amplia x/y para −4..4 e
+width/height para 0,01..4. Arraste e resize uniforme não param nas bordas.
+Limites numéricos protegem o motor; o canvas é sempre a região final recortada.
+Ajustar/Preencher voltam a uma área interna válida. Alt desativa snap por gesto.
+Fonte de vídeo continua única; rotação/timing/áudio extra não são implementados.
+
+25 famílias fechadas, incluindo 22 novas, usam TTFs imutáveis compartilhados
+por Canvas e Rust. O seletor identifica variantes derivadas com nome próprio e
+sua família de origem; pesos únicos não oferecem negrito sintético. Métricas
+compartilhadas e wrapping continuam; caractere ausente não é substituído sem
+diagnóstico. [Proveniência e licenças](../public/fonts/README.md).
+
+Área segura é preferência separada da composição, persistida localmente com
+validação e fallback. Alt+Shift+S funciona com foco no visualizador. Não afeta
+MP4/modelos. Imagem que não carrega mantém as outras camadas visíveis com aviso
+de prévia incompleta. Substituir autoriza novamente o recurso pelo seletor,
+preserva caixa/ID da camada e exige reaplicar/salvar para atualizar snapshots.

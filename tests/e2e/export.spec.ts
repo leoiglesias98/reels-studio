@@ -96,7 +96,9 @@ test("exportação: biblioteca, composição, destino, fila e confirmação (IPC
   await page
     .getByRole("button", { name: "Confirmar substituição", exact: true })
     .click();
-  await expect(page.getByText("Aguardando", { exact: true })).toBeVisible();
+  await expect(
+    page.locator(".queue-job").getByText("Aguardando", { exact: true }),
+  ).toBeVisible();
   expect(actions).toContain("confirm_replace");
   if (process.env.REELS_CAPTURE) {
     mkdirSync("docs/images", { recursive: true });

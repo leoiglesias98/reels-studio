@@ -74,3 +74,12 @@ confere fronteiras/flags/CI e recursos; project-memory registra main ff34776,
 relato do proprietário, decisões e [resultados/retomada](MISSION_6_REPORT.md).
 Regras históricas de ordem fixa/quatro áreas são atualizadas para o escopo
 explicitamente autorizado, sem bibliotecas de produto novas ou delegação.
+
+## Aplicação na Missão 7
+
+As seis skills canônicas foram lidas: arquitetura orientou v4 compatível e
+consultas globais; interface orientou Studio/camadas/filtros/fontes; vídeo
+orientou clipping e equivalência de TTFs/MP4; segurança verificou licenças,
+RFNs, paths/tokens e pacote; QA manteve regressões e ampliou casos sintéticos;
+memória confirmou PR #10 integrado e registra resultados no
+[relatório M7](MISSION_7_REPORT.md). Sem delegação ou instalação de skill externa.

@@ -38,7 +38,7 @@ test("editor real: composição, navegação, seleção, imagem e histórico sem
     .fill("REELS STUDIO\nSUA COMPOSIÇÃO");
   await page.getByLabel("Fonte do texto 1").selectOption("serif");
   await page.getByRole("button", { name: "Vídeo", exact: true }).click();
-  await page.getByLabel("Enquadramento").selectOption("cover");
+  await page.getByLabel("Enquadramento", { exact: true }).selectOption("cover");
   await page.getByText("Escala e posição avançadas", { exact: true }).click();
   await page.getByLabel("Zoom", { exact: true }).fill("130");
   await expect

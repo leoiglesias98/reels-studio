@@ -4,6 +4,8 @@ import { validateComposition } from "../editor/model";
 import type { EditorState } from "../editor/useEditor";
 import { errorMessage } from "../library/types";
 import type { ExportClient, Policy, Selection } from "./client";
+import { defaultNaming, namingPattern, previewFilename } from "./naming";
+import type { Naming } from "./naming";
 import { validatePattern } from "./client";
 export function ExportDialog({
   ids,
@@ -19,7 +21,21 @@ export function ExportDialog({
   queued(): void;
 }) {
   const [source, setSource] = useState<"draft" | "applied">(editor.mode);
-  const [pattern, setPattern] = useState("{nome}_reels_{indice}");
+  const [naming, setNaming] = useState(defaultNaming);
+  const [advanced, setAdvanced] = useState(false);
+  const [customPattern, setCustomPattern] = useState("{nome}_reels_{indice}");
+  let pattern = customPattern,
+    namingError = "";
+  try {
+    if (!advanced) pattern = namingPattern(naming);
+    else validatePattern(pattern);
+  } catch (e) {
+    namingError = errorMessage(e);
+  }
+  const updateNaming = (part: Partial<Naming>) => {
+    setError("");
+    setNaming((old) => ({ ...old, ...part }));
+  };
   const [policy, setPolicy] = useState<Policy>("rename");
   const [destination, setDestination] = useState("");
   const [error, setError] = useState("");
@@ -49,6 +65,7 @@ export function ExportDialog({
     let count = 0;
     try {
       if (!destination) throw new Error("Escolha a pasta de destino.");
+      if (namingError) throw new Error(namingError);
       validatePattern(pattern);
       const jobs: Selection[] = ids.map((id) => {
         const body =
@@ -66,6 +83,7 @@ export function ExportDialog({
           jobs.slice(i, i + 64),
           pattern,
           policy,
+          i + 1,
         );
         count += result.added;
         setAdded(count);
@@ -131,20 +149,141 @@ export function ExportDialog({
         >
           Escolher pasta de destino
         </button>
-        <label>
-          Padrão de nomes
-          <input
-            value={pattern}
-            maxLength={140}
-            disabled={busy || added > 0}
-            onChange={(e) => setPattern(e.target.value)}
-            required
-          />
-        </label>
-        <p className="muted">
-          Use {"{nome}"} e {"{indice}"}. A extensão .mp4 é acrescentada
-          automaticamente.
-        </p>
+        <fieldset className="naming-controls" disabled={busy || added > 0}>
+          <legend>Organizar arquivos</legend>
+          <label className="toggle-control">
+            <input
+              type="checkbox"
+              checked={naming.numbered}
+              onChange={(e) => updateNaming({ numbered: e.target.checked })}
+              disabled={advanced}
+            />
+            Numeração ordenada
+          </label>
+          {!advanced && (
+            <>
+              <div className="naming-row">
+                <label>
+                  Formato da numeração
+                  <select
+                    value={naming.digits}
+                    disabled={!naming.numbered}
+                    onChange={(e) =>
+                      updateNaming({ digits: Number(e.target.value) as 3 | 4 })
+                    }
+                  >
+                    <option value={3}>001, 002, 003…</option>
+                    <option value={4}>0001, 0002, 0003…</option>
+                  </select>
+                </label>
+                <label>
+                  Separador
+                  <select
+                    disabled={!naming.numbered}
+                    value={naming.separator}
+                    onChange={(e) =>
+                      updateNaming({
+                        separator: e.target.value as Naming["separator"],
+                      })
+                    }
+                  >
+                    <option value=" - ">001 - nome.mp4</option>
+                    <option value="_">001_nome.mp4</option>
+                  </select>
+                </label>
+              </div>
+              <label>
+                Nome dos arquivos
+                <select
+                  value={naming.base}
+                  onChange={(e) =>
+                    updateNaming({ base: e.target.value as Naming["base"] })
+                  }
+                >
+                  <option value="original">Nome original</option>
+                  <option value="custom">Título base personalizado</option>
+                </select>
+              </label>
+              {naming.base === "custom" && (
+                <label>
+                  Título base
+                  <input
+                    value={naming.title}
+                    maxLength={80}
+                    onChange={(e) => updateNaming({ title: e.target.value })}
+                  />
+                </label>
+              )}
+              <label>
+                Prefixo opcional
+                <input
+                  value={naming.prefix}
+                  maxLength={30}
+                  onChange={(e) => updateNaming({ prefix: e.target.value })}
+                  placeholder="Ex.: campanha_"
+                />
+              </label>
+            </>
+          )}
+          <label className="toggle-control">
+            <input
+              type="checkbox"
+              checked={advanced}
+              onChange={(e) => {
+                setError("");
+                setAdvanced(e.target.checked);
+              }}
+            />
+            Usar padrão avançado
+          </label>
+          {advanced && (
+            <label>
+              Padrão de nomes
+              <input
+                value={customPattern}
+                maxLength={140}
+                onChange={(e) => {
+                  setError("");
+                  setCustomPattern(e.target.value);
+                }}
+                required
+              />
+            </label>
+          )}
+          <small>
+            Ordem da seleção no lote; a numeração começa em 1 a cada envio
+            completo. {"{ordem}"} usa 3 dígitos, {"{ordem4}"} usa 4;{" "}
+            {"{indice}"} preserva o índice histórico da fila.
+          </small>
+          <div
+            className="filename-preview"
+            aria-label="Prévia dos nomes de saída"
+          >
+            <strong>Assim ficará na pasta</strong>
+            {namingError ? (
+              <p role="alert">{namingError}</p>
+            ) : (
+              <ol>
+                {ids.slice(0, 3).map((id, i) => (
+                  <li key={id}>
+                    <code>
+                      {previewFilename(
+                        pattern,
+                        editor.items.find((item) => item.id === id)?.name ??
+                          "vídeo.mp4",
+                        i + 1,
+                      ).replaceAll("{indice}", "[índice da fila]")}
+                    </code>
+                  </li>
+                ))}
+              </ol>
+            )}
+            <small>
+              Colisões seguem a política abaixo. Nomes reservados ou longos são
+              recusados antes de gravar o envio.
+            </small>
+          </div>
+        </fieldset>
         <label>
           Se o arquivo já existir
           <select
@@ -179,7 +318,7 @@ export function ExportDialog({
           </button>
           <button
             className="primary"
-            disabled={busy || !destination || added > 0}
+            disabled={busy || !destination || added > 0 || !!namingError}
           >
             {busy ? "Adicionando…" : "Iniciar exportação"}
           </button>

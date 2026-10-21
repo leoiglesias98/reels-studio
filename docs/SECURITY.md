@@ -154,3 +154,22 @@ vídeos/logos gerados por FFmpeg e dados de adaptadores sintéticos; bancos,
 traces, logs brutos, caches e mídia privada permanecem ignorados. Pacote privado
 Windows conserva SHA de Actions, PE/allowlist/licenças/ZIP, sete dias e fonte
 FFmpeg externa verificada. A branch M6 é adicionada ao trigger existente.
+
+## Missão 7 — fontes, filtros e numeração
+
+Sem novos plugins, capabilities, CSP, download de produto ou dependências
+de execução. Novas fontes têm commit Google Fonts imutável, SHA256 dos
+originais/TTFs locais/licenças e allowlist em public/fonts/pack/manifest.json.
+Variáveis viram instâncias estáticas offline com nomes próprios; avisos e
+proveniência acompanham o ZIP. font-pack.mjs confere hashes/paths antes da
+distribuição. Python/fontTools é ferramenta opcional de manutenção, fora do
+pacote e dos pré-requisitos do proprietário.
+
+export_command mantém enum fechado; filtro só seleciona SQL estático conhecido,
+start_index é numérico limitado e tokens de nome são conhecidos, sem execução
+de shell. Numeração/prefixo não contornam validate_name, confirmação ou proteção
+de fontes. Tamanho/posição de vídeo ampliados em v4 têm limites finitos e
+continuam sujeitos a recusa de escala extrema no backend. Nenhum path entra
+na composição. Substituir imagem reaproveita o seletor/catálogo autorizado, sem
+filesystem genérico. Preferências de guia contêm só boolean e enum; nunca
+SQL, mídias, paths ou conteúdo de texto.
