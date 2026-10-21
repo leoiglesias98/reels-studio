@@ -40,7 +40,8 @@ de conferir a conta, o repositório privado e a execução correta.
 
 A main 4fe1a5c inclui as Missões 0–7. Para testar o redesign 3.0 antes do merge,
 use a execução verde de **Windows private test package** da branch
-**codex/missao-8-redesign-visual**, indicada na entrega do PR da Missão 8.
+**codex/missao-8-redesign-visual**, indicada na
+[entrega do PR #12](https://github.com/leoiglesias98/reels-studio/pull/12).
 O [relatório](MISSION_8_REPORT.md) reúne alterações, capturas e resultados.
 O nome do artifact continua **reels-studio-windows-x64-test**: confira branch,
 commit do resumo/manifest.json e SHA256 do ZIP para não baixar uma versão antiga.

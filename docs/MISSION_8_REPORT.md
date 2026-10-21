@@ -137,8 +137,12 @@ arquivos e o range da missão antes da publicação.
 
 ## Entrega e próximos passos
 
-Publicar a branch e abrir PR para main, sem merge. Conferir os quatro jobs e o
-pacote **reels-studio-windows-x64-test** no mesmo commit. ZIP usa o executável
+Branch publicada e [PR #12](https://github.com/leoiglesias98/reels-studio/pull/12)
+aberto para main, sem merge. A descrição do PR é o registro canônico do commit
+final, resultados remotos dos quatro jobs, execução/URL do artifact, expiração e
+SHA256 do pacote, atualizada após conclusão real. Este relatório registra os
+resultados locais; nunca inferir CI aprovado de uma etapa ainda em andamento.
+Conferir **reels-studio-windows-x64-test** no mesmo commit. ZIP usa o executável
 compilado do frontend atualizado, sem ferramentas de desenvolvimento ou mídia.
 WebView2 e FFmpeg/FFprobe continuam externos, com instruções oficiais e hash da
 fonte preservados no [guia Windows](WINDOWS_TEST_GUIDE.md).
