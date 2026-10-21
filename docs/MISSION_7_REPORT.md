@@ -142,7 +142,12 @@ mídia; não é medição de performance no computador Windows do proprietário.
 
 Logs completos e mídias temporárias ficam em work/test-results, fora do Git.
 Capturas foram revistas visualmente. Windows GUI/WebView2 não foi executado aqui.
-PR, SHA e artifact serão acrescentados após publicação e resultados reais.
+Implementação registrada em 0ad02e4 (135 arquivos, incluindo 37 TTFs e dez
+capturas). Inspeção do commit confirmou ausência de mídias, bancos, credenciais,
+logs ou artefatos de build. Avisos/licenças são textos upstream preservados
+byte a byte, inclusive espaços/CRLF; .gitattributes impede conversão no checkout
+Windows. A checagem de whitespace do código/documentação exclui somente esses
+textos de terceiros imutáveis. PR, SHA final e artifact dependem de publicação.
 
 ### Falhas encontradas e tratadas
 
@@ -152,6 +157,9 @@ PR, SHA e artifact serão acrescentados após publicação e resultados reais.
 - Consulta direta ao host api.github.com recebeu 403 pela política de rede.
   Metadados foram lidos pelo conector GitHub autorizado e TTFs/licenças pelo
   host oficial raw.githubusercontent.com permitido, com commit/hashes fixos.
+- Conferência do commit detectou CRLF/espaços originais em licenças upstream.
+  Bytes e hashes foram preservados; atributos Git impedem conversão automática
+  no Windows, sem ocultar os textos no diff ou alterar os testes.
 - Lint detectou regex com caracteres de controle; sanitização passou a usar
   pontos de código, sem desativar regra.
 - Teste de métrica exata encontrou ruído de parsing JSON f64 de ~5e-14 numa

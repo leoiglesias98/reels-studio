@@ -61,3 +61,6 @@ Manutenção opcional: Python + fontTools 4.61.1 e
 contra os hashes fixados. Download é explícito, nunca feito por app/CI. `--write`
 só substitui bytes reproduzidos iguais ao manifesto. Métricas se regeneram pelo
 exemplo Rust documentado acima; alterações de fonte exigem reexecutar equivalência.
+
+.gitattributes fixa os bytes de pack/ inclusive no Windows. Não normalizar as
+licenças upstream: seus hashes representam também os CRLF/espaços originais.
