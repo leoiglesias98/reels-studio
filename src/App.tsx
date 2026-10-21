@@ -50,15 +50,27 @@ export function App({
       </a>
       <aside>
         <a className="brand" href="#conteudo" aria-label="Reels Studio início">
-          <span className="mark">R</span>
+          <span className="mark" aria-hidden="true">
+            <svg viewBox="0 0 32 36" fill="none">
+              <path
+                d="M5 31V5h12c13 0 13 16 1 16l10 10H18L9 20v11H5Z"
+                fill="currentColor"
+              />
+              <path
+                d="M10 5v13h7c6 0 6-8 0-8h-7"
+                stroke="#e5ddff"
+                strokeWidth="2"
+              />
+            </svg>
+          </span>
           <span>
             REELS
             <span className="brand-sub">
-              STUDIO <b>2.0</b>
+              STUDIO <b>3.0</b>
             </span>
           </span>
         </a>
-        <div className="nav-label">CRIAR E ORGANIZAR</div>
+        <div className="nav-label">SEU WORKSPACE</div>
         <nav aria-label="Navegação principal">
           {pages.map((item) => (
             <button
@@ -97,9 +109,13 @@ export function App({
           <span>
             Meu espaço <span className="muted">/ {page}</span>
           </span>
-          <span className="header-local">
-            <span className="dot" /> Processamento local
-          </span>
+          {presetsClient.available ? (
+            <SessionStatus state={presets} />
+          ) : (
+            <span className="header-local">
+              <Icon name="shield" /> Processamento local
+            </span>
+          )}
         </header>
         <main
           id="conteudo"
@@ -110,20 +126,23 @@ export function App({
               : undefined
           }
         >
-          <div className="eyebrow">SEU ESPAÇO DE CRIAÇÃO</div>
-          <h1>{page}</h1>
-          <p className="intro">
-            {page === "Estúdio"
-              ? "Uma composição própria. Todos os vídeos do seu lote."
-              : page === "Biblioteca"
-                ? "Todos os seus arquivos, em um só lugar."
-                : page === "Modelos"
-                  ? "Seu estilo, pronto para o próximo lote."
-                  : page === "Fila"
-                    ? "Acompanhe cada etapa das suas exportações."
-                    : "Uma base privada para o seu fluxo de trabalho."}
-          </p>
-          {presetsClient.available && <SessionStatus state={presets} />}
+          <div className="page-heading">
+            <div>
+              <span className="eyebrow">REELS STUDIO / CRIE EM ESCALA</span>
+              <h1>{page}</h1>
+            </div>
+            <p className="intro">
+              {page === "Estúdio"
+                ? "Uma composição própria. Todos os vídeos do seu lote."
+                : page === "Biblioteca"
+                  ? "Todos os seus arquivos, em um só lugar."
+                  : page === "Modelos"
+                    ? "Seu estilo, pronto para o próximo lote."
+                    : page === "Fila"
+                      ? "Acompanhe cada etapa das suas exportações."
+                      : "Uma base privada para o seu fluxo de trabalho."}
+            </p>
+          </div>
           <div inert={presets.initializing || presets.sessionChoice}>
             <div className={page === "Estúdio" ? "studio-tools" : "page-tools"}>
               {page === "Estúdio" && <Models state={presets} compact />}
@@ -134,7 +153,6 @@ export function App({
                       <strong>
                         {editor.selectedIds.length} vídeos selecionados
                       </strong>
-                      <span>Composição própria → MP4 local</span>
                     </div>
                     {page === "Biblioteca" && (
                       <>
@@ -159,11 +177,11 @@ export function App({
                       }
                       onClick={() => setExportIds([...editor.selectedIds])}
                     >
-                      Exportar selecionados
+                      <Icon name="arrow" /> Exportar selecionados
                     </button>
                     {page === "Estúdio" && (
                       <button
-                        className="secondary"
+                        className="link"
                         disabled={!exportsClient.available || !editor.active}
                         onClick={() =>
                           editor.active && setExportIds([editor.active.id])
@@ -191,6 +209,9 @@ export function App({
             ) : page === "Estúdio" ? (
               <>
                 <div className="hero">
+                  <span className="hero-index" aria-hidden="true">
+                    01 — CRIAR
+                  </span>
                   <div>
                     <span className="badge">
                       SUA PRÓXIMA CRIAÇÃO COMEÇA AQUI
@@ -213,7 +234,7 @@ export function App({
                         void library.importVideos(false);
                       }}
                     >
-                      Importar vídeos
+                      <Icon name="import" /> Importar vídeos
                     </button>
                   </div>
                   <div className="frame-art" aria-hidden="true">
@@ -268,63 +289,75 @@ export function App({
                 }}
               />
             ) : page === "Configurações" ? (
-              <div className="settings-grid">
-                <Panel title="Privacidade por padrão">
-                  <dl>
-                    <dt>Armazenamento</dt>
-                    <dd>SQLite local: modelos, recursos e última sessão</dd>
-                    <dt>Conexões externas do aplicativo</dt>
-                    <dd>Nenhum serviço online integrado</dd>
-                    <dt>Processamento de mídia</dt>
-                    <dd>
-                      FFprobe para análise · FFmpeg local para exportar MP4
-                      H.264 / AAC
-                    </dd>
-                  </dl>
-                  <p className="muted">
-                    As preferências editáveis serão adicionadas quando houver
-                    funções configuráveis.
-                  </p>
-                </Panel>
-                <Panel title="Ferramentas de mídia">
-                  <p>O aplicativo usa as ferramentas do seu computador.</p>
-                  <dl>
-                    <dt>Análise de vídeos</dt>
-                    <dd>
-                      {library.diagnostic?.message ??
-                        "Diagnóstico ainda não disponível"}
-                    </dd>
-                    <dt>Exportação</dt>
-                    <dd>
-                      {exports.status?.error ??
-                        (exports.status
-                          ? "Fila local disponível. FFmpeg e FFprobe são conferidos ao exportar."
-                          : "Abra o aplicativo desktop para consultar a fila.")}
-                    </dd>
-                  </dl>
-                </Panel>
-                <Panel title="Dados e continuidade">
-                  <p>
-                    Modelos, recursos e sessão ficam no SQLite privado. Os
-                    vídeos originais permanecem nas pastas escolhidas.
-                  </p>
-                  <p>
-                    Antes de trocar de versão, preserve sua pasta de dados. A
-                    restauração revalida os arquivos e pede nova análise.
-                  </p>
-                </Panel>
-                <Panel title="Teclado no Estúdio">
-                  <dl>
-                    <dt>Setas / Shift + setas</dt>
-                    <dd>Mover 1 / 10 pixels</dd>
-                    <dt>Ctrl + Z / Ctrl + Shift + Z</dt>
-                    <dd>Desfazer / refazer</dd>
-                    <dt>Escape / Delete</dt>
-                    <dd>Cancelar gesto / remover camada editável</dd>
-                    <dt>Alt durante arraste</dt>
-                    <dd>Desativar encaixe ao centro</dd>
-                  </dl>
-                </Panel>
+              <div className="settings-layout">
+                <div className="settings-overview">
+                  <Icon name="shield" />
+                  <div>
+                    <span className="eyebrow">
+                      FEITO PARA FICAR NO SEU COMPUTADOR
+                    </span>
+                    <h2>Seu trabalho, sob seu controle.</h2>
+                    <p>
+                      Dados locais, ferramentas transparentes e nenhum serviço
+                      online integrado.
+                    </p>
+                  </div>
+                  <span className="badge">LOCAL E PRIVADO</span>
+                </div>
+                <div className="settings-grid">
+                  <Panel title="Privacidade por padrão">
+                    <dl>
+                      <dt>Armazenamento</dt>
+                      <dd>SQLite local: modelos, recursos e última sessão</dd>
+                      <dt>Conexões externas do aplicativo</dt>
+                      <dd>Nenhum serviço online integrado</dd>
+                      <dt>Processamento de mídia</dt>
+                      <dd>
+                        FFprobe para análise · FFmpeg local para exportar MP4
+                        H.264 / AAC
+                      </dd>
+                    </dl>
+                  </Panel>
+                  <Panel title="Ferramentas de mídia">
+                    <p>O aplicativo usa as ferramentas do seu computador.</p>
+                    <dl>
+                      <dt>Análise de vídeos</dt>
+                      <dd>
+                        {library.diagnostic?.message ??
+                          "Diagnóstico ainda não disponível"}
+                      </dd>
+                      <dt>Exportação</dt>
+                      <dd>
+                        {exports.status?.error ??
+                          (exports.status
+                            ? "Fila local disponível. FFmpeg e FFprobe são conferidos ao exportar."
+                            : "Abra o aplicativo desktop para consultar a fila.")}
+                      </dd>
+                    </dl>
+                  </Panel>
+                  <Panel title="Dados e continuidade">
+                    <p>
+                      Modelos, recursos e sessão ficam no SQLite privado. Os
+                      vídeos originais permanecem nas pastas escolhidas.
+                    </p>
+                    <p>
+                      Antes de trocar de versão, preserve sua pasta de dados. A
+                      restauração revalida os arquivos e pede nova análise.
+                    </p>
+                  </Panel>
+                  <Panel title="Teclado no Estúdio">
+                    <dl>
+                      <dt>Setas / Shift + setas</dt>
+                      <dd>Mover 1 / 10 pixels</dd>
+                      <dt>Ctrl + Z / Ctrl + Shift + Z</dt>
+                      <dd>Desfazer / refazer</dd>
+                      <dt>Escape / Delete</dt>
+                      <dd>Cancelar gesto / remover camada editável</dd>
+                      <dt>Alt durante arraste</dt>
+                      <dd>Desativar encaixe ao centro</dd>
+                    </dl>
+                  </Panel>
+                </div>
               </div>
             ) : (
               <Queue state={exports} />

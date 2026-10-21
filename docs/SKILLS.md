@@ -83,3 +83,13 @@ orientou clipping e equivalência de TTFs/MP4; segurança verificou licenças,
 RFNs, paths/tokens e pacote; QA manteve regressões e ampliou casos sintéticos;
 memória confirmou PR #10 integrado e registra resultados no
 [relatório M7](MISSION_7_REPORT.md). Sem delegação ou instalação de skill externa.
+
+## Aplicação na Missão 8
+
+UI orientou reorganização estrutural e revisão comparativa das cinco áreas;
+QA manteve regressões, teclado, larguras e equivalência; segurança revisou
+fronteiras e pacote; memória confirmou PR #11 integrado e atualizou a retomada.
+Architecture-guardian foi consultada para confirmar a ausência de mudança de
+contratos; não houve alteração de motor que exigisse video-processing, mas
+suas regressões sintéticas continuam obrigatórias. UI recebe referência ao
+[sistema visual](VISUAL_SYSTEM.md), sem instalar skills ou delegar trabalho.

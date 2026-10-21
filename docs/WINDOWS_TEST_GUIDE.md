@@ -36,26 +36,26 @@ de conferir a conta, o repositório privado e a execução correta.
    para uma pasta local sua, por exemplo `Documentos\ReelsStudio-Teste`.
    Não abra o programa de dentro do ZIP e mantenha os arquivos juntos.
 
-### Conferir a versão da Missão 7 — Studio 2.0
+### Conferir a versão da Missão 8 — Studio 3.0
 
-A main inclui as Missões 0–6. Para testar o Studio 2.0 antes do merge,
-use a execução verde de **Windows private test package** indicada na
-[entrega do PR #11](https://github.com/leoiglesias98/reels-studio/pull/11), da
-branch **codex/missao-7-studio-2**. Não use o pacote da Missão 6 por engano:
-o nome do artifact é o mesmo. Confira o commit no resumo e em `manifest.json`,
-além do hash do ZIP. O [relatório da Missão 7](MISSION_7_REPORT.md) reúne
-implementação, testes e limitações.
+A main 4fe1a5c inclui as Missões 0–7. Para testar o redesign 3.0 antes do merge,
+use a execução verde de **Windows private test package** da branch
+**codex/missao-8-redesign-visual**, indicada na entrega do PR da Missão 8.
+O [relatório](MISSION_8_REPORT.md) reúne alterações, capturas e resultados.
+O nome do artifact continua **reels-studio-windows-x64-test**: confira branch,
+commit do resumo/manifest.json e SHA256 do ZIP para não baixar uma versão antiga.
 
-O pacote M7 mantém edição em massa, presets, sessão e fila; acrescenta Studio
-com camadas abaixo da prévia, vídeo Livre além do canvas, Área segura opcional,
-25 famílias offline, filtros da fila e numeração de arquivos. Node/Rust e
-ferramentas de desenvolvimento continuam desnecessários no computador de teste.
+O pacote M8 preserva edição, modelos, sessão, fila, exportação numerada, 25
+famílias offline, guias e vídeo Livre fora do canvas. A marca mostra **3.0**;
+é a versão visual, enquanto o executável continua 0.1.0 de teste.
+Node/Rust e ferramentas de desenvolvimento continuam desnecessários.
 
-Preserve a pasta privada de dados e seus backups; não apague bancos ao trocar
-de versão. Modelos v1/v2/v3 continuam legíveis. Novas gravações v4 exigem M7 ou
-versão compatível e não abrem no aplicativo M6 anterior. Build e validação do
-ZIP não comprovam abertura interativa da GUI; WebView2 e ferramentas abaixo
-continuam externos. Siga o roteiro Studio 2.0 no fim deste guia.
+Preserve sua pasta privada de dados e backups. Modelos v1/v2/v3/v4 continuam
+legíveis; não há migração ou reset de banco. Novas gravações v4 exigem M7 ou
+versão compatível e não abrem no aplicativo M6 anterior. Build/ZIP não comprovam
+abertura interativa da GUI. WebView2 e FFmpeg/FFprobe continuam externos,
+conforme abaixo. O roteiro Studio 2.0 histórico ao fim deste guia ainda se aplica;
+a seção Studio 3.0 destaca as diferenças de navegação.
 
 ## 2. Verificar WebView2
 
@@ -246,3 +246,24 @@ não inicia a missão seguinte, não altera a privacidade do repositório e não
 [Implementação, resultados e pendências](MISSION_7_REPORT.md). Build/ZIP validado
 não demonstra que a janela abriu no seu computador; reporte falhas e ambiente
 sem anexar bancos, vídeos privados, credenciais ou logs brutos.
+
+## Studio 3.0 — roteiro da Missão 8
+
+1. Importe dois ou três vídeos não sensíveis na Biblioteca. Veja resumo no
+   cartão e abra **Informações técnicas** para codec/FPS preciso/pasta/áudio.
+2. No Estúdio, confira seleção e camadas na esquerda, canvas no centro e
+   propriedades na direita. Em janela estreita os painéis passam para baixo.
+3. Ajuste texto, fonte e enquadramento. A ajuda **Como editar textos** recolhe;
+   avançados, Área segura e substituição de imagem ausente continuam disponíveis.
+4. **Aplicar a N selecionados** confirma a composição. Navegue entre vídeos e
+   confira o modo Aplicado antes de exportar. **Salvar sessão agora** está no
+   cabeçalho; restauração da última sessão continua oferecida ao reabrir.
+5. **Salvar modelo** e **Abrir modelos** estão na barra do Estúdio. As capas na
+   página Modelos são ilustrativas; **Pré-visualizar no editor** carrega o estilo
+   real. CRUD e confirmação de sobrescrita/exclusão permanecem.
+6. Exporte um lote pequeno com numeração. Na Fila, use abas por status, confira
+   contadores/mensagens e abra a pasta do resultado. Não teste Cancelar tudo em
+   tarefas importantes; use apenas um lote próprio de teste e leia a confirmação.
+7. Reabra o aplicativo, restaure e reanalise. Confira um modelo anterior e seus
+   arquivos MP4. Anote legibilidade/DPI, foco, tamanho da janela e fluidez no seu
+   computador. Não envie vídeos/bancos privados para relatar um problema.

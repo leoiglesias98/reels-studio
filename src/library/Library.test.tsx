@@ -64,6 +64,8 @@ describe("biblioteca local", () => {
     expect(screen.getByText("Cabeçalho corrompido")).toBeVisible();
     expect(screen.getByText(/1 repetidos/)).toBeVisible();
     expect(screen.getByText("1920 × 1080")).toBeVisible();
+    expect(screen.getByText("29.97")).not.toBeVisible();
+    await userEvent.click(screen.getAllByText("Informações técnicas")[0]);
     expect(screen.getByText("29.97")).toBeVisible();
     await userEvent.click(
       screen.getByRole("button", { name: "Remover primeiro.mp4 da lista" }),

@@ -2,11 +2,12 @@
 
 Estúdio desktop Windows, gratuito e privado. Importe e analise vídeos, componha
 com texto/imagens, salve modelos no SQLite local e exporte MP4s reais com FFmpeg.
-A fila persistente mantém cancelamento e recuperação. O Studio 2.0 organiza lote,
-canvas, propriedades e camadas; vídeo Livre pode ultrapassar as bordas. São 25
+A fila persistente mantém cancelamento e recuperação. O Studio 3.0 organiza lote,
+canvas, propriedades e camadas, com sessão no cabeçalho e detalhes técnicos
+recolhíveis; vídeo Livre pode ultrapassar as bordas. São 25
 famílias de fontes offline, área segura opcional, filtros globais da fila e
 nomes numerados com prévia. Modelos e sessão anteriores continuam compatíveis.
-[Uso, evidências, resultados e limites da Missão 7](docs/MISSION_7_REPORT.md).
+[Redesign, comparações e limites da Missão 8](docs/MISSION_8_REPORT.md).
 
 
 ## Testar no Windows sem ferramentas de desenvolvimento
@@ -36,7 +37,7 @@ Os scripts não alteram a política de execução do PowerShell. O comando `chec
 1. Abra **Biblioteca** e escolha **Importar vídeos** (seleção múltipla) ou **Importar pasta** (inclui subpastas).
 2. Os arquivos aparecem progressivamente. Duplicatas da mesma localização são contadas; nenhum original é copiado, alterado ou apagado.
 3. **Analisar ao importar** está ativo por padrão. **Analisar todos** executa novamente o lote inteiro; progresso conta arquivos concluídos, incluindo falhas.
-4. Consulte duração, resolução de exibição (rotação considerada), proporção numérica, orientação, FPS, codec, tamanho e presença de áudio. FPS desconhecido é indicado como indisponível.
+4. Duração, resolução de exibição (rotação considerada), FPS resumido e tamanho ficam no cartão. Abra **Informações técnicas** para pasta, proporção numérica, FPS preciso, codec e presença de áudio. FPS desconhecido é indicado como indisponível.
 5. Busque por nome e filtre por status. A paginação de 24 cartões não limita a quantidade importada. A prévia carrega apenas o vídeo escolhido em trechos locais; seu suporte depende do WebView2/codec.
 6. **Remover da lista** remove somente o registro da sessão. Os arquivos do computador ficam intactos. A última sessão pode ser restaurada ao reabrir; os vídeos exigem nova análise.
 
@@ -56,12 +57,12 @@ Se FFprobe estiver ausente, a importação continua disponível; o diagnóstico 
    Trocar vídeo muda a mídia da prévia. **Aplicar a … selecionados** confirma
    snapshots para a seleção; escolha a fonte correta no diálogo de exportação.
 5. Em **Modelos**, salve seu próprio estilo e reutilize no próximo lote. Atualizar
-   um modelo exige confirmação. v1/v2 continuam abrindo; novas gravações v3
-   exigem esta versão do aplicativo. Preserve seus bancos ao trocar de versão.
+   um modelo exige confirmação. v1/v2/v3 continuam abrindo; novas gravações v4
+   exigem M7 ou versão compatível. Preserve seus bancos ao trocar de versão.
 
 ## Desenvolvimento e testes
 
-Comece por [AGENTS.md](AGENTS.md) para trabalho assistido, [estado/retomada](docs/ROADMAP.md) e [QA reproduzível](docs/ACCEPTANCE.md). Main verificada: `c0bc591`, Missões 0–6 e distribuição integradas. Missão 7 fica em branch/PR próprio, sem merge automático. Os perfis de QA incluem os testes de persistência, reabertura e fila.
+Comece por [AGENTS.md](AGENTS.md) para trabalho assistido, [estado/retomada](docs/ROADMAP.md) e [QA reproduzível](docs/ACCEPTANCE.md). Main verificada: `4fe1a5c`, Missões 0–7 e distribuição integradas. Missão 8 fica em branch/PR próprio, sem merge automático. Os perfis de QA incluem os testes de persistência, reabertura e fila.
 
 ```sh
 npm run qa                       # harness + web + Rust + browser

@@ -1,3 +1,4 @@
+import { Icon } from "../components/Icon";
 import { useEffect, useRef, useState } from "react";
 import { formatDuration, formatSize } from "./types";
 import type { LibraryState } from "./useLibrary";
@@ -60,14 +61,14 @@ export function Library({
           disabled={!client.available || !!busy}
           onClick={() => void state.importVideos(false)}
         >
-          Importar vídeos
+          <Icon name="import" /> Importar vídeos
         </button>
         <button
           className="secondary"
           disabled={!client.available || !!busy}
           onClick={() => void state.importVideos(true)}
         >
-          Importar pasta
+          <Icon name="folder" /> Importar pasta
         </button>
         <button
           className="secondary"
@@ -200,7 +201,12 @@ export function Library({
           {visible.map((item) => (
             <article className="media-card" key={item.id}>
               <div className="media-art">
-                <span aria-hidden="true">▷</span>
+                <div
+                  className={`media-format ${(item.metadata?.height ?? 0) > (item.metadata?.width ?? 0) ? "portrait" : "landscape"}`}
+                  aria-hidden="true"
+                >
+                  <Icon name="video" />
+                </div>
                 <span>{item.metadata?.orientation || "Vídeo local"}</span>
                 <span className={`status status-${item.status}`}>
                   {labels[item.status]}
@@ -219,28 +225,36 @@ export function Library({
                 </label>
               )}
               <h2 title={item.name}>{item.name}</h2>
-              <p className="file-folder" title={item.folder}>
-                {item.folder}
-              </p>
+
               <span className="file-size">{formatSize(item.size)}</span>
               {item.metadata && (
-                <dl className="media-metadata">
-                  <dt>Duração</dt>
-                  <dd>{formatDuration(item.metadata.duration)}</dd>
-                  <dt>Resolução</dt>
-                  <dd>
+                <div className="media-facts">
+                  <span>{formatDuration(item.metadata.duration)}</span>
+                  <span>
                     {item.metadata.width} × {item.metadata.height}
-                  </dd>
-                  <dt>Proporção</dt>
-                  <dd>{item.metadata.aspect_ratio.toFixed(3)}:1</dd>
-                  <dt>FPS</dt>
-                  <dd>{item.metadata.fps?.toFixed(2) ?? "Indisponível"}</dd>
-                  <dt>Codec</dt>
-                  <dd>{item.metadata.codec}</dd>
-                  <dt>Áudio</dt>
-                  <dd>{item.metadata.has_audio ? "Sim" : "Não"}</dd>
-                </dl>
+                  </span>
+                  <span>{item.metadata.fps?.toFixed(0) ?? "—"} fps</span>
+                </div>
               )}
+              <details className="media-details">
+                <summary>Informações técnicas</summary>
+                <dl className="media-metadata">
+                  <dt>Pasta</dt>
+                  <dd>{item.folder}</dd>
+                  {item.metadata && (
+                    <>
+                      <dt>Proporção</dt>
+                      <dd>{item.metadata.aspect_ratio.toFixed(3)}:1</dd>
+                      <dt>FPS</dt>
+                      <dd>{item.metadata.fps?.toFixed(2) ?? "Indisponível"}</dd>
+                      <dt>Codec</dt>
+                      <dd>{item.metadata.codec}</dd>
+                      <dt>Áudio</dt>
+                      <dd>{item.metadata.has_audio ? "Sim" : "Não"}</dd>
+                    </>
+                  )}
+                </dl>
+              </details>
               {item.error && <p className="file-error">{item.error}</p>}
               <div className="card-actions">
                 {exportVideo && (

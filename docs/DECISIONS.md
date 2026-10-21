@@ -92,3 +92,17 @@
   snapshot de nome mantém reinício/reabertura e políticas de colisão existentes.
 - Camadas globais abaixo da prévia em vez de uma timeline com timing fictício.
   Sem novo motor temporal, áudio ou rotação nesta missão.
+
+## Missão 8 — redesign sem alterar contratos
+
+- Base 4fe1a5c confirmada: PR #11 integrado. Interface 3.0 usa o CSS existente,
+  pack de fontes já licenciado e SVGs próprios; sem dependências de produto novas.
+- Camadas junto ao lote, sessão no cabeçalho, barra de ações unificada, metadados
+  secundários/ajuda expansíveis e fila em linhas. Nenhuma operação útil retirada.
+- Capas de modelos e símbolos de formato são ilustrativos; previews reais seguem
+  autorizados no editor, sem carregar todas as mídias para decorar a interface.
+- Composition v4, SQLite studio v2, sessão v1 e queue v1 permanecem intactos.
+  Sem migração, reset, engine ou funcionalidade complexa nova.
+- Evidência visual compara cinco telas com o mesmo roteiro sintético. Avaliação
+  subjetiva, WebView2, DPI e desempenho do PC do proprietário exigem teste real.
+  [Direção](VISUAL_SYSTEM.md), [entrega/testes](MISSION_8_REPORT.md).

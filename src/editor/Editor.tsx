@@ -1,3 +1,4 @@
+import { Icon } from "../components/Icon";
 import { useState } from "react";
 import type { Item, LibraryClient } from "../library/types";
 import { QueueSummary } from "../export/QueueSummary";
@@ -58,7 +59,7 @@ export function Editor({
     >
       <div className="editor-actionbar">
         <div>
-          <span className="badge">CANVAS VERTICAL · 1080 × 1920</span>
+          <span className="eyebrow">EDIÇÃO EM LOTE</span>
           <p>
             {state.selectedIds.length} selecionados · {appliedCount} com
             composição aplicada
@@ -70,30 +71,33 @@ export function Editor({
             disabled={!state.history.past.length}
             onClick={state.undo}
           >
-            Desfazer
+            <Icon name="undo" />
+            <span>Desfazer</span>
           </button>
           <button
             className="secondary"
             disabled={!state.history.future.length}
             onClick={state.redo}
           >
-            Refazer
+            <Icon name="redo" />
+            <span>Refazer</span>
           </button>
           <button className="secondary" onClick={state.restore}>
-            Restaurar ajustes
+            <Icon name="reset" />
+            <span>Restaurar ajustes</span>
           </button>
           <button
             className="primary"
             disabled={!state.selectedIds.length}
             onClick={state.applySelected}
           >
-            Aplicar a {state.selectedIds.length} selecionados
+            <Icon name="apply" /> Aplicar a {state.selectedIds.length}{" "}
+            selecionados
           </button>
         </div>
       </div>
       <div className="editor-feedback" role="status" aria-live="polite">
-        {state.message ||
-          "Ajuste a composição, confira os vídeos e aplique à seleção. Os arquivos originais não são alterados."}
+        {state.message}
       </div>
       <div className="editor-workspace">
         <Controls state={state} />
@@ -150,22 +154,6 @@ export function Editor({
               </button>
             </div>
           )}
-          <section className="studio-layers" aria-label="Camadas da composição">
-            <div className="studio-layers-heading">
-              <span className="eyebrow">COMPOSIÇÃO INTEIRA</span>
-              <h2>Camadas</h2>
-              <p>
-                Ordem de desenho · todas as camadas acompanham a duração do
-                vídeo.
-              </p>
-            </div>
-            <Layers state={state} />
-          </section>
-          <p className="export-note">
-            Confira a composição, salve seu estilo em Meus modelos e use
-            Exportar selecionados. A fila recebe uma cópia dos ajustes;
-            originais permanecem intactos.
-          </p>
         </div>
         <section className="editor-batch" aria-label="Vídeos do lote">
           <h2>
@@ -174,10 +162,7 @@ export function Editor({
           <button className="link" onClick={onLibrary}>
             Abrir Biblioteca →
           </button>
-          <p className="batch-scope">
-            O estilo em edição é comum ao lote. Trocar o vídeo muda a prévia;
-            Aplicar confirma nos selecionados.
-          </p>
+          <p className="batch-scope">Troque a prévia. Mantenha o estilo.</p>
           <div className="batch-selection">
             <button className="link" onClick={state.selectAll}>
               Selecionar analisados
@@ -189,6 +174,7 @@ export function Editor({
           <label className="batch-search">
             Buscar no lote
             <input
+              placeholder="Nome do vídeo…"
               type="search"
               value={search}
               onChange={(e) => {
@@ -215,6 +201,12 @@ export function Editor({
                     />
                     <span className="sr-only">Incluir no lote</span>
                   </label>
+                  <span
+                    className={`clip-symbol ${ready && item.metadata!.height > item.metadata!.width ? "portrait" : "landscape"}`}
+                    aria-hidden="true"
+                  >
+                    <Icon name="video" />
+                  </span>
                   <button
                     className="clip-select"
                     disabled={!ready}
@@ -265,6 +257,13 @@ export function Editor({
               </button>
             </div>
           )}
+          <section className="studio-layers" aria-label="Camadas da composição">
+            <div className="studio-layers-heading">
+              <h2>Camadas</h2>
+              <span>Composição inteira</span>
+            </div>
+            <Layers state={state} />
+          </section>
         </section>
       </div>
       {exports && onQueue && <QueueSummary state={exports} open={onQueue} />}

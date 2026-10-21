@@ -1,3 +1,4 @@
+import { Icon } from "../components/Icon";
 import { useState } from "react";
 import { Dialog } from "../components/Dialog";
 import type { Job } from "./client";
@@ -26,7 +27,7 @@ export function Queue({ state }: { state: ExportState }) {
       <div className="queue-heading">
         <div>
           <span className="eyebrow">DO EDITOR AO MP4</span>
-          <h2>Suas exportações</h2>
+          <h2>Seu lote em movimento</h2>
           <p>
             Uma tarefa por vez. Fechar interrompe o processamento; a fila pode
             ser reiniciada do começo.
@@ -139,7 +140,7 @@ export function Queue({ state }: { state: ExportState }) {
           {!overview.total && (
             <div className="panel library-empty">
               <div className="empty-icon" aria-hidden="true">
-                ☷
+                <Icon name="Fila" />
               </div>
               <h3>A fila está pronta para seu lote</h3>
               <p>
@@ -159,7 +160,12 @@ export function Queue({ state }: { state: ExportState }) {
               <article className={`queue-job queue-${job.state}`} key={job.id}>
                 <div className="queue-job-title">
                   <div>
-                    <h3>{job.output_name}</h3>
+                    <h3>
+                      <span className="job-file-icon" aria-hidden="true">
+                        <Icon name="video" />
+                      </span>
+                      {job.output_name}
+                    </h3>
                     <p>
                       #{job.id} · {job.name}
                     </p>
@@ -176,7 +182,7 @@ export function Queue({ state }: { state: ExportState }) {
                     />
                   </label>
                 )}
-                <p>{job.message}</p>
+                <p className="job-message">{job.message}</p>
                 <div className="model-actions">
                   {[
                     "queued",

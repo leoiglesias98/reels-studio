@@ -1,3 +1,4 @@
+import { Icon } from "../components/Icon";
 import type { EditorState } from "./useEditor";
 import {
   elements,
@@ -47,15 +48,17 @@ export function Layers({ state }: { state: EditorState }) {
                 aria-pressed={e.id === selected?.id}
                 onClick={() => state.selectLayer(e.id)}
               >
-                <span aria-hidden="true">
-                  {e.kind === "video"
-                    ? "▷"
-                    : e.kind === "text"
-                      ? "T"
+                <Icon
+                  name={
+                    e.kind === "text"
+                      ? "text"
                       : e.kind === "image"
-                        ? "▧"
-                        : "▰"}
-                </span>
+                        ? "image"
+                        : e.kind === "video"
+                          ? "video"
+                          : "visual"
+                  }
+                />
                 <span>
                   {e.layer && "text" in e.layer
                     ? e.layer.text.slice(0, 24) || e.name
@@ -67,7 +70,9 @@ export function Layers({ state }: { state: EditorState }) {
                 aria-label={`${c.layers?.hidden.includes(e.id) ? "Mostrar" : "Ocultar"} ${e.name}`}
                 onClick={() => state.change(flagLayer(c, e.id, "hidden"))}
               >
-                {c.layers?.hidden.includes(e.id) ? "○" : "●"}
+                <Icon
+                  name={c.layers?.hidden.includes(e.id) ? "eye-off" : "eye"}
+                />
               </button>
               <button
                 className="icon-button"
@@ -75,7 +80,9 @@ export function Layers({ state }: { state: EditorState }) {
                 aria-pressed={c.layers?.locked.includes(e.id) ?? false}
                 onClick={() => state.change(flagLayer(c, e.id, "locked"))}
               >
-                {c.layers?.locked.includes(e.id) ? "▣" : "◇"}
+                <Icon
+                  name={c.layers?.locked.includes(e.id) ? "lock" : "unlock"}
+                />
               </button>
             </div>
           ))}

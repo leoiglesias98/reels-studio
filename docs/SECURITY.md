@@ -173,3 +173,14 @@ continuam sujeitos a recusa de escala extrema no backend. Nenhum path entra
 na composição. Substituir imagem reaproveita o seletor/catálogo autorizado, sem
 filesystem genérico. Preferências de guia contêm só boolean e enum; nunca
 SQL, mídias, paths ou conteúdo de texto.
+
+## Missão 8 — interface e distribuição privada
+
+Sem novas dependências, capabilities, CSP, IPC, fontes externas ou acesso a
+arquivos. Nenhum dado de sessão sai do SQLite; o cabeçalho só apresenta o hook
+existente. Símbolos de mídia e capas de modelos são gráficos ilustrativos, sem
+leitura antecipada dos arquivos. Metadados técnicos recolhidos não escondem
+erros. Capturas versionadas são exclusivamente sintéticas. Trigger do pacote
+inclui a branch M8, mantendo guard privado/owner, PE/allowlist/hashes/licenças e
+sete dias; sem logs/traces/mídias privadas. Auditoria mantém os 1/6 avisos
+transitivos acima, sem supressão.

@@ -1,3 +1,4 @@
+import { Icon } from "../components/Icon";
 import { useEffect, useRef, useState } from "react";
 import type { ModelSummary } from "./client";
 import type { PresetState } from "./usePresets";
@@ -220,6 +221,9 @@ export function Models({
             <p role="status">Abrindo biblioteca local…</p>
           ) : !results.length ? (
             <div className="models-empty">
+              <div className="empty-icon" aria-hidden="true">
+                <Icon name="Modelos" />
+              </div>
               <h3>
                 {state.models.length
                   ? "Nenhum resultado"
@@ -234,13 +238,15 @@ export function Models({
             <div className="models-grid">
               {results.slice(current * 12, current * 12 + 12).map((model) => (
                 <article className="model-card" key={model.id}>
-                  <div className="model-symbol" aria-hidden="true">
-                    ◫
+                  <div className="model-cover" aria-hidden="true">
+                    <div className="model-symbol">
+                      <Icon name="Modelos" />
+                    </div>
+                    <span>ESTILO PESSOAL</span>
+                    <div className="model-cover-lines" />
                   </div>
                   <h3>{model.name}</h3>
-                  <small>
-                    Revisão {model.revision} · #{model.id}
-                  </small>
+                  <small>Composição salva · revisão {model.revision}</small>
                   <button
                     className="primary"
                     disabled={state.busy}
@@ -316,17 +322,20 @@ export function SessionStatus({ state }: { state: PresetState }) {
       aria-label="Persistência local"
     >
       <div>
-        <strong>
+        <span className="dot" aria-hidden="true" />
+        <strong role="status">
           {state.initializing
             ? "Abrindo dados locais…"
             : state.sessionChoice
               ? "Uma sessão anterior está disponível"
               : state.saveStatus}
         </strong>
-        <p>
-          {state.message ||
-            "Seus modelos e configurações permanecem neste computador."}
-        </p>
+        {(state.sessionChoice || state.message || state.error) && (
+          <p>
+            {state.message ||
+              "Seus modelos e configurações permanecem neste computador."}
+          </p>
+        )}
       </div>
       {state.sessionChoice ? (
         <div className="model-actions">

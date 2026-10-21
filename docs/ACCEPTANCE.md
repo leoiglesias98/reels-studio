@@ -59,7 +59,7 @@ Corrija regressão demonstrada antes de ampliar testes. Depois de checks pertine
 
 ## Interface e identidade
 
-O sistema atual usa grafite (#0d1017/#141923), texto claro, lavanda da marca (#abb9ff) e foco visível (#b1bfff), centralizados em src/styles.css. Não inicialize shadcn/Tailwind nem copie outro produto apenas para seguir uma skill.
+O sistema atual usa grafite (#0c0d12/#14151e), texto claro, lavanda da marca (#bda7ff) e foco visível (#b1bfff), centralizados em src/styles.css. Não inicialize shadcn/Tailwind nem copie outro produto apenas para seguir uma skill.
 
 - Fluxo Estúdio/Biblioteca/Modelos/Fila/Configurações, uma ação principal por tarefa e estados vazios/erro honestos.
 - Teclado, labels/nome acessível estável, foco, contraste e largura de 390 px sem overflow. Modal, escape e confirmação devem ser testados se forem alterados.
@@ -133,3 +133,13 @@ scripts/harness.test.mjs` e `node --test --test-isolation=none
 scripts/windows-package.test.mjs`. Isso não remove nenhum teste ou isolamento
 de banco/fixture; não muda scripts do CI. Windows ainda exige execução real
 no Actions e aceitação manual do proprietário para GUI/WebView2.
+
+## Revisão da Missão 8
+
+Mesmo QA integral, quatro jobs Foundation e pacote Windows privado.
+mission8.spec.ts verifica cinco áreas, largura 390/1280/1640, detalhes por
+teclado, edição/aplicação sem novas leituras de vídeo e erro de vídeo ausente.
+Capturas antes/depois reproduzíveis e critérios no [sistema visual](VISUAL_SYSTEM.md);
+[relatório](MISSION_8_REPORT.md). Grupos técnicos recolhem com summary/Enter,
+sem remover verificações precisas. Não confundir estrutura responsiva,
+compilação e adaptador IPC com teste GUI Windows ou benchmark em HD.

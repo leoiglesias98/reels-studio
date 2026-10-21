@@ -1,3 +1,4 @@
+import { Icon } from "../components/Icon";
 import { FONT_PACK } from "./fonts";
 import { FontPicker } from "./FontPicker";
 import { boundedBox, framing, restoreFraming } from "./elements";
@@ -166,6 +167,17 @@ export function Controls({ state }: { state: EditorState }) {
               if (layer) state.selectLayer(layer.id);
             }}
           >
+            <Icon
+              name={
+                id === "text"
+                  ? "text"
+                  : id === "images"
+                    ? "image"
+                    : id === "visual"
+                      ? "visual"
+                      : "video"
+              }
+            />
             {label}
           </button>
         ))}
@@ -405,11 +417,14 @@ export function Controls({ state }: { state: EditorState }) {
         )}
         {tab === "text" && (
           <>
-            <p className="control-hint">
-              Arraste a caixa na prévia ou use setas (Shift: 10 px). A quebra
-              automática respeita largura e margens; Enter inicia outro
-              parágrafo. A fonte nunca é reduzida silenciosamente.
-            </p>
+            <details className="control-help">
+              <summary>Como editar textos</summary>
+              <p className="control-hint">
+                Arraste a caixa na prévia ou use setas (Shift: 10 px). A quebra
+                automática respeita largura e margens; Enter inicia outro
+                parágrafo. A fonte nunca é reduzida silenciosamente.
+              </p>
+            </details>
             {config.texts.map(
               (layer, index) =>
                 (!selected ||

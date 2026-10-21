@@ -2,12 +2,11 @@
 
 ## Estado verificado
 
-Main atualizada e conferida: `c0bc591edfa5ec623bb716936dae46a5312e3e62`,
-com Missões 0–6, harness e distribuição Windows integrados. API confirmou PR #10
-merged=true antes da Missão 7. Publicação final documental M6 foi autorizada e
-concluída em da5ea7e, com [CI 4/4 aprovado](https://github.com/leoiglesias98/reels-studio/actions/runs/39515434176).
-A Missão 7 está na branch codex/missao-7-studio-2, sem merge automático.
-Relatos Windows do proprietário não equivalem a execução GUI deste agente.
+Main atualizada e conferida: `4fe1a5cc034bbc9e68deda7f1bb0f5b968a11a24`,
+com Missões 0–7, harness e distribuição Windows integrados. GitHub confirmou
+PR #11 merged=true antes da Missão 8. Missão 8 em branch
+codex/missao-8-redesign-visual; sem merge automático. Relato de teste Windows
+do proprietário não equivale a execução GUI deste agente.
 
 | Trabalho | Estado observado | Evidência / próximo passo |
 | --- | --- | --- |
@@ -20,7 +19,8 @@ Relatos Windows do proprietário não equivalem a execução GUI deste agente.
 | Primeiro teste Windows | Integrado por squash no PR #8, main 1678c14 | [Guia](WINDOWS_TEST_GUIDE.md), [build, CI e retomada](WINDOWS_TEST_BUILD_REPORT.md); não é a Missão 5 |
 | Missão 5 — editor direto/texto/fila | Integrada na main ff34776, [PR #9](https://github.com/leoiglesias98/reels-studio/pull/9) | [Relatório histórico](MISSION_5_REPORT.md), Composition v2/legado e Cancelar tudo preservados |
 | Missão 6 — redesign e elementos | Integrada por PR #10, main c0bc591 | [Relatório histórico](MISSION_6_REPORT.md); bloqueio de publicação documental resolvido por autorização explícita e push da5ea7e |
-| Missão 7 — Studio 2.0 | Implementada e validada localmente, branch codex/missao-7-studio-2 | [Relatório e próxima ação](MISSION_7_REPORT.md): 25 fontes, vídeo fora do canvas, preferências, recursos e fila/nomeação; 77 React / 47 Rust Linux / 66 Playwright aprovados, 14 harness; publicação autorizada e concluída, [PR #11](https://github.com/leoiglesias98/reels-studio/pull/11) aberto para main; resultados remotos, commit e pacote final na entrega do PR; sem merge e sem validação GUI Windows |
+| Missão 7 — Studio 2.0 | Integrada na main 4fe1a5c por PR #11 | [Relatório histórico](MISSION_7_REPORT.md); fontes, v4, nomes/filtros e pacote preservados |
+| Missão 8 — Studio 3.0 | Implementação e validação em branch própria | [Redesign, evidências, testes e retomada](MISSION_8_REPORT.md); sem Missão 9 |
 
 
 ## Retomada de tarefas
@@ -40,5 +40,5 @@ No relatório existente da tarefa, mantenha: objetivo/escopo; branch/base/head; 
 
 0. Fundação; 1. importação/análise; 2. editor/prévia; 3. modelos reutilizáveis;
 4. fila/exportação; 5. editor direto/tipografia; 6. redesign e transformação
-universal, autorizada separadamente. Missão 7 autorizada separadamente; Missão 8 não iniciada. O pacote Windows
+universal, autorizada separadamente. Missões 7 e 8 autorizadas separadamente; Missão 9 não iniciada. O pacote Windows
 privado e as garantias de processamento local permanecem no escopo atual.

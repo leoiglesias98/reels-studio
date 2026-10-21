@@ -1,7 +1,7 @@
 name: Windows private test package
 on:
   push:
-    branches: [codex/distribuicao-windows-teste, codex/missao-5-editor-fluido, codex/missao-6-redesign-editor, codex/missao-7-studio-2]
+    branches: [codex/distribuicao-windows-teste, codex/missao-5-editor-fluido, codex/missao-6-redesign-editor, codex/missao-7-studio-2, codex/missao-8-redesign-visual]
     paths:
       - '.github/workflows/windows-test-package.yml'
       - 'distribution/**'
