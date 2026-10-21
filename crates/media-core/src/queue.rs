@@ -56,6 +56,8 @@ pub struct Overview {
     pub waiting: i64,
     pub interrupted: i64,
     pub active: Option<JobView>,
+    pub counts: HashMap<String, i64>,
+    pub filtered_total: i64,
 }
 /// Explicit unlock matters on Unix: a fork child can temporarily share the open
 /// file description even with CLOEXEC, retaining flock after the owner closes it.
@@ -167,6 +169,22 @@ impl QueueStore {
         policy: Policy,
         protected: &[PathBuf],
     ) -> Result<usize, String> {
+        self.enqueue_numbered(jobs, images, destination, pattern, policy, protected, None)
+    }
+    pub fn enqueue_numbered(
+        &mut self,
+        jobs: &[(AuthorizedFile, Value)],
+        images: &HashMap<String, Vec<u8>>,
+        destination: &Destination,
+        pattern: &str,
+        policy: Policy,
+        protected: &[PathBuf],
+        start_index: Option<i64>,
+    ) -> Result<usize, String> {
+        if start_index.is_some_and(|n| n < 1 || n > 1_000_000_000) {
+            return Err("Índice de lote inválido.".into());
+        }
+
         destination.revalidate()?;
         output::validate_pattern(pattern)?;
         if jobs.is_empty() {
@@ -195,7 +213,12 @@ impl QueueStore {
             .map_err(db)?;
         for (index, (source, body)) in jobs.iter().enumerate() {
             composition::composition(body)?;
-            let name = output::filename(pattern, source, sequence + index as i64)?;
+            let name = output::filename_numbered(
+                pattern,
+                source,
+                sequence + index as i64,
+                start_index.unwrap_or(sequence) + index as i64,
+            )?;
             destination.file(&name)?;
             let input = Input {
                 source: source.clone(),
@@ -231,13 +254,26 @@ impl QueueStore {
         Ok(jobs.len())
     }
     pub fn overview(&self, offset: i64) -> Result<Overview, String> {
+        self.overview_filtered(offset, None)
+    }
+    pub fn overview_filtered(&self, offset: i64, group: Option<&str>) -> Result<Overview, String> {
+        let filter = match group {
+            None => "1=1",
+            Some("processing") => "state IN ('running','publishing')",
+            Some("waiting") => "state IN ('queued','awaiting_confirmation')",
+            Some("completed") => "state='completed'",
+            Some("errors") => "state IN ('failed','interrupted')",
+            Some("cancelled") => "state IN ('cancelled','skipped')",
+            _ => return Err("Filtro de fila inválido.".into()),
+        };
+
         if offset < 0 {
             return Err("Página inválida.".into());
         }
         let mut q = self
             .conn
             .prepare(&format!(
-                "SELECT {VIEW} FROM jobs ORDER BY id DESC LIMIT 25 OFFSET ?"
+                "SELECT {VIEW} FROM jobs WHERE {filter} ORDER BY id ASC LIMIT 25 OFFSET ?"
             ))
             .map_err(db)?;
         let jobs = q
@@ -255,7 +291,35 @@ impl QueueStore {
             )
             .optional()
             .map_err(db)?;
+        let mut counts_by_group = HashMap::new();
+        for (key, condition) in [
+            ("processing", "state IN ('running','publishing')"),
+            ("waiting", "state IN ('queued','awaiting_confirmation')"),
+            ("completed", "state='completed'"),
+            ("errors", "state IN ('failed','interrupted')"),
+            ("cancelled", "state IN ('cancelled','skipped')"),
+        ] {
+            let count = self
+                .conn
+                .query_row(
+                    &format!("SELECT count(*) FROM jobs WHERE {condition}"),
+                    [],
+                    |r| r.get::<_, i64>(0),
+                )
+                .map_err(db)?;
+            counts_by_group.insert(key.to_string(), count);
+        }
+        let filtered_total = self
+            .conn
+            .query_row(
+                &format!("SELECT count(*) FROM jobs WHERE {filter}"),
+                [],
+                |r| r.get(0),
+            )
+            .map_err(db)?;
         Ok(Overview {
+            counts: counts_by_group,
+            filtered_total,
             jobs,
             total: counts.0,
             finished: counts.1,

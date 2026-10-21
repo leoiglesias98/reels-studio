@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, symlinkSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, symlinkSync, cpSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
@@ -49,6 +49,7 @@ function fixture() {
     writeFileSync(join(pkg, "package.json"), JSON.stringify({ name, version: "1.0.0", license: "MIT" }));
     writeFileSync(join(pkg, "LICENSE"), "MIT test fixture");
   }
+  cpSync(new URL("../public/fonts/pack", import.meta.url), join(repo, "public/fonts/pack"), { recursive: true });
   const executable = join(dir, "input.exe"); writeFileSync(executable, pe());
   const args = { repo, executable, out: join(dir, "stage"), commit: "a".repeat(40),
     runUrl: "https://github.com/leoiglesias98/reels-studio/actions/runs/123",
@@ -60,6 +61,7 @@ test("pacote usa lista explícita, manifesto íntegro e não copia dados do repo
   writeFileSync(join(args.repo, "private.sqlite3"), "private");
   const m = stagePackage(args);
   assert.equal(m.files.some((f) => f.path.includes("private")), false);
+  assert.equal(m.files.filter(f => /^LICENCAS\/FontPack-.*-LICENSE.txt$/.test(f.path)).length, 22);
   assert.equal(m.files.find((f) => f.path === "Reels Studio.exe").sha256, hash(pe()));
   assert.throws(() => stagePackage(args), /já existe/);
   validatePackage(args.out);

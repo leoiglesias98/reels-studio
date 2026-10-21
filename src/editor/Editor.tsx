@@ -1,5 +1,9 @@
 import { useState } from "react";
 import type { Item, LibraryClient } from "../library/types";
+import { QueueSummary } from "../export/QueueSummary";
+import type { ExportState } from "../export/useExport";
+import type { QueueGroup } from "../export/client";
+import { Layers } from "./Layers";
 import { Controls } from "./Controls";
 import { Preview } from "./Preview";
 import type { EditorState } from "./useEditor";
@@ -8,11 +12,15 @@ export function Editor({
   client,
   state,
   onLibrary,
+  exports,
+  onQueue,
 }: {
   items: Item[];
   client: LibraryClient;
   state: EditorState;
   onLibrary(): void;
+  exports?: ExportState;
+  onQueue?(group: QueueGroup): void;
 }) {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
@@ -124,6 +132,7 @@ export function Editor({
                 assets={state.assets}
                 client={client}
                 artwork={state.artwork}
+                onRelink={state.replaceImage}
                 selected={state.selectedLayer}
                 select={state.selectLayer}
                 onChange={state.mode === "draft" ? state.change : undefined}
@@ -141,6 +150,17 @@ export function Editor({
               </button>
             </div>
           )}
+          <section className="studio-layers" aria-label="Camadas da composição">
+            <div className="studio-layers-heading">
+              <span className="eyebrow">COMPOSIÇÃO INTEIRA</span>
+              <h2>Camadas</h2>
+              <p>
+                Ordem de desenho · todas as camadas acompanham a duração do
+                vídeo.
+              </p>
+            </div>
+            <Layers state={state} />
+          </section>
           <p className="export-note">
             Confira a composição, salve seu estilo em Meus modelos e use
             Exportar selecionados. A fila recebe uma cópia dos ajustes;
@@ -247,6 +267,7 @@ export function Editor({
           )}
         </section>
       </div>
+      {exports && onQueue && <QueueSummary state={exports} open={onQueue} />}
     </div>
   );
 }

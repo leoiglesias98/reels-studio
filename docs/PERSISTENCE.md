@@ -100,3 +100,14 @@ O aplicativo M5 antigo recusa novos documentos v3; não há promessa de downgrad
 Preserve seus bancos/backups privados ao trocar de versão. Não apague a pasta
 de dados para testar. A nova versão não apaga modelos anteriores e só atualiza
 um modelo mediante a confirmação já existente.
+
+## Missão 7: documentos v4 sem migração destrutiva
+
+Composition v4 distingue fontes adicionais e vídeo fora do canvas. Validadores
+TS/Rust leem v1/v2/v3; gravações novas usam v4. Não há alteração de schema
+studio.sqlite3 v2, Session v1 ou queue.sqlite3 v1. Um aplicativo anterior pode
+recusar documentos v4 com mensagem de incompatibilidade; preserve backup antes
+de alternar versões. Testes usam banco temporário para coexistência de presets
+antigos/v4 e reabertura da sessão. Nomes e índices de saída são snapshots da
+fila, não recalculados ao reabrir/reiniciar. Área segura guarda somente dois
+campos de preferência em localStorage; perda deles não remove dados SQLite.

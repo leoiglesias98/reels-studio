@@ -2,7 +2,7 @@
 use reels_media_core::typography::font;
 fn main() {
     let mut table = serde_json::Map::new();
-    for key in ["sans", "serif", "mono"] {
+    for key in reels_media_core::typography::font_keys() {
         for weight in [400, 700] {
             let font = font(key, weight);
             let mut advances = serde_json::Map::new();

@@ -1,0 +1,264 @@
+@font-face {
+  font-family: "RS Pack F01";
+  src: url("/fonts/pack/inter-400.ttf");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack F01";
+  src: url("/fonts/pack/inter-700.ttf");
+  font-weight: 700;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack F02";
+  src: url("/fonts/pack/montserrat-400.ttf");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack F02";
+  src: url("/fonts/pack/montserrat-700.ttf");
+  font-weight: 700;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack poppins";
+  src: url("/fonts/pack/poppins-400.ttf");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack poppins";
+  src: url("/fonts/pack/poppins-700.ttf");
+  font-weight: 700;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack F04";
+  src: url("/fonts/pack/dmsans-400.ttf");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack F04";
+  src: url("/fonts/pack/dmsans-700.ttf");
+  font-weight: 700;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack F05";
+  src: url("/fonts/pack/raleway-400.ttf");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack F05";
+  src: url("/fonts/pack/raleway-700.ttf");
+  font-weight: 700;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack F06";
+  src: url("/fonts/pack/manrope-400.ttf");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack F06";
+  src: url("/fonts/pack/manrope-700.ttf");
+  font-weight: 700;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack F07";
+  src: url("/fonts/pack/rubik-400.ttf");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack F07";
+  src: url("/fonts/pack/rubik-700.ttf");
+  font-weight: 700;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack bebasneue";
+  src: url("/fonts/pack/bebasneue-400.ttf");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack bebasneue";
+  src: url("/fonts/pack/bebasneue-400.ttf");
+  font-weight: 700;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack anton";
+  src: url("/fonts/pack/anton-400.ttf");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack anton";
+  src: url("/fonts/pack/anton-400.ttf");
+  font-weight: 700;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack F10";
+  src: url("/fonts/pack/oswald-400.ttf");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack F10";
+  src: url("/fonts/pack/oswald-700.ttf");
+  font-weight: 700;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack archivoblack";
+  src: url("/fonts/pack/archivoblack-400.ttf");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack archivoblack";
+  src: url("/fonts/pack/archivoblack-400.ttf");
+  font-weight: 700;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack F12";
+  src: url("/fonts/pack/leaguespartan-400.ttf");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack F12";
+  src: url("/fonts/pack/leaguespartan-700.ttf");
+  font-weight: 700;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack barlowcondensed";
+  src: url("/fonts/pack/barlowcondensed-400.ttf");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack barlowcondensed";
+  src: url("/fonts/pack/barlowcondensed-700.ttf");
+  font-weight: 700;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack alfaslabone";
+  src: url("/fonts/pack/alfaslabone-400.ttf");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack alfaslabone";
+  src: url("/fonts/pack/alfaslabone-400.ttf");
+  font-weight: 700;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack permanentmarker";
+  src: url("/fonts/pack/permanentmarker-400.ttf");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack permanentmarker";
+  src: url("/fonts/pack/permanentmarker-400.ttf");
+  font-weight: 700;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack F16";
+  src: url("/fonts/pack/playfairdisplay-400.ttf");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack F16";
+  src: url("/fonts/pack/playfairdisplay-700.ttf");
+  font-weight: 700;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack F17";
+  src: url("/fonts/pack/librebaskerville-400.ttf");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack F17";
+  src: url("/fonts/pack/librebaskerville-700.ttf");
+  font-weight: 700;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack F18";
+  src: url("/fonts/pack/orbitron-400.ttf");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack F18";
+  src: url("/fonts/pack/orbitron-700.ttf");
+  font-weight: 700;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack F19";
+  src: url("/fonts/pack/exo2-400.ttf");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack F19";
+  src: url("/fonts/pack/exo2-700.ttf");
+  font-weight: 700;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack F20";
+  src: url("/fonts/pack/sora-400.ttf");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack F20";
+  src: url("/fonts/pack/sora-700.ttf");
+  font-weight: 700;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack russoone";
+  src: url("/fonts/pack/russoone-400.ttf");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack russoone";
+  src: url("/fonts/pack/russoone-400.ttf");
+  font-weight: 700;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack audiowide";
+  src: url("/fonts/pack/audiowide-400.ttf");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "RS Pack audiowide";
+  src: url("/fonts/pack/audiowide-400.ttf");
+  font-weight: 700;
+  font-display: block;
+}

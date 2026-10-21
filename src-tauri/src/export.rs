@@ -26,12 +26,16 @@ pub struct Selection {
 pub enum Request {
     Status {
         offset: i64,
+        #[serde(default)]
+        group: Option<String>,
     },
     Diagnostic,
     PickDestination,
     Enqueue {
         jobs: Vec<Selection>,
         pattern: String,
+        #[serde(default)]
+        start_index: Option<i64>,
         policy: Policy,
     },
     Cancel {
@@ -104,7 +108,7 @@ pub async fn export_command(
    struct Guard(Arc<Session>);impl Drop for Guard{fn drop(&mut self){self.0.destination_picker.store(false,Ordering::Release);}}
    tauri::async_runtime::spawn_blocking(move||{let _guard=Guard(session.clone());let picked=rfd::FileDialog::new().set_title("Pasta de exportação — Reels Studio").pick_folder();if let Some(path)=picked{let dest=Destination::authorize(&path)?;let label=dest.path.to_string_lossy().into_owned();*session.destination.lock().map_err(|_|"Destino indisponível.")?=Some(dest);Ok(json!({"label":label}))}else{Ok(Value::Null)}}).await.map_err(|_|"Falha no seletor de destino.".to_string())?
   },
-  Request::Enqueue{jobs,pattern,policy}=>{
+  Request::Enqueue{jobs,pattern,policy,start_index}=>{
    if runner.closing.load(Ordering::Acquire){return Err("Aplicativo encerrando; fila preservada.".into())}
    if jobs.is_empty()||jobs.len()>128{return Err("Envie de 1 a 128 tarefas por chamada. Lotes maiores são enviados progressivamente pela interface.".into())}
    let diag=render::diagnostic().await;if !diag.available{return Err(diag.message)}
@@ -116,12 +120,12 @@ pub async fn export_command(
      protected=library.protected_paths();
      for selected in jobs{let refs=composition::document(&selected.body,false)?;for id in refs{if !images.contains_key(&id){let(bytes,_)=artwork.read(&id)?;total+=bytes.len();if total>128*1024*1024{return Err("Recursos excedem 128 MiB por envio. Divida o lote de imagens.".into())}images.insert(id,bytes);}}prepared.push((library.authorized_snapshot(&selected.id)?,selected.body));}
     }
-    access(&runner.store,|s|s.enqueue(&prepared,&images,&dest,&pattern,policy,&protected))
+    access(&runner.store,|s|s.enqueue_numbered(&prepared,&images,&dest,&pattern,policy,&protected,start_index))
    }}).await.map_err(|_|"Não foi possível gravar o lote na fila.".to_string())??;
    runner.start();Ok(json!({"added":added}))
   },
   other=>tauri::async_runtime::spawn_blocking(move||match other{
-   Request::Status{offset}=>{let overview=access(&runner.store,|s|s.overview(offset))?;let error=runner.error.lock().map_err(|_|"Fila indisponível.")?.clone();Ok(json!({"overview":overview,"error":error}))},
+   Request::Status{offset,group}=>{let overview=access(&runner.store,|s|s.overview_filtered(offset,group.as_deref()))?;let error=runner.error.lock().map_err(|_|"Fila indisponível.")?.clone();Ok(json!({"overview":overview,"error":error}))},
    Request::CancelAll{confirm,include_running}=>{if !confirm{return Err("Confirme o cancelamento do lote.".into())}runner.cancel_all(include_running)?;Ok(Value::Null)},
    Request::Cancel{id}=>{runner.cancel(id)?;Ok(Value::Null)},
    Request::Retry{id}=>{access(&runner.store,|s|s.retry(id))?;runner.start();Ok(Value::Null)},

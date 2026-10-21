@@ -11,9 +11,11 @@ import {
   writeFileSync,
   readFileSync,
   rmSync,
+  cpSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fontNotices } from "./font-pack.mjs";
 import {
   skillNames,
   validateSkill,
@@ -52,6 +54,20 @@ test("perfis e argumentos não aceitam comandos arbitrários ou aprovação parc
   assert.equal(exitCode([{ status: "passed" }]), 0);
   for (const status of ["failed", "blocked", "not_run"])
     assert.equal(exitCode([{ status: "passed" }, { status }]), 1);
+});
+test("font pack preserva licenças e recusa bytes/origens/caminhos alterados", (t) => {
+  const { root, put } = fixture(t);
+  cpSync(new URL("../public/fonts/pack", import.meta.url), join(root, "public/fonts/pack"), { recursive: true });
+  assert.equal(fontNotices(root).length, 23);
+  const path = join(root, "public/fonts/pack/manifest.json");
+  const original = JSON.parse(readFileSync(path, "utf8"));
+  for (const mutate of [m => { m.fonts.inter.licenseFile = "../../private.txt"; }, m => { m.fonts.inter.weights[400].file = "../private.ttf"; }, m => { m.fonts.inter.sourceDirectory = "https://example.invalid/other"; }]) {
+    const bad = structuredClone(original); mutate(bad); put("public/fonts/pack/manifest.json", JSON.stringify(bad));
+    assert.throws(() => fontNotices(root));
+  }
+  put("public/fonts/pack/manifest.json", JSON.stringify(original));
+  put("public/fonts/pack/inter-400.ttf", "tampered synthetic bytes");
+  assert.throws(() => fontNotices(root), /Hash/);
 });
 test("relatório distingue reprovação, bloqueio e não execução sem inventar aprovação", () => {
   const text = summarize({

@@ -60,12 +60,25 @@ test("M6: vídeo arrasta, resize uniforme, lock, histórico e restauração sem 
     before.width / before.height,
     2,
   );
+  const canvasBeforeLock = (await page
+    .getByTestId("composition-canvas")
+    .boundingBox())!;
   await page
     .getByRole("button", { name: "Bloquear Vídeo principal", exact: true })
     .click();
   await video.focus();
   await page.keyboard.press("Shift+ArrowDown");
-  expect(Math.abs((await video.boundingBox())!.y - resized.y)).toBeLessThan(1);
+  // Lock controls now live below the preview; focus may scroll the document.
+  const canvasAfterLock = (await page
+    .getByTestId("composition-canvas")
+    .boundingBox())!;
+  expect(
+    Math.abs(
+      (await video.boundingBox())!.y -
+        canvasAfterLock.y -
+        (resized.y - canvasBeforeLock.y),
+    ),
+  ).toBeLessThan(1);
   await expect(handle).toHaveCount(0);
   await page.getByRole("button", { name: "Visual", exact: true }).click();
   await expect(page.getByLabel("Cor de fundo", { exact: true })).toBeEnabled();

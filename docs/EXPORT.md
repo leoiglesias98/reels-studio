@@ -106,3 +106,22 @@ originais. Guias/bloqueio não mudam pixels. Não há novo perfil de codec, filt
 recebido do frontend, GPU obrigatória ou mudança de publicação segura/fila.
 V1/v2 e jobs já salvos continuam válidos. Casos MP4 novos mantêm as tolerâncias;
 [resultados e limitações](MISSION_6_REPORT.md) distinguem CI de teste GUI Windows.
+
+## Missão 7 — organização dos nomes e da fila
+
+Fluxo simples: numeração opcional 001/0001, separador, nome original ou título
+base e prefixo, com três exemplos da seleção antes de enviar. A ordem é a do
+lote, independente da sequência de cliques. Cada envio completo começa em 1,
+continua pelos chunks de 64 e guarda nomes transacionalmente. start_index é
+opcional/validado (1..1.000.000.000); IPC histórico sem esse campo continua válido.
+{ordem} e {ordem4} significam padding mínimo 3/4; após 999/9999 os números crescem
+sem truncar. {indice} mantém a sequência histórica da fila. Políticas rename,
+skip, ask, confirmação por fingerprint e proteção de originais permanecem.
+
+QueueStore consulta um filtro fechado (processing/waiting/completed/errors/
+cancelled), retorna contadores do banco inteiro, filtered_total e páginas de
+25 em ordem crescente de inclusão. Publishing é Em andamento; interrupted é
+Erros; awaiting_confirmation é Aguardando; skipped é Cancelados/pulados. Os
+estados originais e ações individuais permanecem explícitos. Nenhum erro ou
+cancelamento é contado como sucesso. Composition v4 mantém o mesmo renderer,
+clipping do canvas, limites de escala e validação de recursos antes de publicar.

@@ -86,6 +86,18 @@ export function replaceElement(
       })
     : c;
 }
+export function centerElement(
+  c: Composition,
+  e: Element,
+  axis: "x" | "y",
+): Composition {
+  const size = axis === "x" ? e.box.width : e.box.height;
+  const position = (1 - size) / 2;
+  return replaceElement(c, e, {
+    ...e.box,
+    [axis]: e.kind === "video" ? position : Math.max(0, position),
+  });
+}
 export function transformElement(
   c: Composition,
   e: Element,
@@ -102,18 +114,28 @@ export function transformElement(
     );
   const box = e.box;
   let next: Rect;
-  if (resize && e.kind === "video") {
-    if (Math.abs((dy * box.width) / box.height) > Math.abs(dx))
-      dx = (dy * box.width) / box.height;
-    const scale = Math.max(
-      Math.max(0.01 / box.width, 0.01 / box.height),
-      Math.min(
-        1 + dx / box.width,
-        (1 - box.x) / box.width,
-        (1 - box.y) / box.height,
-      ),
-    );
-    next = { ...box, width: box.width * scale, height: box.height * scale };
+  if (e.kind === "video") {
+    if (resize) {
+      if (Math.abs((dy * box.width) / box.height) > Math.abs(dx))
+        dx = (dy * box.width) / box.height;
+      const scale = Math.max(
+        Math.max(0.01 / box.width, 0.01 / box.height),
+        Math.min(1 + dx / box.width, 4 / box.width, 4 / box.height),
+      );
+      next = { ...box, width: box.width * scale, height: box.height * scale };
+    } else {
+      const align = (value: number, size: number) =>
+        snap
+          ? ([0, (1 - size) / 2, 1 - size].find(
+              (n) => Math.abs(value - n) < 0.008,
+            ) ?? value)
+          : value;
+      next = {
+        ...box,
+        x: Math.max(-4, Math.min(4, align(box.x + dx, box.width))),
+        y: Math.max(-4, Math.min(4, align(box.y + dy, box.height))),
+      };
+    }
   } else {
     const transformed = transformLayer(
       {
@@ -163,8 +185,8 @@ export function framing(
       frame: {
         width,
         height,
-        x: Math.min(f.x, 1 - width),
-        y: Math.min(f.y, 1 - height),
+        x: Math.max(0, Math.min(f.x, 1 - width)),
+        y: Math.max(0, Math.min(f.y, 1 - height)),
       },
     },
   };

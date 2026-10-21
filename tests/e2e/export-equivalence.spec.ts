@@ -7,6 +7,9 @@ import {
   reconcileLayers,
   serializeComposition,
 } from "../../src/editor/model";
+import { FONT_PACK } from "../../src/editor/fonts";
+import { FONT_FAMILIES } from "../../src/editor/model";
+import type { FontKey } from "../../src/editor/model";
 import { buildScene } from "../../src/editor/scene";
 import type { Composition } from "../../src/editor/model";
 import { syntheticFiles } from "./editor-fixtures";
@@ -63,6 +66,9 @@ for (const variant of [
   "m6-reordered",
   "m6-hidden-video",
   "m6-positioned-band",
+  "m7-outside-canvas",
+  "m7-entirely-outside",
+  ...Object.keys(FONT_PACK).map((key) => `m7-font-${key}`),
 ] as const)
   test(`MP4 real / prévia Canvas: ${variant}`, async ({ page }) => {
     const config = defaultComposition();
@@ -131,6 +137,26 @@ for (const variant of [
         weight: variant.endsWith("bold") ? 700 : 400,
         layout: "wrap",
         padding: 8,
+      });
+    if (variant.startsWith("m7-font-"))
+      Object.assign(config.texts[0], {
+        font: variant.slice(8) as FontKey,
+        layout: "wrap",
+        weight: 700,
+        text: "AÇÃO E EDIÇÃO",
+        size: 24,
+        height: 0.22,
+      });
+    if (variant === "m7-outside-canvas" || variant === "m7-entirely-outside")
+      Object.assign(config.video, {
+        mode: "custom",
+        fit: "contain",
+        frame: {
+          x: variant === "m7-entirely-outside" ? -2 : -0.25,
+          y: -0.15,
+          width: 1.5,
+          height: 1.3,
+        },
       });
     const shape = variant.includes("square")
       ? files.square!
@@ -223,9 +249,14 @@ for (const variant of [
     });
     await page.goto("/");
     const metrics = await page.evaluate(
-      async ({ scene, moduleUrl }) => {
+      async ({ scene, moduleUrl, families }) => {
         await Promise.all(
-          ["RS Sans", "RS Serif", "RS Mono"].flatMap((font) =>
+          [
+            "RS Sans",
+            "RS Serif",
+            "RS Mono",
+            ...scene.texts.map((t) => families[t.font]),
+          ].flatMap((font) =>
             [400, 700].map((weight) =>
               document.fonts.load(`${weight} 32px "${font}"`),
             ),
@@ -326,7 +357,7 @@ for (const variant of [
           ffmpegText: bounds(b),
         };
       },
-      { scene, moduleUrl: "/src/editor/paint.ts" },
+      { scene, moduleUrl: "/src/editor/paint.ts", families: FONT_FAMILIES },
     );
     console.log(`MP4 real ${variant}: ${JSON.stringify(metrics)}`);
     expect(metrics.matching).toBeGreaterThan(0.97);

@@ -2,10 +2,11 @@
 
 Estúdio desktop Windows, gratuito e privado. Importe e analise vídeos, componha
 com texto/imagens, salve modelos no SQLite local e exporte MP4s reais com FFmpeg.
-A fila persistente mantém cancelamento e recuperação. A Missão 6 redesenha as
-áreas funcionais e permite manipular também vídeo e faixas, com enquadramento
-Ajustar/Preencher/Livre, camadas ordenadas/bloqueadas/ocultas e presets compatíveis.
-[Uso, evidências, resultados e limites](docs/MISSION_6_REPORT.md).
+A fila persistente mantém cancelamento e recuperação. O Studio 2.0 organiza lote,
+canvas, propriedades e camadas; vídeo Livre pode ultrapassar as bordas. São 25
+famílias de fontes offline, área segura opcional, filtros globais da fila e
+nomes numerados com prévia. Modelos e sessão anteriores continuam compatíveis.
+[Uso, evidências, resultados e limites da Missão 7](docs/MISSION_7_REPORT.md).
 
 
 ## Testar no Windows sem ferramentas de desenvolvimento
@@ -60,7 +61,7 @@ Se FFprobe estiver ausente, a importação continua disponível; o diagnóstico 
 
 ## Desenvolvimento e testes
 
-Comece por [AGENTS.md](AGENTS.md) para trabalho assistido, [estado/retomada](docs/ROADMAP.md) e [QA reproduzível](docs/ACCEPTANCE.md). Main verificada: `ff34776`, Missões 0–5 e distribuição integradas. Missão 6 fica em branch/PR próprio, sem merge automático. Os perfis de QA incluem os testes de persistência, reabertura e fila.
+Comece por [AGENTS.md](AGENTS.md) para trabalho assistido, [estado/retomada](docs/ROADMAP.md) e [QA reproduzível](docs/ACCEPTANCE.md). Main verificada: `c0bc591`, Missões 0–6 e distribuição integradas. Missão 7 fica em branch/PR próprio, sem merge automático. Os perfis de QA incluem os testes de persistência, reabertura e fila.
 
 ```sh
 npm run qa                       # harness + web + Rust + browser

@@ -36,23 +36,26 @@ de conferir a conta, o repositório privado e a execução correta.
    para uma pasta local sua, por exemplo `Documentos\ReelsStudio-Teste`.
    Não abra o programa de dentro do ZIP e mantenha os arquivos juntos.
 
-### Conferir a versão da Missão 6
+### Conferir a versão da Missão 7 — Studio 2.0
 
-A main inclui as Missões 0–5. Para testar o novo redesign antes da revisão,
-use a execução verde indicada no [relatório da Missão 6](MISSION_6_REPORT.md)
-da branch **codex/missao-6-redesign-editor**. Uma execução da main pode conter
-somente a versão anterior; o nome do artifact é o mesmo. Confira o commit no
-resumo e em `manifest.json`, além do hash do ZIP.
+A main inclui as Missões 0–6. Para testar o Studio 2.0 antes do merge,
+use a execução verde de **Windows private test package** indicada na
+[entrega do PR #11](https://github.com/leoiglesias98/reels-studio/pull/11), da
+branch **codex/missao-7-studio-2**. Não use o pacote da Missão 6 por engano:
+o nome do artifact é o mesmo. Confira o commit no resumo e em `manifest.json`,
+além do hash do ZIP. O [relatório da Missão 7](MISSION_7_REPORT.md) reúne
+implementação, testes e limitações.
 
-O pacote M6 inclui a interface nova, seleção/arraste/resize de vídeo e faixas,
-Ajustar/Preencher/Livre, ordenação/bloqueio/visibilidade de camadas e a área
-Modelos. Textos, fontes locais, Cancelar tudo, presets, restauração e fila
-continuam. Node/Rust continuam desnecessários no computador de teste.
+O pacote M7 mantém edição em massa, presets, sessão e fila; acrescenta Studio
+com camadas abaixo da prévia, vídeo Livre além do canvas, Área segura opcional,
+25 famílias offline, filtros da fila e numeração de arquivos. Node/Rust e
+ferramentas de desenvolvimento continuam desnecessários no computador de teste.
 
 Preserve a pasta privada de dados e seus backups; não apague bancos ao trocar
-de versão. Modelos antigos v1/v2 continuam legíveis. Novas gravações v3 não
-abrem no aplicativo M5 antigo. Build e validação do ZIP não comprovam abertura
-interativa da GUI; WebView2 e ferramentas abaixo continuam externos.
+de versão. Modelos v1/v2/v3 continuam legíveis. Novas gravações v4 exigem M7 ou
+versão compatível e não abrem no aplicativo M6 anterior. Build e validação do
+ZIP não comprovam abertura interativa da GUI; WebView2 e ferramentas abaixo
+continuam externos. Siga o roteiro Studio 2.0 no fim deste guia.
 
 ## 2. Verificar WebView2
 
@@ -213,3 +216,33 @@ não inicia a missão seguinte, não altera a privacidade do repositório e não
 7. Relate fonte/formato, dimensões da janela, passos e resultado esperado/obtido.
    Não envie vídeos pessoais, bancos ou traces ao repositório. Informe se houve
    travamento no i5/HDD; esse hardware não foi medido pelo agente.
+
+## Studio 2.0 — roteiro da Missão 7
+
+1. Baixe o artifact privado da execução indicada no relatório M7, extraia todo
+   o ZIP e use o abridor. Mantenha as orientações WebView2/FFmpeg/SmartScreen
+   acima; não desative proteções. Preserve uma cópia dos bancos antes de
+   experimentar versões anteriores: novos modelos v4 exigem este aplicativo.
+2. Importe dois ou três vídeos de teste e aguarde análise. No Estúdio, ajuste
+   o estilo em um vídeo, navegue entre os demais e use **Aplicar a N selecionados**.
+   Textos, imagens e camadas ficam nas propriedades e abaixo da prévia.
+3. **Livre** permite ultrapassar bordas; somente a área do canvas aparece no
+   MP4. **Ajustar**, **Preencher** e Restaurar enquadramento permitem recuperar
+   a posição. Alt evita snap no gesto. Área segura pode ser ligada/desligada e
+   sua preferência sobrevive à navegação; não é exportada.
+4. Em Textos, escolha a fonte ou abra Explorar fontes, busque a família de
+   origem e filtre categorias. RS Fnn identifica uma variante estática local
+   licenciada, com origem ao lado. Não precisa instalar fontes no Windows.
+5. Se uma imagem faltar, leia o aviso e use **Substituir imagem N**. Confira
+   proporção e reaplique ao lote; modelos e tarefas antigas não são sobrescritos.
+6. Exporte os selecionados, escolha pasta de teste NTFS e confira **Assim ficará
+   na pasta**. Escolha 001/0001, separador, nome original ou título e prefixo.
+   A numeração segue a ordem do lote, começando em 1 por envio; colisões seguem
+   a política escolhida. Não use originais como destino de substituição.
+7. Na Fila, use os cards por status. Erros inclui interrompidos; Cancelados/
+   pulados não significa sucesso. Abra o resultado de uma tarefa concluída e
+   compare texto, recorte, áudio e nome antes de exportar lotes maiores.
+
+[Implementação, resultados e pendências](MISSION_7_REPORT.md). Build/ZIP validado
+não demonstra que a janela abriu no seu computador; reporte falhas e ambiente
+sem anexar bancos, vídeos privados, credenciais ou logs brutos.

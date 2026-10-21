@@ -1,6 +1,7 @@
+import { FONT_PACK } from "./fonts";
 /** Versioned, serializable editing data. No shell filters, file paths or playback state. */
 export type Rect = { x: number; y: number; width: number; height: number };
-export type FontKey = "sans" | "serif" | "mono";
+export type FontKey = "sans" | "serif" | "mono" | keyof typeof FONT_PACK;
 export type TextLayer = Rect & {
   id: string;
   text: string;
@@ -35,7 +36,7 @@ export type Band = {
   width?: number;
 };
 export type Composition = {
-  version: 2 | 3;
+  version: 2 | 3 | 4;
   layers?: LayerState;
   canvas: { width: number; height: number };
   background: string;
@@ -74,15 +75,21 @@ export const FONT_FAMILIES: Record<FontKey, string> = {
   sans: "RS Sans",
   serif: "RS Serif",
   mono: "RS Mono",
+  ...(Object.fromEntries(
+    Object.entries(FONT_PACK).map(([key, f]) => [key, f.family]),
+  ) as Record<keyof typeof FONT_PACK, string>),
 };
 export const FONT_FILES: Record<FontKey, string> = {
   sans: "LiberationSans-Regular.ttf",
   serif: "LiberationSerif-Regular.ttf",
   mono: "LiberationMono-Regular.ttf",
+  ...(Object.fromEntries(
+    Object.entries(FONT_PACK).map(([key, f]) => [key, `pack/${f.file}`]),
+  ) as Record<keyof typeof FONT_PACK, string>),
 };
 export function defaultComposition(): Composition {
   return {
-    version: 3,
+    version: 4,
     layers: {
       order: ["@top", "@bottom", "@video", "title"],
       locked: [],
@@ -213,7 +220,7 @@ export function reconcileLayers(c: Composition): Composition {
 /** Rebuilds clean data and rejects non-finite/out-of-range values before painting or applying. */
 export function validateComposition(input: unknown): Composition {
   const c = object(input);
-  if (c.version !== 1 && c.version !== 2 && c.version !== 3)
+  if (c.version !== 1 && c.version !== 2 && c.version !== 3 && c.version !== 4)
     throw new Error("Versão de composição não suportada.");
   const canvas = object(c.canvas);
   const width = num(canvas.width, 256, 4096);
@@ -259,7 +266,12 @@ export function validateComposition(input: unknown): Composition {
       font:
         c.version === 1
           ? choice(t.font, ["sans", "serif"])
-          : choice(t.font, ["sans", "serif", "mono"]),
+          : choice(
+              t.font,
+              c.version === 4
+                ? (Object.keys(FONT_FAMILIES) as FontKey[])
+                : ["sans", "serif", "mono"],
+            ),
       layout:
         c.version === 1
           ? "legacy"
@@ -291,7 +303,7 @@ export function validateComposition(input: unknown): Composition {
     throw new Error("IDs de camada repetidos.");
   const keys = layerKeys({ texts, images });
   const rawLayers =
-    c.version === 3 && c.layers !== undefined
+    (c.version === 3 || c.version === 4) && c.layers !== undefined
       ? object(c.layers)
       : { order: keys, locked: [], hidden: [] };
   function checkedKeys(value: unknown, complete: boolean): string[] {
@@ -309,16 +321,29 @@ export function validateComposition(input: unknown): Composition {
     locked: checkedKeys(rawLayers.locked, false),
     hidden: checkedKeys(rawLayers.hidden, false),
   };
-  const frame = rect(v.frame);
+  const frame =
+    c.version === 4
+      ? (() => {
+          const f = object(v.frame);
+          return {
+            x: num(f.x, -4, 4),
+            y: num(f.y, -4, 4),
+            width: num(f.width, 0.01, 4),
+            height: num(f.height, 0.01, 4),
+          };
+        })()
+      : rect(v.frame);
   const fit = choice(v.fit, ["contain", "cover"] as const);
   const canonical =
+    frame.x >= 0 &&
+    frame.y >= 0 &&
     v.zoom === 1 &&
     v.offsetX === 0 &&
     v.offsetY === 0 &&
     frame.x + frame.width <= 1.000000001 &&
     frame.y + frame.height <= 1.000000001;
   const requestedMode =
-    c.version === 3 && v.mode !== undefined
+    (c.version === 3 || c.version === 4) && v.mode !== undefined
       ? choice(v.mode, ["contain", "cover", "custom"] as const)
       : canonical
         ? fit
@@ -329,7 +354,7 @@ export function validateComposition(input: unknown): Composition {
       ? "custom"
       : requestedMode;
   return {
-    version: 3,
+    version: 4,
     layers,
     canvas: { width, height },
     background: color(c.background),

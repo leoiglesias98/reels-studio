@@ -1,0 +1,4 @@
+# Immutable vendored bytes: hashes/licensing must survive Windows Git checkout.
+public/fonts/pack/*.ttf binary
+public/fonts/pack/*-LICENSE.txt -text
+public/fonts/pack/manifest.json -text

@@ -128,7 +128,7 @@ test("modelos: criação, reabertura, prévia com recursos, aplicação e confir
   await expect(dialog).toHaveCount(0);
   expect(records.size).toBe(1);
   expect(records.get(1)!.body.images).toHaveLength(1);
-  expect(records.get(1)!.body.version).toBe(3);
+  expect(records.get(1)!.body.version).toBe(4);
   expect(records.get(1)!.body.layers?.locked).toContain("@video");
   expect(records.get(1)!.body.video.mode).toBe("custom");
   expect(records.get(1)!.body.video.frame.y).toBeGreaterThan(0.21);

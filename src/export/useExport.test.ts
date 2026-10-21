@@ -41,3 +41,53 @@ it("resposta atrasada do poll não restaura pendentes após cancelar o lote", as
   });
   await waitFor(() => expect(result.current.status?.overview.waiting).toBe(0));
 });
+
+it("filtro ignora resposta anterior e ajusta página quando o grupo diminui", async () => {
+  let resolveOld!: (v: Status) => void;
+  const old = new Promise<Status>((r) => {
+    resolveOld = r;
+  });
+  const make = (total: number, filtered: number): Status => ({
+    overview: {
+      jobs: [],
+      total,
+      filtered_total: filtered,
+      finished: 0,
+      waiting: total,
+      interrupted: 0,
+      active: null,
+    },
+    error: null,
+  });
+  let waiting = 30;
+  const client: ExportClient = {
+    available: true,
+    status: vi
+      .fn()
+      .mockReturnValueOnce(old)
+      .mockImplementation(async () => make(60, waiting)),
+    action: vi.fn(),
+    diagnostic: vi.fn(),
+    pickDestination: vi.fn(),
+    enqueue: vi.fn(),
+  };
+  const { result } = renderHook(() => useExport(client));
+  act(() => result.current.setGroup("waiting"));
+  await waitFor(() =>
+    expect(result.current.status?.overview.filtered_total).toBe(30),
+  );
+  act(() => result.current.setOffset(25));
+  await waitFor(() =>
+    expect(client.status).toHaveBeenCalledWith(25, "waiting"),
+  );
+  waiting = 5;
+  await act(async () => {
+    await result.current.refresh();
+  });
+  await waitFor(() => expect(result.current.offset).toBe(0));
+  await act(async () => {
+    resolveOld(make(999, 999));
+    await old;
+  });
+  expect(result.current.status?.overview.total).toBe(60);
+});

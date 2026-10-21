@@ -1,58 +1,25 @@
 //! Offline text contract. Advance tables are generated from these exact immutable TTFs.
+use crate::font_sources::SOURCES;
 use fontdue::{Font, FontSettings};
 use serde_json::Value;
-use std::{collections::HashMap, sync::OnceLock};
-pub fn font(key: &str, weight: u64) -> &'static Font {
-    static FONTS: OnceLock<HashMap<(&str, u64), Font>> = OnceLock::new();
-    let fonts = FONTS.get_or_init(|| {
-        let sources: [(&str, u64, &[u8]); 6] = [
-            (
-                "sans",
-                400,
-                include_bytes!("../../../public/fonts/LiberationSans-Regular.ttf"),
-            ),
-            (
-                "sans",
-                700,
-                include_bytes!("../../../public/fonts/LiberationSans-Bold.ttf"),
-            ),
-            (
-                "serif",
-                400,
-                include_bytes!("../../../public/fonts/LiberationSerif-Regular.ttf"),
-            ),
-            (
-                "serif",
-                700,
-                include_bytes!("../../../public/fonts/LiberationSerif-Bold.ttf"),
-            ),
-            (
-                "mono",
-                400,
-                include_bytes!("../../../public/fonts/LiberationMono-Regular.ttf"),
-            ),
-            (
-                "mono",
-                700,
-                include_bytes!("../../../public/fonts/LiberationMono-Bold.ttf"),
-            ),
-        ];
-        sources
-            .into_iter()
-            .map(|(key, weight, bytes)| {
-                (
-                    (key, weight),
-                    Font::from_bytes(bytes, FontSettings::default()).expect("embedded font"),
-                )
-            })
-            .collect()
-    });
-    // Callers validate the closed font/weight enums before resolving.
-    fonts
+use std::sync::OnceLock;
+pub fn font_keys() -> Vec<&'static str> {
+    SOURCES
         .iter()
-        .find(|((family, w), _)| *family == key && *w == weight)
-        .expect("validated font key")
-        .1
+        .filter(|(_, weight, _)| *weight == 400)
+        .map(|(key, _, _)| *key)
+        .collect()
+}
+pub fn font(key: &str, weight: u64) -> &'static Font {
+    // Parse only fonts actually used, rather than all 50 faces on first render.
+    static FONTS: [OnceLock<Font>; 50] = [const { OnceLock::new() }; 50];
+    let index = SOURCES
+        .iter()
+        .position(|(k, w, _)| *k == key && *w == weight)
+        .expect("validated font key");
+    FONTS[index].get_or_init(|| {
+        Font::from_bytes(SOURCES[index].2, FontSettings::default()).expect("embedded font")
+    })
 }
 pub fn advance(key: &str, weight: u64, ch: char, size: f64) -> Option<f64> {
     static TABLE: OnceLock<Value> = OnceLock::new();
@@ -133,13 +100,13 @@ mod tests {
     use super::*;
     #[test]
     fn tables_match_embedded_fonts_and_wrapping_preserves_content() {
-        for key in ["sans", "serif", "mono"] {
+        for key in font_keys() {
             for weight in [400, 700] {
                 let font = font(key, weight);
                 for ch in "AÇÃO E EDIÇÃO Título útil".chars() {
                     assert_eq!(
-                        advance(key, weight, ch, 1024.).unwrap(),
-                        font.metrics(ch, 1024.).advance_width as f64
+                        advance(key, weight, ch, 1024.).unwrap() as f32,
+                        font.metrics(ch, 1024.).advance_width
                     );
                 }
                 let text = "AÇÃO E EDIÇÃO\nTítulo longo para vídeos com informações úteis abcdefghijklmnopqrstuvwxyz";

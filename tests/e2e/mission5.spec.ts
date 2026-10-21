@@ -149,6 +149,9 @@ test("M5: arrasta/redimensiona texto e imagem, desfaz um gesto e mantém mídia/
     name: "Mover imagem 1",
     exact: true,
   });
+  // Layer actions are now below the canvas: bring the actual image into view before dragging.
+  await image.scrollIntoViewIfNeeded();
+  await image.focus();
   const ib = (await image.boundingBox())!;
   await page.mouse.move(ib.x + ib.width / 2, ib.y + ib.height / 2);
   await page.mouse.down();

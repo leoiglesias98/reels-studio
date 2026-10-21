@@ -1,14 +1,26 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { errorMessage } from "../library/types";
-import type { Action, Diagnostic, ExportClient, Status } from "./client";
+import type {
+  Action,
+  Diagnostic,
+  ExportClient,
+  Status,
+  QueueGroup,
+} from "./client";
 export function useExport(client: ExportClient) {
   const [status, setStatus] = useState<Status | null>(null);
   const [diagnostic, setDiagnostic] = useState<Diagnostic | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [offset, setOffset] = useState(0);
+  const [group, setGroup] = useState<QueueGroup | undefined>();
   const operation = useRef(false);
   const statusSequence = useRef(0);
+  useEffect(() => {
+    const total = status?.overview.filtered_total ?? status?.overview.total;
+    if (total !== undefined && offset > 0 && offset >= total)
+      setOffset(Math.floor((Math.max(1, total) - 1) / 25) * 25);
+  }, [status, offset]);
   useEffect(() => {
     if (!client.available) return;
     let alive = true;
@@ -16,7 +28,7 @@ export function useExport(client: ExportClient) {
     async function poll() {
       const sequence = ++statusSequence.current;
       try {
-        const result = await client.status(offset);
+        const result = await client.status(offset, group);
         if (alive && sequence === statusSequence.current) setStatus(result);
       } catch (e) {
         if (alive && sequence === statusSequence.current)
@@ -30,12 +42,12 @@ export function useExport(client: ExportClient) {
       alive = false;
       clearTimeout(timer);
     };
-  }, [client, offset]);
+  }, [client, offset, group]);
   const refresh = useCallback(async () => {
     const sequence = ++statusSequence.current;
-    const result = await client.status(offset);
+    const result = await client.status(offset, group);
     if (sequence === statusSequence.current) setStatus(result);
-  }, [client, offset]);
+  }, [client, offset, group]);
   async function checkTools() {
     try {
       setDiagnostic(await client.diagnostic());
@@ -54,7 +66,7 @@ export function useExport(client: ExportClient) {
       if (action.op === "clear_finished") {
         setOffset(0);
         const sequence = ++statusSequence.current;
-        const result = await client.status(0);
+        const result = await client.status(0, group);
         if (sequence === statusSequence.current) setStatus(result);
       } else await refresh();
       return true;
@@ -74,6 +86,14 @@ export function useExport(client: ExportClient) {
     busy,
     offset,
     setOffset,
+    group,
+    setGroup: (value: QueueGroup | undefined) => {
+      if (value === group) return;
+      statusSequence.current++;
+      setStatus(null);
+      setOffset(0);
+      setGroup(value);
+    },
     checkTools,
     act,
     refresh,

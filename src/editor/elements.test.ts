@@ -101,7 +101,7 @@ describe("M6: enquadramento e elementos universais", () => {
     delete video.mode;
     video.zoom = 2;
     const migrated = validateComposition(old);
-    expect(migrated.version).toBe(3);
+    expect(migrated.version).toBe(4);
     expect(migrated.video.zoom).toBe(2);
     expect(migrated.video.mode).toBe("custom");
     expect(old.version).toBe(2);

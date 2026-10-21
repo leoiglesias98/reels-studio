@@ -10,10 +10,11 @@ import type { Item, LibraryClient } from "../library/types";
 import { formatDuration } from "../library/types";
 import { fitSafeArea, replaceLayer } from "./manipulation";
 import { LayerOverlay } from "./LayerOverlay";
-import { elements, replaceElement } from "./elements";
+import { elements, replaceElement, framing } from "./elements";
 import { FONT_FAMILIES } from "./model";
 import type { Artwork, ArtworkClient, Composition } from "./model";
 import { buildScene, safeRect, SAFE_PROFILES } from "./scene";
+import { readViewPreferences, saveViewPreferences } from "./viewPreferences";
 import { paintScene } from "./paint";
 export function Preview({
   item,
@@ -24,6 +25,7 @@ export function Preview({
   selected = null,
   select = () => {},
   onChange,
+  onRelink,
 }: {
   item: Item;
   config: Composition;
@@ -33,6 +35,7 @@ export function Preview({
   selected?: string | null;
   select?(id: string): void;
   onChange?(config: Composition): void;
+  onRelink?(layerId: string): void;
 }) {
   const [transient, setTransient] = useState<Composition | null>(null);
   const [safeError, setSafeError] = useState("");
@@ -45,11 +48,11 @@ export function Preview({
       if (!viewer) return;
       const available =
         window.innerHeight -
-        Math.max(0, viewer.getBoundingClientRect().top) -
-        165;
+        Math.max(0, viewer.getBoundingClientRect().top + window.scrollY) -
+        220;
       const width = Math.round(
         Math.max(
-          150,
+          200,
           Math.min(
             420,
             (available * config.canvas.width) / config.canvas.height,
@@ -85,8 +88,21 @@ export function Preview({
   );
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
-  const [guide, setGuide] = useState<keyof typeof SAFE_PROFILES>("reels");
-  const [showGuides, setShowGuides] = useState(true);
+  const [guide, setGuide] = useState<keyof typeof SAFE_PROFILES>(
+    () => readViewPreferences().profile,
+  );
+  const [showGuides, setShowGuides] = useState(
+    () => readViewPreferences().safe,
+  );
+  useEffect(
+    () => saveViewPreferences({ safe: showGuides, profile: guide }),
+    [showGuides, guide],
+  );
+  const fontKey = [
+    ...new Set(config.texts.map((t) => `${t.font}:${t.weight ?? 400}`)),
+  ]
+    .sort()
+    .join(",");
   const imageKey = [
     ...new Set(config.images.map((image) => image.assetId)),
   ].join(",");
@@ -135,12 +151,15 @@ export function Preview({
       );
       return;
     }
+    setFontsReady(false);
+    setFontError("");
     Promise.all(
-      Object.values(FONT_FAMILIES).flatMap((font) =>
-        [400, 700].map((weight) =>
-          document.fonts.load(`${weight} 72px "${font}"`),
-        ),
-      ),
+      (fontKey ? fontKey.split(",") : []).map((key) => {
+        const [font, weight] = key.split(":");
+        return document.fonts.load(
+          `${weight} 72px "${FONT_FAMILIES[font as keyof typeof FONT_FAMILIES]}"`,
+        );
+      }),
     )
       .then((loaded) => {
         if (cancelled) return;
@@ -156,7 +175,7 @@ export function Preview({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [fontKey]);
   useEffect(() => {
     let cancelled = false;
     const images: HTMLImageElement[] = [];
@@ -173,25 +192,24 @@ export function Preview({
           image.onerror = () =>
             reject(
               new Error(
-                "Imagem indisponível ou alterada. Remova a camada e importe novamente.",
+                `Imagem indisponível ou alterada: ${assets[id]?.name ?? id}. Use Substituir imagem nas propriedades da camada.`,
               ),
             );
           image.src = artwork.url(id);
         }),
     );
-    Promise.all(promises)
-      .then((entries) => {
-        if (!cancelled) {
-          imagesRef.current = Object.fromEntries(entries);
-          setImageLoading(false);
-        }
-      })
-      .catch((error) => {
-        if (!cancelled) {
-          setImageError(String(error));
-          setImageLoading(false);
-        }
-      });
+    Promise.allSettled(promises).then((results) => {
+      if (cancelled) return;
+      imagesRef.current = Object.fromEntries(
+        results.flatMap((r) => (r.status === "fulfilled" ? [r.value] : [])),
+      );
+      setImageError(
+        results
+          .flatMap((r) => (r.status === "rejected" ? [String(r.reason)] : []))
+          .join(" "),
+      );
+      setImageLoading(false);
+    });
     return () => {
       cancelled = true;
       images.forEach((image) => {
@@ -200,7 +218,7 @@ export function Preview({
         image.src = "";
       });
     };
-  }, [imageKey, artwork]);
+  }, [imageKey, artwork, assets]);
   useEffect(() => {
     paint();
   }, [paint, imageLoading, imageError, mediaState]);
@@ -244,7 +262,6 @@ export function Preview({
   const failed =
     sceneResult.error ||
     fontError ||
-    imageError ||
     (mediaState === "error"
       ? "Vídeo ausente, alterado ou incompatível com o WebView2. Não há prévia de vídeo confiável."
       : "");
@@ -253,6 +270,12 @@ export function Preview({
       ref={viewerRef}
       className="editor-viewer"
       aria-label="Visualizador de composição"
+      onKeyDown={(e) => {
+        if (e.altKey && e.shiftKey && e.code === "KeyS") {
+          e.preventDefault();
+          setShowGuides((v) => !v);
+        }
+      }}
     >
       <div className="viewer-heading">
         <span>PRÉVIA LOCAL</span>
@@ -279,6 +302,33 @@ export function Preview({
           </span>
         )}
       </div>
+      {onChange && (
+        <div
+          className="framing-quick"
+          role="group"
+          aria-label="Modos de enquadramento"
+        >
+          {(
+            [
+              ["contain", "Ajustar"],
+              ["cover", "Preencher"],
+              ["custom", "Livre"],
+            ] as const
+          ).map(([mode, label]) => (
+            <button
+              key={mode}
+              aria-pressed={config.video.mode === mode}
+              disabled={config.layers?.locked.includes("@video")}
+              onClick={() => {
+                select("@video");
+                onChange(framing(config, mode));
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
       <div
         className="composition-wrap"
         style={{
@@ -449,10 +499,11 @@ export function Preview({
         <label>
           <input
             type="checkbox"
+            aria-keyshortcuts="Alt+Shift+S"
             checked={showGuides}
             onChange={(event) => setShowGuides(event.target.checked)}
           />{" "}
-          Guias
+          Área segura
         </label>
         <label>
           <span className="sr-only">Guia de plataforma</span>
@@ -522,6 +573,28 @@ export function Preview({
         >
           Enquadrar camada na área segura
         </button>
+      )}
+      {imageError && (
+        <div className="asset-warning" role="alert">
+          <strong>Prévia incompleta · imagem ausente</strong>
+          <p>
+            {imageError} A exportação revalida os recursos e não ignora falhas.
+          </p>
+          {config.images.map((layer, i) => (
+            <button
+              key={layer.id}
+              className="secondary"
+              disabled={
+                !onRelink ||
+                !onChange ||
+                config.layers?.locked.includes(layer.id)
+              }
+              onClick={() => onRelink?.(layer.id)}
+            >
+              Substituir imagem {i + 1}
+            </button>
+          ))}
+        </div>
       )}
       {safeError && <p role="alert">{safeError}</p>}
       <p className="viewer-note">
