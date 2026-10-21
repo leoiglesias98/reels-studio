@@ -20,7 +20,7 @@ Relatos Windows do proprietário não equivalem a execução GUI deste agente.
 | Primeiro teste Windows | Integrado por squash no PR #8, main 1678c14 | [Guia](WINDOWS_TEST_GUIDE.md), [build, CI e retomada](WINDOWS_TEST_BUILD_REPORT.md); não é a Missão 5 |
 | Missão 5 — editor direto/texto/fila | Integrada na main ff34776, [PR #9](https://github.com/leoiglesias98/reels-studio/pull/9) | [Relatório histórico](MISSION_5_REPORT.md), Composition v2/legado e Cancelar tudo preservados |
 | Missão 6 — redesign e elementos | Integrada por PR #10, main c0bc591 | [Relatório histórico](MISSION_6_REPORT.md); bloqueio de publicação documental resolvido por autorização explícita e push da5ea7e |
-| Missão 7 — Studio 2.0 | Implementada e validada localmente, branch codex/missao-7-studio-2 | [Relatório e próxima ação](MISSION_7_REPORT.md): 25 fontes, vídeo fora do canvas, preferências, recursos e fila/nomeação; 77 React / 47 Rust Linux / 66 Playwright aprovados, 14 harness; CI/pacote pendentes até execução real |
+| Missão 7 — Studio 2.0 | Implementada e validada localmente, branch codex/missao-7-studio-2 | [Relatório e próxima ação](MISSION_7_REPORT.md): 25 fontes, vídeo fora do canvas, preferências, recursos e fila/nomeação; 77 React / 47 Rust Linux / 66 Playwright aprovados, 14 harness; push rejeitado pela revisão automática por exigir autorização explícita do destino/conjunto; PR/CI/pacote não criados, commits e bundle preservados localmente |
 
 
 ## Retomada de tarefas

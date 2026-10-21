@@ -131,7 +131,7 @@ checkout desta missão (base c0bc591 + alterações desta branch).
 | Font pack | 22 famílias / 37 TTFs, hashes/licenças conferidos; reprodução dos 22 com fontTools 4.61.1 aprovada |
 | Segurança | npm audit sem vulnerabilidades; Gitleaks sem achados no histórico examinado; cargo-audit exit 0 com 1 aviso no core / 6 no host, IDs conhecidos em SECURITY.md, sem supressões |
 | Desktop local | Bloqueado, exit 1: host Linux; nenhum build/GUI Windows local declarado |
-| Windows CI / pacote privado | Pendente de execução remota no commit publicado; não declarado aprovado antecipadamente |
+| Windows CI / pacote privado | Não executados: publicação rejeitada pela revisão automática por exigir autorização explícita do destino/conjunto. Não há PR ou artifact M7 criado |
 
 As novas equivalências usam as 22 famílias em negrito/alias de peso único e
 vídeo parcial/totalmente fora do canvas. RGB/bbox mantêm os limites anteriores
@@ -191,3 +191,34 @@ antigos permanecem legíveis. Emoji, shaping complexo, HDR e diferenças de
 rasterização mantêm os limites documentados. Guias são aproximadas. Uso real
 de WebView2, codecs variados, DPI, teclado assistivo e performance no hardware
 do proprietário exigem teste manual. Futuras melhorias dependem de outra missão.
+
+## Entrega preservada e retomada
+
+- Implementação local: 0ad02e4099e8bff4bd4af609520304135516ad9f.
+- Integridade de checkout Windows/fontes:
+  096e8abd7d20737b9c0e40a2d819693e793727d0. Depois desse commit,
+  Gitleaks examinou 61 commits / ~3,79 MB sem achados. Simulação de checkout com
+  core.autocrlf=true preservou todos os hashes TTF e 23 avisos/proveniência.
+- Main/base permanece c0bc591; branch local codex/missao-7-studio-2. Nenhum
+  merge ou trabalho de Missão 8. Código, testes, capturas e recursos estão
+  commitados; o registro de bloqueio é um commit documental posterior.
+- GitHub confirmou destino leoiglesias98/reels-studio privado e permissão de
+  escrita. Não foi um erro de compilação, FFmpeg ou indisponibilidade de rede.
+- Duas tentativas de push foram rejeitadas pela revisão automática: a segunda
+  manteve que falta autorização explícita do usuário para publicar este conjunto
+  de código/fontes nesse repositório. O pedido de PR no anexo não foi aceito
+  como autorização suficiente pela ferramenta. Nenhum push foi executado.
+- Windows CI, artifact novo e PR permanecem **não executados/não criados**.
+  Não há substituição por CI de missão anterior nem alegação de GUI validada.
+- Bundle Git dos commits não publicados: work/reels-studio-missao7.bundle,
+  ignorado no Git, com base c0bc591. Corpo de PR preparado em
+  work/mission7-pr-body.md. Esses arquivos são preservação local, não publicação.
+
+Próxima ação depende de autorização explícita do proprietário para publicar a
+branch codex/missao-7-studio-2 em leoiglesias98/reels-studio. Após autorização,
+confirmar git status/log/remote, executar push normal (sem force), criar PR para
+main, acompanhar Foundation checks (frontend, media-core, security, desktop-check)
+e Windows private test package, diagnosticar falhas e registrar URL/commit/nome/
+expiração/hash do artifact real. Não fazer merge. Verificar git log antes de
+retomar: os SHAs acima descrevem implementação e integridade, não o commit
+posterior do próprio relatório.
