@@ -131,7 +131,7 @@ checkout desta missão (base c0bc591 + alterações desta branch).
 | Font pack | 22 famílias / 37 TTFs, hashes/licenças conferidos; reprodução dos 22 com fontTools 4.61.1 aprovada |
 | Segurança | npm audit sem vulnerabilidades; Gitleaks sem achados no histórico examinado; cargo-audit exit 0 com 1 aviso no core / 6 no host, IDs conhecidos em SECURITY.md, sem supressões |
 | Desktop local | Bloqueado, exit 1: host Linux; nenhum build/GUI Windows local declarado |
-| Windows CI / pacote privado | Não executados: publicação rejeitada pela revisão automática por exigir autorização explícita do destino/conjunto. Não há PR ou artifact M7 criado |
+| Windows CI / pacote privado | Resultados por SHA, execução e artifact final registrados na [entrega do PR #11](https://github.com/leoiglesias98/reels-studio/pull/11); build/ZIP não equivalem a GUI validada |
 
 As novas equivalências usam as 22 famílias em negrito/alias de peso único e
 vídeo parcial/totalmente fora do canvas. RGB/bbox mantêm os limites anteriores
@@ -147,7 +147,8 @@ capturas). Inspeção do commit confirmou ausência de mídias, bancos, credenci
 logs ou artefatos de build. Avisos/licenças são textos upstream preservados
 byte a byte, inclusive espaços/CRLF; .gitattributes impede conversão no checkout
 Windows. A checagem de whitespace do código/documentação exclui somente esses
-textos de terceiros imutáveis. PR, SHA final e artifact dependem de publicação.
+textos de terceiros imutáveis. A publicação foi autorizada e concluída; os
+resultados remotos/commit final estão na entrega do PR #11.
 
 ### Falhas encontradas e tratadas
 
@@ -192,7 +193,7 @@ rasterização mantêm os limites documentados. Guias são aproximadas. Uso real
 de WebView2, codecs variados, DPI, teclado assistivo e performance no hardware
 do proprietário exigem teste manual. Futuras melhorias dependem de outra missão.
 
-## Entrega preservada e retomada
+## Histórico do bloqueio de publicação — resolvido
 
 - Implementação local: 0ad02e4099e8bff4bd4af609520304135516ad9f.
 - Integridade de checkout Windows/fontes:
@@ -204,21 +205,70 @@ do proprietário exigem teste manual. Futuras melhorias dependem de outra missã
   commitados; o registro de bloqueio é um commit documental posterior.
 - GitHub confirmou destino leoiglesias98/reels-studio privado e permissão de
   escrita. Não foi um erro de compilação, FFmpeg ou indisponibilidade de rede.
-- Duas tentativas de push foram rejeitadas pela revisão automática: a segunda
+- Antes da autorização explícita posterior, duas tentativas de push foram
+  rejeitadas pela revisão automática: a segunda
   manteve que falta autorização explícita do usuário para publicar este conjunto
   de código/fontes nesse repositório. O pedido de PR no anexo não foi aceito
-  como autorização suficiente pela ferramenta. Nenhum push foi executado.
-- Windows CI, artifact novo e PR permanecem **não executados/não criados**.
+  como autorização suficiente pela ferramenta. Nenhum push havia sido executado
+  naquele encerramento; esse bloqueio foi resolvido pela autorização explícita.
+- Naquele encerramento, Windows CI, artifact novo e PR estavam **não executados/não criados**.
   Não há substituição por CI de missão anterior nem alegação de GUI validada.
-- Bundle Git dos commits não publicados: work/reels-studio-missao7.bundle,
+- Bundle Git dos três commits antes da publicação: work/reels-studio-missao7.bundle,
   ignorado no Git, com base c0bc591. Corpo de PR preparado em
   work/mission7-pr-body.md. Esses arquivos são preservação local, não publicação.
 
-Próxima ação depende de autorização explícita do proprietário para publicar a
-branch codex/missao-7-studio-2 em leoiglesias98/reels-studio. Após autorização,
-confirmar git status/log/remote, executar push normal (sem force), criar PR para
-main, acompanhar Foundation checks (frontend, media-core, security, desktop-check)
-e Windows private test package, diagnosticar falhas e registrar URL/commit/nome/
-expiração/hash do artifact real. Não fazer merge. Verificar git log antes de
-retomar: os SHAs acima descrevem implementação e integridade, não o commit
-posterior do próprio relatório.
+## Validação remota inicial do código publicado
+
+Head c326fc258d514c3604c887548aad0e6ee3bdf69a:
+
+- [Foundation checks 39684210611](https://github.com/leoiglesias98/reels-studio/actions/runs/39684210611):
+  **4/4 jobs aprovados** — frontend, media-core, security e desktop-check.
+  Web inclui font-pack, harness, lint/React/TypeScript/Vite e Playwright. Rust e
+  build Tauri Windows aprovados; MP4 sintético 1080x1920 H.264/AAC, 2,000 s,
+  exportado e decodificado completamente tanto no Linux quanto no Windows.
+- Segurança: npm audit e Gitleaks aprovados; Cargo mantém os 1/6 avisos
+  conhecidos documentados em SECURITY.md, sem supressões.
+- [Pacote inicial 39684153818](https://github.com/leoiglesias98/reels-studio/actions/runs/39684153818):
+  **7/7 testes de distribuição aprovados**, PE AMD64 GUI com DLLs somente do
+  Windows; 516 arquivos no manifesto e 517 entradas no ZIP, incluindo manifesto.
+  Todos os hashes das entradas foram verificados na reabertura. As 22 novas
+  licenças e a proveniência de fontes acompanham o pacote.
+
+Após corrigir o guia para apontar à Missão 7, uma nova publicação documental
+aciona CI e pacote correspondentes. O **artifact final para baixar é o indicado
+na entrega do PR #11**, não o pacote inicial descrito acima. Esse registro
+preserva evidência do código validado; nenhum código funcional foi alterado
+pela correção documental. O run duplicado de push foi cancelado pela política
+existente de concorrência em favor do run pull_request; não é falha de teste.
+
+## Publicação e retomada atuais
+
+O proprietário autorizou explicitamente a publicação dos três commits acima
+em leoiglesias98/reels-studio. O push normal foi concluído e o
+[PR #11](https://github.com/leoiglesias98/reels-studio/pull/11) foi aberto para
+main, sem merge. O destino permanece privado. Este registro e o guia recebem
+uma correção documental posterior; código funcional e recursos de fontes não
+são alterados por ela. A orientação antiga para baixar M6 foi substituída pela
+branch/entrega M7 para evitar confusão entre artifacts com o mesmo nome.
+
+A descrição do PR é a fonte canônica para **commit final, resultados do CI,
+URL da execução Windows, artifact, expiração e hashes do pacote desta entrega**.
+Consulte os links de Foundation checks (frontend, media-core, security e
+desktop-check) e Windows private test package correspondentes ao SHA indicado.
+Não usar resultados de outra missão como evidência deste build.
+
+Artifact esperado: **reels-studio-windows-x64-test**, contendo
+ReelsStudio-Windows-x64-test.zip e SHA256SUMS.txt, acesso restrito às pessoas
+autorizadas no repositório e retenção de sete dias. Sem release pública,
+credenciais, bancos, vídeos pessoais, fontes de desenvolvimento ou FFmpeg
+redistribuído. PE AMD64 GUI, dependências, allowlist/licenças/manifesto e
+reabertura/hashes de cada entrada do ZIP são verificados pelo workflow.
+
+Próxima ação do proprietário: baixar o artifact verde indicado no PR, conferir
+commit/hash, extrair os dois níveis de ZIP e seguir o
+[guia Windows](WINDOWS_TEST_GUIDE.md#studio-20--roteiro-da-missão-7). Testar um
+lote pequeno e comparar nome/recorte/texto/áudio no MP4; registrar comportamento
+real de WebView2 e desempenho do computador. Não apagar bancos ou originais,
+não fazer merge e não iniciar Missão 8. Antes de retomar manutenção, conferir
+git status/log e o head real do PR, pois os SHAs históricos acima não incluem
+os próprios registros documentais posteriores.
