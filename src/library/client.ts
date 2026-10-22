@@ -8,4 +8,5 @@ export const desktopClient: LibraryClient = {
   analyze: (id) => invoke("analyze_video", { id }),
   remove: (id) => invoke("remove_video", { id }),
   preview: (id) => convertFileSrc(id, "media"),
+  thumbnail: (id) => invoke("thumbnail_video", { id }),
 };

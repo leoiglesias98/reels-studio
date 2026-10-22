@@ -172,6 +172,25 @@ export async function mockEditorDesktop(
               return { models: [], hasSession: false };
             return null;
           }
+          const audit = (
+            window as unknown as {
+              testLibrary?: (
+                command: string,
+                args: unknown,
+              ) => Promise<unknown>;
+            }
+          ).testLibrary;
+          if (
+            audit &&
+            [
+              "import_next",
+              "analyze_video",
+              "thumbnail_video",
+              "remove_video",
+            ].includes(command)
+          )
+            return audit(command, args);
+          if (command === "thumbnail_video") return [];
           if (command === "probe_status")
             return { available: true, message: "ffprobe · mídia sintética" };
           if (command === "begin_import") return true;

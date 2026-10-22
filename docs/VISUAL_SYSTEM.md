@@ -93,3 +93,17 @@ A comparação 8B usa a versão 3.0 como antes, nas mesmas cinco áreas; há evi
 adicional de foco e largura estreita. Fontes continuam locais. Gradiente/imagem
 de fundo de composição exigem contrato/raster/testes e ficam explicitamente
 fora desta continuação, sem previews CSS que a exportação não reproduza.
+
+## Revisão 8C — direção de arte e fidelidade honesta
+
+Shell compacto, superfícies #0e1016/#171922, separadores #2d3040, acento moderado
+#bd99ef com texto #1b102e e foco #d1b4fa. Espaçamentos predominantes 4/6/8/12/16/20;
+raios 6/8, fonte/ícones já locais, sem blur ou animação contínua. Os tokens anteriores
+continuam valendo quando não redefinidos; não há segundo framework.
+
+Modelos na faixa de edição, exportação no cabeçalho, centro/canvas prioritário;
+colunas persistentes e inspector rolável. Biblioteca orientada ao quadro original,
+nome em duas linhas, duração e barra de seleção sticky. Cards de modelos sem thumb
+real usam texto/fallback explícito; fila e configurações conservam estados e funções
+reais. Não copiar mídia/identidade do material conceitual nem controles sem contrato.
+[Comparação das cinco áreas e métricas](MISSION_8C_VISUAL_AUDIT.md).

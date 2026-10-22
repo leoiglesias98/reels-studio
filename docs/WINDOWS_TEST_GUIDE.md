@@ -296,3 +296,26 @@ Teste depois um lote pequeno, um modelo anterior, restauração e numeração da
 saída. Avalie DPI/legibilidade/teclado/fluidez no i5-3470 e HD. Capturas e CI não
 substituem sua aprovação visual. Fundos de composição seguem sendo de cor sólida;
 gradiente e imagem dedicados não foram adicionados nesta continuação.
+
+## Continuação 8C — checklist curto
+
+Espere a exportação da versão anterior terminar e feche normalmente. Preserve
+os bancos/backups existentes; extraia o pacote 8C em pasta nova e não abra duas
+versões no mesmo perfil. O download privado está no PR #12, junto ao SHA/run/hash
+correspondentes; o artifact expira após sete dias. Não confunda pacote antigo 8B.
+
+1. Abra pelo Abrir Reels Studio.cmd; confira origem/hash/Defender conforme acima.
+   Não desative SmartScreen/antivírus. WebView2 e ferramentas são dependências
+   externas oficiais; Node, Rust e ferramentas de desenvolvimento são dispensados.
+2. Importe 3–5 vídeos autorizados e aguarde análise. Confira miniaturas originais
+   e duração; sem FFmpeg há fallback, não download automático.
+3. No Estúdio, use Ajustar/Preencher/Livre, mova fora do canvas, selecione vídeos,
+   altere texto/fonte e aplique aos selecionados. Recolha painéis e teste resize/foco.
+4. Salve modelo, reabra por Abrir modelos, confira/aplique; atualizar pede
+   confirmação. Feche normalmente e reabra para oferecer restauração da sessão.
+5. Exporte lote curto numerado a uma pasta de teste. Confira nomes, imagem/áudio,
+   filtros de estados, cancelamento e MP4 concluídos sem alterar originais.
+6. Confira em 1366×768 e na sua escala Windows: títulos, controles, scroll interno,
+   foco/teclado, falta de mídia e imagem relocalizada. Relate escala e tela se houver
+   corte. Abertura WebView2, Explorer, codecs/hardware e aprovação estética ainda
+   dependem deste teste nativo; build CI não comprova esses pontos.

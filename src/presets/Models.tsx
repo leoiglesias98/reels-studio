@@ -124,6 +124,33 @@ export function Models({
   compact?: boolean;
   onPreview?(): void;
 }) {
+  const root = useRef<HTMLElement>(null);
+  const { open, setOpen } = state;
+  useEffect(() => {
+    if (!compact || !open) return;
+    const close = (e: PointerEvent | KeyboardEvent | FocusEvent) => {
+      if (e instanceof KeyboardEvent) {
+        if (
+          e.key !== "Escape" ||
+          (e.target instanceof Element && e.target.closest("dialog"))
+        )
+          return;
+        setOpen(false);
+        root.current
+          ?.querySelector<HTMLButtonElement>("[aria-expanded]")
+          ?.focus();
+      } else if (e.target instanceof Node && !root.current?.contains(e.target))
+        setOpen(false);
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", close);
+    document.addEventListener("focusin", close);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", close);
+      document.removeEventListener("focusin", close);
+    };
+  }, [compact, open, setOpen]);
   const [query, setQuery] = useState("");
   const [action, setAction] = useState<Action | null>(null);
   const [page, setPage] = useState(0);
@@ -134,6 +161,7 @@ export function Models({
   const current = Math.min(page, maxPage);
   return (
     <section
+      ref={root}
       className={`models-section ${compact ? "models-compact" : ""}`}
       aria-label="Modelos reutilizáveis"
     >
@@ -174,7 +202,7 @@ export function Models({
           O navegador não grava dados.
         </p>
       )}
-      {state.activeModel && (
+      {!compact && state.activeModel && (
         <div className="model-current">
           Em uso: <strong>{state.activeModel.name}</strong>
           <button
@@ -196,7 +224,28 @@ export function Models({
         </div>
       )}
       {(state.open || !compact) && (
-        <>
+        <div className="models-content">
+          {compact && state.activeModel && (
+            <div className="model-current">
+              Em uso: <strong>{state.activeModel.name}</strong>
+              <button
+                className="link"
+                disabled={state.busy}
+                onClick={() =>
+                  setAction({ kind: "update", model: state.activeModel })
+                }
+              >
+                Atualizar modelo existente
+              </button>
+              <button
+                className="link"
+                disabled={state.busy}
+                onClick={() => setAction({ kind: "new", model: null })}
+              >
+                Salvar como novo modelo
+              </button>
+            </div>
+          )}
           <div className="model-search">
             <label>
               Buscar modelos
@@ -244,8 +293,11 @@ export function Models({
                     <div className="model-symbol">
                       <Icon name="Modelos" />
                     </div>
-                    <span>ESTILO PESSOAL</span>
-                    <div className="model-cover-lines" />
+                    <span>
+                      COMPOSIÇÃO SALVA
+                      <br />
+                      <small>Abra no editor para ver a prévia</small>
+                    </span>
                   </div>
                   <h3>{model.name}</h3>
                   <small>Composição salva · revisão {model.revision}</small>
@@ -304,7 +356,7 @@ export function Models({
               </button>
             </div>
           )}
-        </>
+        </div>
       )}
       {action && (
         <ConfirmDialog

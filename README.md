@@ -38,7 +38,7 @@ Os scripts não alteram a política de execução do PowerShell. O comando `chec
 1. Abra **Biblioteca** e escolha **Importar vídeos** (seleção múltipla) ou **Importar pasta** (inclui subpastas).
 2. Os arquivos aparecem progressivamente. Duplicatas da mesma localização são contadas; nenhum original é copiado, alterado ou apagado.
 3. **Analisar ao importar** está ativo por padrão. **Analisar todos** executa novamente o lote inteiro; progresso conta arquivos concluídos, incluindo falhas.
-4. Duração, resolução de exibição (rotação considerada), FPS resumido e tamanho ficam no cartão. Abra **Informações técnicas** para pasta, proporção numérica, FPS preciso, codec e presença de áudio. FPS desconhecido é indicado como indisponível.
+4. Miniaturas mostram o primeiro quadro original, extraído localmente por FFmpeg sob demanda e mantido apenas em cache de sessão; falhas mostram fallback e Tentar novamente. Duração, resolução de exibição (rotação considerada), FPS resumido e tamanho ficam no cartão. Abra **Informações técnicas** para pasta, proporção numérica, FPS preciso, codec e presença de áudio. FPS desconhecido é indicado como indisponível.
 5. Busque por nome e filtre por status. A paginação de 24 cartões não limita a quantidade importada. A prévia carrega apenas o vídeo escolhido em trechos locais; seu suporte depende do WebView2/codec.
 6. **Remover da lista** remove somente o registro da sessão. Os arquivos do computador ficam intactos. A última sessão pode ser restaurada ao reabrir; os vídeos exigem nova análise.
 
@@ -143,3 +143,10 @@ Biblioteca → selecionar vídeos analisados → composição atual/modelo carre
 Escolha NTFS local (publicação exige hard links). A fila é persistida separadamente dos modelos/sessão. Após fechar ou interromper, reinicie tarefas do começo; confira resultados que já existam no destino. Substituição pede confirmação por arquivo; Limpar histórico não apaga MP4s. Recursos Unicode complexos/HDR e diferenças de rasterização têm limites explícitos.
 
 Leia [uso, perfil e segurança da exportação](docs/EXPORT.md) e [relatório da Missão 4](docs/MISSION_4_REPORT.md). Não há distribuição de FFmpeg, GPU obrigatória, nuvem ou postagem automática.
+
+## Auditoria visual 8C — mesmo PR #12
+
+Estúdio com Modelos compacto e exportação no cabeçalho, miniaturas locais reais na
+Biblioteca/lote e revisão das cinco áreas. Veja [auditoria, matriz de controles,
+capturas e limites](docs/MISSION_8C_VISUAL_AUDIT.md). Nenhuma mudança de banco ou
+Composition; pacote Windows privado continua sem Node/Rust no PC do usuário.

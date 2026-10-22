@@ -23,6 +23,7 @@ struct Session {
     importing: AtomicBool,
     probe_gate: tokio::sync::Semaphore,
     preview_gate: Arc<tokio::sync::Semaphore>,
+    thumbnail_gate: tokio::sync::Semaphore,
 }
 impl Default for Session {
     fn default() -> Self {
@@ -41,6 +42,7 @@ impl Default for Session {
             importing: AtomicBool::new(false),
             probe_gate: tokio::sync::Semaphore::new(1),
             preview_gate: Arc::new(tokio::sync::Semaphore::new(2)),
+            thumbnail_gate: tokio::sync::Semaphore::new(1),
         }
     }
 }
@@ -153,6 +155,28 @@ async fn remove_video(id: String, session: State<'_, Arc<Session>>) -> Result<()
         .remove(&id)
 }
 
+#[tauri::command]
+async fn thumbnail_video(id: String, session: State<'_, Arc<Session>>) -> Result<Vec<u8>, String> {
+    let _permit = session
+        .thumbnail_gate
+        .try_acquire()
+        .map_err(|_| "Outra miniatura está sendo preparada.")?;
+    let file = session
+        .library
+        .lock()
+        .map_err(|_| "Falha na sessão.")?
+        .get(&id)?;
+    let binary = reels_media_core::render::find_ffmpeg()?;
+    let bytes = reels_media_core::thumbnail::extract(&file, &binary).await?;
+    // Removal during decoding revokes delivery too.
+    session
+        .library
+        .lock()
+        .map_err(|_| "Falha na sessão.")?
+        .get(&id)?;
+    Ok(bytes)
+}
+
 struct ArtworkGuard(Arc<Session>);
 impl Drop for ArtworkGuard {
     fn drop(&mut self) {
@@ -214,6 +238,7 @@ pub fn run() {
             import_next,
             analyze_video,
             remove_video,
+            thumbnail_video,
             import_artwork,
             persistence::storage_command,
             export::export_command

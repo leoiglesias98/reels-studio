@@ -1,4 +1,4 @@
 [[permission]]
 identifier = "allow-library"
 description = "Seleciona mídia autorizada, analisa registros e persiste modelos/sessão no banco privado controlado."
-commands.allow = ["probe_status", "begin_import", "import_next", "analyze_video", "remove_video", "import_artwork", "storage_command"]
+commands.allow = ["probe_status", "begin_import", "import_next", "analyze_video", "remove_video", "thumbnail_video", "import_artwork", "storage_command"]

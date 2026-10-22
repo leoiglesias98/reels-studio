@@ -252,3 +252,15 @@ flowchart LR
   Edicao --> Preview
   SQLite --> Worker[Worker e exportação preservados]
 ```
+
+## Continuação 8C — miniaturas locais descartáveis
+
+`thumbnail_video(id)` resolve somente catálogo autorizado, com revalidação antes/depois
+da extração e antes da entrega. `media-core::thumbnail` separa JPEG limitado de
+composição/exportação; usa FFmpeg local via argv fixo e timeout, sem arquivos de saída.
+`library/Thumbnail` observa viewport e `thumbnails.ts` serializa/compartilha cache LRU
+em memória. Blob URLs são revogáveis; não entram em modelos/sessão/SQLite/fila.
+No host há gate de um processo, sem mutex de catálogo durante await. BuildManifest,
+allow-library, handler e cliente explicitam o comando; img-src recebe só blob local.
+A arquitetura dos bancos e renderer permanece a mesma. [Contrato, limites e
+auditoria](MISSION_8C_VISUAL_AUDIT.md).

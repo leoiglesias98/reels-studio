@@ -195,3 +195,20 @@ futura/corrompida não apaga o valor. Restaurar layout só altera essa chave,
 preservando bancos, guia M7 e arquivos. Sem IPC/capabilities/CSP/lockfiles novos.
 Foco/recolhimento não afetam worker; apenas o proprietário pode fechar a versão
 anterior após suas exportações. Capturas e testes continuam sintéticos/isolados.
+
+## Missão 8C — thumbnails autorizados e efêmeros
+
+Novo comando `thumbnail_video` só aceita ID de vídeo no catálogo nativo. Valida
+cabeçalho e fingerprint antes/depois; remoção durante processo revoga entrega.
+Nenhum path/filtro/binário/SQL vem do frontend. FFmpeg segue localizador confiável,
+argv fixo sem shell, file/pipe, stdin nulo, 8 s, uma thread/processo; resposta
+limitada e JPEG final até 320 px/256 KiB. Não há escrita em disco/banco nem protocolo
+genérico. max_alloc não é sandbox de memória total; o risco residual de decoder e
+corrida entre validação/abertura permanece. [Limites completos](MISSION_8C_VISUAL_AUDIT.md#miniaturas-contrato-e-limites).
+
+Frontend limita fila/páginas e cache LRU de sessão (96 entradas, sem descartar
+consumidores ativos). Requisições fora de vista não iniciadas são descartadas;
+processo iniciado termina ou expira. URLs Blob só contêm resposta local, são revogadas
+em descarte/erro/remoção; CSP acrescenta blob: somente em img-src, sem novas origens
+remotas ou permissões genéricas. Quadro no cache não substitui revalidação para exportar.
+Nenhuma miniatura privada é versionada, incluída no pacote ou publicada pelo CI.

@@ -37,6 +37,7 @@ export interface LibraryClient {
   analyze(id: string): Promise<Metadata>;
   remove(id: string): Promise<void>;
   preview(id: string): string;
+  thumbnail?(id: string): Promise<number[]>;
 }
 export function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);

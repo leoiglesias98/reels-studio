@@ -3,7 +3,7 @@
 FFprobe acompanha as distribuições FFmpeg. Não é necessário pagar, criar conta ou enviar vídeos a servidores. O Reels Studio não inclui nem baixa executáveis de mídia.
 
 1. Parta do site oficial https://ffmpeg.org/download.html e escolha um provedor Windows referenciado por ele. Revise a origem, a versão, os checksums publicados e a licença da distribuição escolhida antes de executá-la. Não use executáveis enviados junto de vídeos.
-2. Extraia os arquivos em uma pasta local de ferramentas sob seu controle, como `C:\Tools\ffmpeg`. A pasta `bin` deve conter `ffprobe.exe`; `ffmpeg.exe` é necessário para exportação e testes sintéticos. A distribuição precisa incluir libx264 e AAC.
+2. Extraia os arquivos em uma pasta local de ferramentas sob seu controle, como `C:\Tools\ffmpeg`. A pasta `bin` deve conter `ffprobe.exe`; `ffmpeg.exe` é necessário para exportação, miniaturas locais e testes sintéticos. A distribuição precisa incluir libx264 e AAC.
 3. No Windows, em «Editar as variáveis de ambiente da sua conta», adicione `C:\Tools\ffmpeg\bin` ao PATH do usuário. Preserve as entradas existentes e não inclua pastas temporárias ou de mídias não confiáveis.
 4. Feche e reabra o terminal e o Reels Studio. Confira:
 
@@ -33,3 +33,11 @@ Redes UNC, URLs, playlists e links simbólicos não são aceitos. Unidades mapea
 ## Exportação da Missão 4
 
 Na Fila, use Verificar FFmpeg / FFprobe para conferir ambos os executáveis e encoders. Escolha pasta NTFS local com espaço livre; FAT/exFAT não oferecem a estratégia de publicação segura adotada. Use a mesma distribuição para ambos. O aplicativo não oferece filtros/comandos personalizados, não executa binários vindos de presets e não altera antivírus ou políticas do Windows. [Fluxo, recuperação e limitações](EXPORT.md).
+
+## Miniaturas da Biblioteca/lote
+
+FFmpeg gera um JPEG pequeno do primeiro quadro original, sob demanda. Cache só
+na sessão, não no disco; não há upload/download. Sem ferramenta/codec/arquivo,
+o cartão informa Miniatura indisponível; confira o diagnóstico/instalação e use
+Tentar novamente. Isso não impede FFprobe ou a prévia compatível com o WebView2.
+A extração é limitada a 8 s e pode falhar em armazenamento muito lento.

@@ -121,3 +121,18 @@
   parcial. Diagnóstico de custo/risco no [relatório](MISSION_8_REPORT.md).
 - Nenhuma aprovação estética presumida: aguardar teste do proprietário Windows
   depois da exportação em andamento, sem interromper processo/dados reais.
+
+## Continuação 8C — auditoria com referência concreta
+
+- PR #12/head bedf827/main 4fe1a5c confirmados antes da mudança. Usa o painel
+  composto anexado; ZIP/guia/PNGs separados não disponíveis, lacuna explícita.
+- Biblioteca precisa de quadros originais reais. Cache efêmero local por ID,
+  serializado/limitado, substitui símbolos sem criar persistência/migração ou
+  copiar mídias. Primeiro quadro, não algoritmo de seleção de capa. FFmpeg
+  já é dependência do produto; nenhum binário/pacote novo.
+- Exportação vai ao cabeçalho e Modelos à faixa existente; preserva o bloqueio
+  durante escolha da sessão, histórico/aplicação ao lote e acesso a operações.
+- Referências são direção de arte, não contrato de áudio/timeline/filtros/temas
+  inexistentes. Fallbacks e lacunas são explícitos; sem mídia de terceiros.
+- [Auditoria](MISSION_8C_VISUAL_AUDIT.md) registra matriz de controles, duas
+  resoluções com antes/depois reais, iterações, testes e limites nativos.

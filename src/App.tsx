@@ -47,7 +47,10 @@ export function App({
   const [page, setPage] = useState<Page>("Estúdio");
   const exportToolbar =
     library.items.length > 0 ? (
-      <div className="export-toolbar">
+      <div
+        className="export-toolbar"
+        inert={presets.initializing || presets.sessionChoice}
+      >
         <div>
           <strong>{editor.selectedIds.length} vídeos selecionados</strong>
         </div>
@@ -156,6 +159,7 @@ export function App({
               <Icon name="shield" /> Processamento local
             </span>
           )}
+          {page === "Estúdio" && exportToolbar}
         </header>
         <main
           id="conteudo"
@@ -184,13 +188,17 @@ export function App({
             </p>
           </div>
           <div inert={presets.initializing || presets.sessionChoice}>
-            <div className={page === "Estúdio" ? "studio-tools" : "page-tools"}>
-              {page === "Estúdio" && <Models state={presets} compact />}
-              {page === "Estúdio" && exportToolbar}
-            </div>
+            {page === "Estúdio" &&
+              !library.items.length &&
+              !presets.activeModel && (
+                <div className="studio-tools">
+                  <Models state={presets} compact />
+                </div>
+              )}
             {page === "Estúdio" &&
             (library.items.length > 0 || !!presets.activeModel) ? (
               <Editor
+                modelActions={<Models state={presets} compact />}
                 workspace={workspace}
                 exports={exports}
                 onQueue={(group) => {
@@ -287,20 +295,6 @@ export function App({
               />
             ) : page === "Configurações" ? (
               <div className="settings-layout">
-                <div className="settings-overview">
-                  <Icon name="shield" />
-                  <div>
-                    <span className="eyebrow">
-                      FEITO PARA FICAR NO SEU COMPUTADOR
-                    </span>
-                    <h2>Seu trabalho, sob seu controle.</h2>
-                    <p>
-                      Dados locais, ferramentas transparentes e nenhum serviço
-                      online integrado.
-                    </p>
-                  </div>
-                  <span className="badge">LOCAL E PRIVADO</span>
-                </div>
                 <div className="settings-grid">
                   <Panel title="Aparência e workspace">
                     <p>

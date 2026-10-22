@@ -51,7 +51,7 @@ export function Preview({
       const available =
         window.innerHeight -
         Math.max(0, viewer.getBoundingClientRect().top + window.scrollY) -
-        (focused ? 120 : 160);
+        (focused ? 100 : 140);
       const width = Math.round(
         Math.max(
           200,
@@ -279,58 +279,60 @@ export function Preview({
         }
       }}
     >
-      <div className="viewer-heading">
-        <span>PRÉVIA LOCAL</span>
-        <span>
-          {config.canvas.width} × {config.canvas.height} · 9:16
-        </span>
-      </div>
-      <div className="framing-status" role="status">
-        <span>
-          {config.layers?.hidden.includes("@video")
-            ? "Vídeo oculto · áudio preservado"
-            : config.video.mode === "contain"
-              ? "AJUSTAR · imagem inteira"
-              : config.video.mode === "cover"
-                ? "PREENCHER · com recorte"
-                : "LIVRE · personalizado"}
-        </span>
-        {scene && !config.layers?.hidden.includes("@video") && (
+      <div className="viewer-toolbar">
+        <div className="viewer-heading">
+          <span>PRÉVIA LOCAL</span>
           <span>
-            {scene.video.visible.width + 1 < scene.video.rect.width ||
-            scene.video.visible.height + 1 < scene.video.rect.height
-              ? "Parte da imagem fica fora da composição"
-              : "Enquadramento completo"}
+            {config.canvas.width} × {config.canvas.height} · 9:16
           </span>
+        </div>
+        <div className="framing-status" role="status">
+          <span>
+            {config.layers?.hidden.includes("@video")
+              ? "Vídeo oculto · áudio preservado"
+              : config.video.mode === "contain"
+                ? "AJUSTAR · imagem inteira"
+                : config.video.mode === "cover"
+                  ? "PREENCHER · com recorte"
+                  : "LIVRE · personalizado"}
+          </span>
+          {scene && !config.layers?.hidden.includes("@video") && (
+            <span>
+              {scene.video.visible.width + 1 < scene.video.rect.width ||
+              scene.video.visible.height + 1 < scene.video.rect.height
+                ? "Parte da imagem fica fora da composição"
+                : "Enquadramento completo"}
+            </span>
+          )}
+        </div>
+        {onChange && (
+          <div
+            className="framing-quick"
+            role="group"
+            aria-label="Modos de enquadramento"
+          >
+            {(
+              [
+                ["contain", "Ajustar"],
+                ["cover", "Preencher"],
+                ["custom", "Livre"],
+              ] as const
+            ).map(([mode, label]) => (
+              <button
+                key={mode}
+                aria-pressed={config.video.mode === mode}
+                disabled={config.layers?.locked.includes("@video")}
+                onClick={() => {
+                  select("@video");
+                  onChange(framing(config, mode));
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         )}
       </div>
-      {onChange && (
-        <div
-          className="framing-quick"
-          role="group"
-          aria-label="Modos de enquadramento"
-        >
-          {(
-            [
-              ["contain", "Ajustar"],
-              ["cover", "Preencher"],
-              ["custom", "Livre"],
-            ] as const
-          ).map(([mode, label]) => (
-            <button
-              key={mode}
-              aria-pressed={config.video.mode === mode}
-              disabled={config.layers?.locked.includes("@video")}
-              onClick={() => {
-                select("@video");
-                onChange(framing(config, mode));
-              }}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      )}
       <div
         className="composition-wrap"
         style={{

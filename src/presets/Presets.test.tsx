@@ -158,6 +158,10 @@ async function imported(db: ReturnType<typeof memory>) {
   await userEvent.click(screen.getByRole("button", { name: "Estúdio" }));
   await screen.findByTestId("preset-preview");
 }
+async function openModels() {
+  const trigger = screen.queryByRole("button", { name: /Abrir modelos/ });
+  if (trigger) await userEvent.click(trigger);
+}
 async function title(value: string) {
   await userEvent.click(screen.getByRole("button", { name: "Textos" }));
   const field = screen.getByRole("textbox", { name: "Título superior" });
@@ -203,9 +207,7 @@ describe("modelos e sessão", () => {
     await title("Estilo da marca");
     await saveNew("Marca própria");
     expect(db.models.get(1)!.body.texts[0].text).toBe("Estilo da marca");
-    await userEvent.click(
-      screen.getByRole("button", { name: /Abrir modelos/ }),
-    );
+    await openModels();
     await userEvent.type(
       screen.getByRole("searchbox", { name: "Buscar modelos" }),
       "inexistente",
@@ -255,14 +257,13 @@ describe("modelos e sessão", () => {
     await title("Original");
     await saveNew("Estilo");
     await title("Novo");
+    await openModels();
     await userEvent.click(
       screen.getByRole("button", { name: "Atualizar modelo existente" }),
     );
     await userEvent.click(screen.getByRole("button", { name: "Cancelar" }));
     expect(db.models.get(1)!.body.texts[0].text).toBe("Original");
-    await userEvent.click(
-      screen.getByRole("button", { name: /Abrir modelos/ }),
-    );
+    await openModels();
     await userEvent.click(
       screen.getByRole("button", { name: "Pré-visualizar no editor" }),
     );
@@ -277,6 +278,7 @@ describe("modelos e sessão", () => {
       screen.getByText("1 selecionados · 1 com composição aplicada"),
     ).toBeVisible();
     await title("Revisado");
+    await openModels();
     await userEvent.click(
       screen.getByRole("button", { name: "Atualizar modelo existente" }),
     );
@@ -286,6 +288,7 @@ describe("modelos e sessão", () => {
     await waitFor(() => expect(db.models.get(1)!.summary.revision).toBe(2));
     db.models.get(1)!.summary = { ...db.models.get(1)!.summary, revision: 3 };
     await title("Conflito");
+    await openModels();
     await userEvent.click(
       screen.getByRole("button", { name: "Atualizar modelo existente" }),
     );
@@ -359,9 +362,7 @@ describe("modelos e sessão", () => {
         { id: "logo", assetId: "art-99", x: 0, y: 0, width: 0.2, opacity: 1 },
       ],
     });
-    await userEvent.click(
-      screen.getByRole("button", { name: /Abrir modelos/ }),
-    );
+    await openModels();
     await userEvent.click(
       screen.getByRole("button", { name: "Pré-visualizar no editor" }),
     );

@@ -1,8 +1,9 @@
+import { Thumbnail } from "../library/Thumbnail";
 import { Icon } from "../components/Icon";
 import { WorkspaceTools } from "../workspace/WorkspaceTools";
 import { PanelResize } from "../workspace/PanelResize";
 import type { WorkspaceState } from "../workspace/useWorkspace";
-import type { CSSProperties } from "react";
+import type { ReactNode, CSSProperties } from "react";
 import { useState, useRef } from "react";
 import type { Item, LibraryClient } from "../library/types";
 import { QueueSummary } from "../export/QueueSummary";
@@ -20,7 +21,9 @@ export function Editor({
   exports,
   onQueue,
   workspace,
+  modelActions,
 }: {
+  modelActions?: ReactNode;
   workspace: WorkspaceState;
   items: Item[];
   client: LibraryClient;
@@ -75,6 +78,7 @@ export function Editor({
             composição aplicada
           </p>
         </div>
+        {modelActions}
         <WorkspaceTools state={workspace} />
         <div className="editor-actions">
           <button
@@ -265,12 +269,13 @@ export function Editor({
                     />
                     <span className="sr-only">Incluir no lote</span>
                   </label>
-                  <span
-                    className={`clip-symbol ${ready && item.metadata!.height > item.metadata!.width ? "portrait" : "landscape"}`}
-                    aria-hidden="true"
-                  >
-                    <Icon name="video" />
-                  </span>
+                  <Thumbnail
+                    id={item.id}
+                    name={item.name}
+                    client={client}
+                    ready={!!ready}
+                    small
+                  />
                   <button
                     className="clip-select"
                     disabled={!ready}

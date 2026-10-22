@@ -1,3 +1,4 @@
+import { thumbnails } from "./thumbnails";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { errorMessage, mergeEntries } from "./types";
 import type { Diagnostic, Item, LibraryClient } from "./types";
@@ -142,6 +143,7 @@ export function useLibrary(client: LibraryClient) {
     if (locked.current) return;
     try {
       await client.remove(id);
+      thumbnails(client).forget(id);
       replace((old) => old.filter((item) => item.id !== id));
       setSelected((old) => (old === id ? null : old));
       setMessage("Removido da lista. O arquivo original foi preservado.");

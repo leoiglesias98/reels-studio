@@ -1,3 +1,4 @@
+import { Thumbnail } from "./Thumbnail";
 import type { ReactNode } from "react";
 import { Icon } from "../components/Icon";
 import { useEffect, useRef, useState } from "react";
@@ -90,28 +91,6 @@ export function Library({
           Analisar ao importar
         </label>
       </div>
-      <div
-        className={`probe-diagnostic ${diagnostic?.available ? "available" : ""}`}
-      >
-        <span>
-          {!client.available
-            ? "FFprobe: disponível somente no desktop"
-            : !diagnostic
-              ? "Verificando FFprobe…"
-              : diagnostic.available
-                ? `FFprobe pronto · ${diagnostic.message}`
-                : diagnostic.message}
-        </span>
-        {client.available && (
-          <button
-            className="link"
-            disabled={!!busy}
-            onClick={() => void state.refreshDiagnostic()}
-          >
-            Verificar novamente
-          </button>
-        )}
-      </div>
       <div className="library-summary">
         <span>
           <strong>{items.length}</strong> vídeos na lista
@@ -122,11 +101,39 @@ export function Library({
         <span>{items.filter((i) => i.status === "error").length} com erro</span>
         <span>Originais preservados</span>
       </div>
-      <p className="import-summary">
-        Última seleção: {state.importStats.added} novos ·{" "}
-        {state.importStats.duplicates} repetidos · {state.importStats.skipped}{" "}
-        ignorados · {state.importStats.errors} falhas de importação
-      </p>
+      <details
+        className="library-diagnostics"
+        open={diagnostic ? !diagnostic.available : undefined}
+      >
+        <summary>Diagnóstico e detalhes da importação</summary>
+        <div
+          className={`probe-diagnostic ${diagnostic?.available ? "available" : ""}`}
+        >
+          <span>
+            {!client.available
+              ? "FFprobe: disponível somente no desktop"
+              : !diagnostic
+                ? "Verificando FFprobe…"
+                : diagnostic.available
+                  ? `FFprobe pronto · ${diagnostic.message}`
+                  : diagnostic.message}
+          </span>
+          {client.available && (
+            <button
+              className="link"
+              disabled={!!busy}
+              onClick={() => void state.refreshDiagnostic()}
+            >
+              Verificar novamente
+            </button>
+          )}
+        </div>
+        <p className="import-summary">
+          Última seleção: {state.importStats.added} novos ·{" "}
+          {state.importStats.duplicates} repetidos · {state.importStats.skipped}{" "}
+          ignorados · {state.importStats.errors} falhas de importação
+        </p>
+      </details>
       <div className="operation-status" role="status" aria-live="polite">
         {busy === "analyze"
           ? `Analisando ${state.progress.done} de ${state.progress.total}…`
@@ -203,15 +210,23 @@ export function Library({
       ) : (
         <div className="media-grid">
           {visible.map((item) => (
-            <article className="media-card" key={item.id}>
+            <article
+              className="media-card"
+              key={item.id}
+              data-selected={selection?.has(item.id) ?? false}
+            >
               <div className="media-art">
-                <div
-                  className={`media-format ${(item.metadata?.height ?? 0) > (item.metadata?.width ?? 0) ? "portrait" : "landscape"}`}
-                  aria-hidden="true"
-                >
-                  <Icon name="video" />
-                </div>
-                <span>{item.metadata?.orientation || "Vídeo local"}</span>
+                <Thumbnail
+                  id={item.id}
+                  name={item.name}
+                  client={client}
+                  ready={item.status === "ready"}
+                />
+                {item.metadata && (
+                  <span className="thumbnail-duration">
+                    {formatDuration(item.metadata.duration)}
+                  </span>
+                )}
                 <span className={`status status-${item.status}`}>
                   {labels[item.status]}
                 </span>
@@ -225,7 +240,7 @@ export function Library({
                     onChange={() => toggle(item.id)}
                     aria-label={`Selecionar ${item.name} para exportar`}
                   />{" "}
-                  Selecionar para exportar
+                  <span className="sr-only">Selecionar para exportar</span>
                 </label>
               )}
               <h2 title={item.name}>{item.name}</h2>
@@ -243,6 +258,8 @@ export function Library({
               <details className="media-details">
                 <summary>Informações técnicas</summary>
                 <dl className="media-metadata">
+                  <dt>Tamanho</dt>
+                  <dd>{formatSize(item.size)}</dd>
                   <dt>Pasta</dt>
                   <dd>{item.folder}</dd>
                   {item.metadata && (
@@ -265,15 +282,17 @@ export function Library({
                   <button
                     className="link"
                     aria-label={`Exportar ${item.name}`}
+                    title="Exportar vídeo"
                     disabled={!canExport || item.status !== "ready"}
                     onClick={() => exportVideo(item.id)}
                   >
-                    Exportar
+                    <Icon name="arrow" />
                   </button>
                 )}
                 <button
                   className="link"
                   aria-label={`Pré-visualizar ${item.name}`}
+                  title="Pré-visualizar vídeo original"
                   disabled={item.status !== "ready"}
                   onClick={(event) => {
                     previewOpener.current = event.currentTarget;
@@ -281,15 +300,16 @@ export function Library({
                     setPreviewError(false);
                   }}
                 >
-                  Pré-visualizar
+                  <Icon name="eye" />
                 </button>
                 <button
                   className="link remove"
                   disabled={!!busy}
                   onClick={() => void state.remove(item.id)}
                   aria-label={`Remover ${item.name} da lista`}
+                  title="Remover da lista; preservar original"
                 >
-                  Remover da lista
+                  <Icon name="remove" />
                 </button>
               </div>
             </article>
