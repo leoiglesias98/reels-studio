@@ -86,7 +86,7 @@ export async function mockEditorDesktop(
       return;
     }
     const bytes = readFileSync(
-      id === "1" ? files.landscape.webm : files.portrait.webm,
+      Number(id) % 2 === 1 ? files.landscape.webm : files.portrait.webm,
     );
     const start = Number(
       route
@@ -172,6 +172,25 @@ export async function mockEditorDesktop(
               return { models: [], hasSession: false };
             return null;
           }
+          const audit = (
+            window as unknown as {
+              testLibrary?: (
+                command: string,
+                args: unknown,
+              ) => Promise<unknown>;
+            }
+          ).testLibrary;
+          if (
+            audit &&
+            [
+              "import_next",
+              "analyze_video",
+              "thumbnail_video",
+              "remove_video",
+            ].includes(command)
+          )
+            return audit(command, args);
+          if (command === "thumbnail_video") return [];
           if (command === "probe_status")
             return { available: true, message: "ffprobe · mídia sintética" };
           if (command === "begin_import") return true;
@@ -233,4 +252,15 @@ export async function mockEditorDesktop(
     });
   });
   return { mediaRequests: () => mediaRequests };
+}
+
+/** Precise framing remains available in the advanced inspector after M8B. */
+export async function openVideoPrecision(page: Page) {
+  const summary = page.getByText("Escala e posição avançadas", { exact: true });
+  if (
+    !(await summary.evaluate(
+      (el) => (el.parentElement as HTMLDetailsElement).open,
+    ))
+  )
+    await summary.click();
 }

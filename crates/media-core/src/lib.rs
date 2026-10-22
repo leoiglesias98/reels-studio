@@ -15,6 +15,7 @@ pub mod probe;
 pub mod queue;
 pub mod render;
 pub mod storage;
+pub mod thumbnail;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct MediaEntry {

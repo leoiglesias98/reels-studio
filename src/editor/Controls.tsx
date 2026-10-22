@@ -1,3 +1,4 @@
+import { Icon } from "../components/Icon";
 import { FONT_PACK } from "./fonts";
 import { FontPicker } from "./FontPicker";
 import { boundedBox, framing, restoreFraming } from "./elements";
@@ -166,6 +167,17 @@ export function Controls({ state }: { state: EditorState }) {
               if (layer) state.selectLayer(layer.id);
             }}
           >
+            <Icon
+              name={
+                id === "text"
+                  ? "text"
+                  : id === "images"
+                    ? "image"
+                    : id === "visual"
+                      ? "visual"
+                      : "video"
+              }
+            />
             {label}
           </button>
         ))}
@@ -180,25 +192,7 @@ export function Controls({ state }: { state: EditorState }) {
               Enquadre sem esticar a imagem. Zoom e posição respeitam a
               proporção original.
             </p>
-            <label className="edit-control">
-              Enquadramento
-              <select
-                aria-label="Enquadramento"
-                value={config.video.mode ?? "custom"}
-                onChange={(event) =>
-                  state.change(
-                    framing(
-                      config,
-                      event.target.value as "contain" | "cover" | "custom",
-                    ),
-                  )
-                }
-              >
-                <option value="contain">Ajustar · mostrar inteiro</option>
-                <option value="cover">Preencher · recorta excedentes</option>
-                <option value="custom">Livre · personalizado</option>
-              </select>
-            </label>
+
             <p className="framing-note">
               {config.video.mode === "contain"
                 ? "Vídeo inteiro, sem cortes. O espaço restante usa o fundo da composição."
@@ -214,6 +208,25 @@ export function Controls({ state }: { state: EditorState }) {
             </button>
             <details className="advanced-controls">
               <summary>Escala e posição avançadas</summary>
+              <label className="edit-control">
+                Enquadramento
+                <select
+                  aria-label="Enquadramento"
+                  value={config.video.mode ?? "custom"}
+                  onChange={(event) =>
+                    state.change(
+                      framing(
+                        config,
+                        event.target.value as "contain" | "cover" | "custom",
+                      ),
+                    )
+                  }
+                >
+                  <option value="contain">Ajustar · mostrar inteiro</option>
+                  <option value="cover">Preencher · recorta excedentes</option>
+                  <option value="custom">Livre · personalizado</option>
+                </select>
+              </label>
               {config.video.mode === "custom" && (
                 <label className="edit-control">
                   Base da escala
@@ -405,11 +418,14 @@ export function Controls({ state }: { state: EditorState }) {
         )}
         {tab === "text" && (
           <>
-            <p className="control-hint">
-              Arraste a caixa na prévia ou use setas (Shift: 10 px). A quebra
-              automática respeita largura e margens; Enter inicia outro
-              parágrafo. A fonte nunca é reduzida silenciosamente.
-            </p>
+            <details className="control-help">
+              <summary>Como editar textos</summary>
+              <p className="control-hint">
+                Arraste a caixa na prévia ou use setas (Shift: 10 px). A quebra
+                automática respeita largura e margens; Enter inicia outro
+                parágrafo. A fonte nunca é reduzida silenciosamente.
+              </p>
+            </details>
             {config.texts.map(
               (layer, index) =>
                 (!selected ||

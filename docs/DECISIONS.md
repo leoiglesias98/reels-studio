@@ -92,3 +92,47 @@
   snapshot de nome mantém reinício/reabertura e políticas de colisão existentes.
 - Camadas globais abaixo da prévia em vez de uma timeline com timing fictício.
   Sem novo motor temporal, áudio ou rotação nesta missão.
+
+## Missão 8 — redesign sem alterar contratos
+
+- Base 4fe1a5c confirmada: PR #11 integrado. Interface 3.0 usa o CSS existente,
+  pack de fontes já licenciado e SVGs próprios; sem dependências de produto novas.
+- Camadas junto ao lote, sessão no cabeçalho, barra de ações unificada, metadados
+  secundários/ajuda expansíveis e fila em linhas. Nenhuma operação útil retirada.
+- Capas de modelos e símbolos de formato são ilustrativos; previews reais seguem
+  autorizados no editor, sem carregar todas as mídias para decorar a interface.
+- Composition v4, SQLite studio v2, sessão v1 e queue v1 permanecem intactos.
+  Sem migração, reset, engine ou funcionalidade complexa nova.
+- Evidência visual compara cinco telas com o mesmo roteiro sintético. Avaliação
+  subjetiva, WebView2, DPI e desempenho do PC do proprietário exigem teste real.
+  [Direção](VISUAL_SYSTEM.md), [entrega/testes](MISSION_8_REPORT.md).
+
+## Continuação 8B — mesmo PR #12
+
+- PR aberto/head b0abbe9 e main 4fe1a5c confirmados. Plano e diagnóstico
+  registrados em 519a929 antes do produto; commits M8 preservados.
+- Layout em localStorage schema 1 fechado e chave própria; apenas apresentação,
+  sem migração SQL, alteração de Composition v4 ou acesso ao PC do proprietário.
+- Resize por rAF, uma gravação por gesto, Escape e teclado; foco mantém ações de
+  lote e a mesma instância de vídeo. Estado de visibilidade/largura/densidade
+  persiste; reset não modifica edição, modelos, sessão ou fila.
+- Gradiente/imagem dedicados requerem contrato e equivalência; prioridade desta
+  continuação é redesign completo, mantendo cor sólida existente e sem feature
+  parcial. Diagnóstico de custo/risco no [relatório](MISSION_8_REPORT.md).
+- Nenhuma aprovação estética presumida: aguardar teste do proprietário Windows
+  depois da exportação em andamento, sem interromper processo/dados reais.
+
+## Continuação 8C — auditoria com referência concreta
+
+- PR #12/head bedf827/main 4fe1a5c confirmados antes da mudança. Usa o painel
+  composto anexado; ZIP/guia/PNGs separados não disponíveis, lacuna explícita.
+- Biblioteca precisa de quadros originais reais. Cache efêmero local por ID,
+  serializado/limitado, substitui símbolos sem criar persistência/migração ou
+  copiar mídias. Primeiro quadro, não algoritmo de seleção de capa. FFmpeg
+  já é dependência do produto; nenhum binário/pacote novo.
+- Exportação vai ao cabeçalho e Modelos à faixa existente; preserva o bloqueio
+  durante escolha da sessão, histórico/aplicação ao lote e acesso a operações.
+- Referências são direção de arte, não contrato de áudio/timeline/filtros/temas
+  inexistentes. Fallbacks e lacunas são explícitos; sem mídia de terceiros.
+- [Auditoria](MISSION_8C_VISUAL_AUDIT.md) registra matriz de controles, duas
+  resoluções com antes/depois reais, iterações, testes e limites nativos.

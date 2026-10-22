@@ -1,3 +1,6 @@
+import { Thumbnail } from "./Thumbnail";
+import type { ReactNode } from "react";
+import { Icon } from "../components/Icon";
 import { useEffect, useRef, useState } from "react";
 import { formatDuration, formatSize } from "./types";
 import type { LibraryState } from "./useLibrary";
@@ -13,7 +16,9 @@ export function Library({
   toggle,
   exportVideo,
   canExport = false,
+  actions,
 }: {
+  actions?: ReactNode;
   state: LibraryState;
   selection?: Set<string>;
   toggle?(id: string): void;
@@ -60,14 +65,14 @@ export function Library({
           disabled={!client.available || !!busy}
           onClick={() => void state.importVideos(false)}
         >
-          Importar vídeos
+          <Icon name="import" /> Importar vídeos
         </button>
         <button
           className="secondary"
           disabled={!client.available || !!busy}
           onClick={() => void state.importVideos(true)}
         >
-          Importar pasta
+          <Icon name="folder" /> Importar pasta
         </button>
         <button
           className="secondary"
@@ -86,28 +91,6 @@ export function Library({
           Analisar ao importar
         </label>
       </div>
-      <div
-        className={`probe-diagnostic ${diagnostic?.available ? "available" : ""}`}
-      >
-        <span>
-          {!client.available
-            ? "FFprobe: disponível somente no desktop"
-            : !diagnostic
-              ? "Verificando FFprobe…"
-              : diagnostic.available
-                ? `FFprobe pronto · ${diagnostic.message}`
-                : diagnostic.message}
-        </span>
-        {client.available && (
-          <button
-            className="link"
-            disabled={!!busy}
-            onClick={() => void state.refreshDiagnostic()}
-          >
-            Verificar novamente
-          </button>
-        )}
-      </div>
       <div className="library-summary">
         <span>
           <strong>{items.length}</strong> vídeos na lista
@@ -118,11 +101,39 @@ export function Library({
         <span>{items.filter((i) => i.status === "error").length} com erro</span>
         <span>Originais preservados</span>
       </div>
-      <p className="import-summary">
-        Última seleção: {state.importStats.added} novos ·{" "}
-        {state.importStats.duplicates} repetidos · {state.importStats.skipped}{" "}
-        ignorados · {state.importStats.errors} falhas de importação
-      </p>
+      <details
+        className="library-diagnostics"
+        open={diagnostic ? !diagnostic.available : undefined}
+      >
+        <summary>Diagnóstico e detalhes da importação</summary>
+        <div
+          className={`probe-diagnostic ${diagnostic?.available ? "available" : ""}`}
+        >
+          <span>
+            {!client.available
+              ? "FFprobe: disponível somente no desktop"
+              : !diagnostic
+                ? "Verificando FFprobe…"
+                : diagnostic.available
+                  ? `FFprobe pronto · ${diagnostic.message}`
+                  : diagnostic.message}
+          </span>
+          {client.available && (
+            <button
+              className="link"
+              disabled={!!busy}
+              onClick={() => void state.refreshDiagnostic()}
+            >
+              Verificar novamente
+            </button>
+          )}
+        </div>
+        <p className="import-summary">
+          Última seleção: {state.importStats.added} novos ·{" "}
+          {state.importStats.duplicates} repetidos · {state.importStats.skipped}{" "}
+          ignorados · {state.importStats.errors} falhas de importação
+        </p>
+      </details>
       <div className="operation-status" role="status" aria-live="polite">
         {busy === "analyze"
           ? `Analisando ${state.progress.done} de ${state.progress.total}…`
@@ -178,10 +189,11 @@ export function Library({
           </select>
         </label>
       </div>
+      <div className="library-bulk-actions">{actions}</div>
       {!items.length ? (
         <div className="panel library-empty">
           <div className="empty-icon" aria-hidden="true">
-            ▤
+            <Icon name="Biblioteca" />
           </div>
           <h2>Sua biblioteca está vazia</h2>
           <p>
@@ -198,10 +210,23 @@ export function Library({
       ) : (
         <div className="media-grid">
           {visible.map((item) => (
-            <article className="media-card" key={item.id}>
+            <article
+              className="media-card"
+              key={item.id}
+              data-selected={selection?.has(item.id) ?? false}
+            >
               <div className="media-art">
-                <span aria-hidden="true">▷</span>
-                <span>{item.metadata?.orientation || "Vídeo local"}</span>
+                <Thumbnail
+                  id={item.id}
+                  name={item.name}
+                  client={client}
+                  ready={item.status === "ready"}
+                />
+                {item.metadata && (
+                  <span className="thumbnail-duration">
+                    {formatDuration(item.metadata.duration)}
+                  </span>
+                )}
                 <span className={`status status-${item.status}`}>
                   {labels[item.status]}
                 </span>
@@ -215,47 +240,59 @@ export function Library({
                     onChange={() => toggle(item.id)}
                     aria-label={`Selecionar ${item.name} para exportar`}
                   />{" "}
-                  Selecionar para exportar
+                  <span className="sr-only">Selecionar para exportar</span>
                 </label>
               )}
               <h2 title={item.name}>{item.name}</h2>
-              <p className="file-folder" title={item.folder}>
-                {item.folder}
-              </p>
+
               <span className="file-size">{formatSize(item.size)}</span>
               {item.metadata && (
-                <dl className="media-metadata">
-                  <dt>Duração</dt>
-                  <dd>{formatDuration(item.metadata.duration)}</dd>
-                  <dt>Resolução</dt>
-                  <dd>
+                <div className="media-facts">
+                  <span>{formatDuration(item.metadata.duration)}</span>
+                  <span>
                     {item.metadata.width} × {item.metadata.height}
-                  </dd>
-                  <dt>Proporção</dt>
-                  <dd>{item.metadata.aspect_ratio.toFixed(3)}:1</dd>
-                  <dt>FPS</dt>
-                  <dd>{item.metadata.fps?.toFixed(2) ?? "Indisponível"}</dd>
-                  <dt>Codec</dt>
-                  <dd>{item.metadata.codec}</dd>
-                  <dt>Áudio</dt>
-                  <dd>{item.metadata.has_audio ? "Sim" : "Não"}</dd>
-                </dl>
+                  </span>
+                  <span>{item.metadata.fps?.toFixed(0) ?? "—"} fps</span>
+                </div>
               )}
+              <details className="media-details">
+                <summary>Informações técnicas</summary>
+                <dl className="media-metadata">
+                  <dt>Tamanho</dt>
+                  <dd>{formatSize(item.size)}</dd>
+                  <dt>Pasta</dt>
+                  <dd>{item.folder}</dd>
+                  {item.metadata && (
+                    <>
+                      <dt>Proporção</dt>
+                      <dd>{item.metadata.aspect_ratio.toFixed(3)}:1</dd>
+                      <dt>FPS</dt>
+                      <dd>{item.metadata.fps?.toFixed(2) ?? "Indisponível"}</dd>
+                      <dt>Codec</dt>
+                      <dd>{item.metadata.codec}</dd>
+                      <dt>Áudio</dt>
+                      <dd>{item.metadata.has_audio ? "Sim" : "Não"}</dd>
+                    </>
+                  )}
+                </dl>
+              </details>
               {item.error && <p className="file-error">{item.error}</p>}
               <div className="card-actions">
                 {exportVideo && (
                   <button
                     className="link"
                     aria-label={`Exportar ${item.name}`}
+                    title="Exportar vídeo"
                     disabled={!canExport || item.status !== "ready"}
                     onClick={() => exportVideo(item.id)}
                   >
-                    Exportar
+                    <Icon name="arrow" />
                   </button>
                 )}
                 <button
                   className="link"
                   aria-label={`Pré-visualizar ${item.name}`}
+                  title="Pré-visualizar vídeo original"
                   disabled={item.status !== "ready"}
                   onClick={(event) => {
                     previewOpener.current = event.currentTarget;
@@ -263,15 +300,16 @@ export function Library({
                     setPreviewError(false);
                   }}
                 >
-                  Pré-visualizar
+                  <Icon name="eye" />
                 </button>
                 <button
                   className="link remove"
                   disabled={!!busy}
                   onClick={() => void state.remove(item.id)}
                   aria-label={`Remover ${item.name} da lista`}
+                  title="Remover da lista; preservar original"
                 >
-                  Remover da lista
+                  <Icon name="remove" />
                 </button>
               </div>
             </article>

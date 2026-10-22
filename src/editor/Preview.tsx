@@ -26,6 +26,7 @@ export function Preview({
   select = () => {},
   onChange,
   onRelink,
+  focused = false,
 }: {
   item: Item;
   config: Composition;
@@ -36,6 +37,7 @@ export function Preview({
   select?(id: string): void;
   onChange?(config: Composition): void;
   onRelink?(layerId: string): void;
+  focused?: boolean;
 }) {
   const [transient, setTransient] = useState<Composition | null>(null);
   const [safeError, setSafeError] = useState("");
@@ -49,12 +51,12 @@ export function Preview({
       const available =
         window.innerHeight -
         Math.max(0, viewer.getBoundingClientRect().top + window.scrollY) -
-        220;
+        (focused ? 100 : 140);
       const width = Math.round(
         Math.max(
           200,
           Math.min(
-            420,
+            focused ? 560 : 420,
             (available * config.canvas.width) / config.canvas.height,
           ),
         ),
@@ -70,7 +72,7 @@ export function Preview({
       observer?.disconnect();
       window.removeEventListener("resize", resize);
     };
-  }, [config.canvas.width, config.canvas.height]);
+  }, [config.canvas.width, config.canvas.height, focused]);
   useLayoutEffect(() => {
     setTransient(null);
   }, [config, item.id]);
@@ -277,58 +279,60 @@ export function Preview({
         }
       }}
     >
-      <div className="viewer-heading">
-        <span>PRÉVIA LOCAL</span>
-        <span>
-          {config.canvas.width} × {config.canvas.height} · 9:16
-        </span>
-      </div>
-      <div className="framing-status" role="status">
-        <span>
-          {config.layers?.hidden.includes("@video")
-            ? "Vídeo oculto · áudio preservado"
-            : config.video.mode === "contain"
-              ? "AJUSTAR · imagem inteira"
-              : config.video.mode === "cover"
-                ? "PREENCHER · com recorte"
-                : "LIVRE · personalizado"}
-        </span>
-        {scene && !config.layers?.hidden.includes("@video") && (
+      <div className="viewer-toolbar">
+        <div className="viewer-heading">
+          <span>PRÉVIA LOCAL</span>
           <span>
-            {scene.video.visible.width + 1 < scene.video.rect.width ||
-            scene.video.visible.height + 1 < scene.video.rect.height
-              ? "Parte da imagem fica fora da composição"
-              : "Enquadramento completo"}
+            {config.canvas.width} × {config.canvas.height} · 9:16
           </span>
+        </div>
+        <div className="framing-status" role="status">
+          <span>
+            {config.layers?.hidden.includes("@video")
+              ? "Vídeo oculto · áudio preservado"
+              : config.video.mode === "contain"
+                ? "AJUSTAR · imagem inteira"
+                : config.video.mode === "cover"
+                  ? "PREENCHER · com recorte"
+                  : "LIVRE · personalizado"}
+          </span>
+          {scene && !config.layers?.hidden.includes("@video") && (
+            <span>
+              {scene.video.visible.width + 1 < scene.video.rect.width ||
+              scene.video.visible.height + 1 < scene.video.rect.height
+                ? "Parte da imagem fica fora da composição"
+                : "Enquadramento completo"}
+            </span>
+          )}
+        </div>
+        {onChange && (
+          <div
+            className="framing-quick"
+            role="group"
+            aria-label="Modos de enquadramento"
+          >
+            {(
+              [
+                ["contain", "Ajustar"],
+                ["cover", "Preencher"],
+                ["custom", "Livre"],
+              ] as const
+            ).map(([mode, label]) => (
+              <button
+                key={mode}
+                aria-pressed={config.video.mode === mode}
+                disabled={config.layers?.locked.includes("@video")}
+                onClick={() => {
+                  select("@video");
+                  onChange(framing(config, mode));
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         )}
       </div>
-      {onChange && (
-        <div
-          className="framing-quick"
-          role="group"
-          aria-label="Modos de enquadramento"
-        >
-          {(
-            [
-              ["contain", "Ajustar"],
-              ["cover", "Preencher"],
-              ["custom", "Livre"],
-            ] as const
-          ).map(([mode, label]) => (
-            <button
-              key={mode}
-              aria-pressed={config.video.mode === mode}
-              disabled={config.layers?.locked.includes("@video")}
-              onClick={() => {
-                select("@video");
-                onChange(framing(config, mode));
-              }}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      )}
       <div
         className="composition-wrap"
         style={{
@@ -597,10 +601,13 @@ export function Preview({
         </div>
       )}
       {safeError && <p role="alert">{safeError}</p>}
-      <p className="viewer-note">
-        Guias aproximadas, não incluídas na composição. Interfaces das redes
-        variam. Cores e antialiasing podem diferir da exportação FFmpeg.
-      </p>
+      <details className="viewer-help">
+        <summary>Sobre esta prévia</summary>
+        <p className="viewer-note">
+          Guias aproximadas, não incluídas na composição. Interfaces das redes
+          variam. Cores e antialiasing podem diferir da exportação FFmpeg.
+        </p>
+      </details>
     </section>
   );
 }

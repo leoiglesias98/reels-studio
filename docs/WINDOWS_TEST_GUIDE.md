@@ -36,26 +36,27 @@ de conferir a conta, o repositório privado e a execução correta.
    para uma pasta local sua, por exemplo `Documentos\ReelsStudio-Teste`.
    Não abra o programa de dentro do ZIP e mantenha os arquivos juntos.
 
-### Conferir a versão da Missão 7 — Studio 2.0
+### Conferir a versão da Missão 8/8B — Studio 3.1
 
-A main inclui as Missões 0–6. Para testar o Studio 2.0 antes do merge,
-use a execução verde de **Windows private test package** indicada na
-[entrega do PR #11](https://github.com/leoiglesias98/reels-studio/pull/11), da
-branch **codex/missao-7-studio-2**. Não use o pacote da Missão 6 por engano:
-o nome do artifact é o mesmo. Confira o commit no resumo e em `manifest.json`,
-além do hash do ZIP. O [relatório da Missão 7](MISSION_7_REPORT.md) reúne
-implementação, testes e limitações.
+A main 4fe1a5c inclui as Missões 0–7. Para testar o redesign 3.0 antes do merge,
+use a execução verde de **Windows private test package** do SHA final 8B da branch
+**codex/missao-8-redesign-visual**, indicada na
+[entrega do PR #12](https://github.com/leoiglesias98/reels-studio/pull/12).
+O [relatório](MISSION_8_REPORT.md) reúne alterações, capturas e resultados.
+O nome do artifact continua **reels-studio-windows-x64-test**: confira branch,
+commit do resumo/manifest.json e SHA256 do ZIP para não baixar uma versão antiga.
 
-O pacote M7 mantém edição em massa, presets, sessão e fila; acrescenta Studio
-com camadas abaixo da prévia, vídeo Livre além do canvas, Área segura opcional,
-25 famílias offline, filtros da fila e numeração de arquivos. Node/Rust e
-ferramentas de desenvolvimento continuam desnecessários no computador de teste.
+O pacote M8 preserva edição, modelos, sessão, fila, exportação numerada, 25
+famílias offline, guias e vídeo Livre fora do canvas. A marca mostra **3.1**;
+é a versão visual, enquanto o executável continua 0.1.0 de teste.
+Node/Rust e ferramentas de desenvolvimento continuam desnecessários.
 
-Preserve a pasta privada de dados e seus backups; não apague bancos ao trocar
-de versão. Modelos v1/v2/v3 continuam legíveis. Novas gravações v4 exigem M7 ou
-versão compatível e não abrem no aplicativo M6 anterior. Build e validação do
-ZIP não comprovam abertura interativa da GUI; WebView2 e ferramentas abaixo
-continuam externos. Siga o roteiro Studio 2.0 no fim deste guia.
+Preserve sua pasta privada de dados e backups. Modelos v1/v2/v3/v4 continuam
+legíveis; não há migração ou reset de banco. Novas gravações v4 exigem M7 ou
+versão compatível e não abrem no aplicativo M6 anterior. Build/ZIP não comprovam
+abertura interativa da GUI. WebView2 e FFmpeg/FFprobe continuam externos,
+conforme abaixo. O roteiro Studio 2.0 histórico ao fim deste guia ainda se aplica;
+a seção Studio 3.0 destaca as diferenças de navegação.
 
 ## 2. Verificar WebView2
 
@@ -246,3 +247,82 @@ não inicia a missão seguinte, não altera a privacidade do repositório e não
 [Implementação, resultados e pendências](MISSION_7_REPORT.md). Build/ZIP validado
 não demonstra que a janela abriu no seu computador; reporte falhas e ambiente
 sem anexar bancos, vídeos privados, credenciais ou logs brutos.
+
+## Studio 3.0 — roteiro da Missão 8
+
+1. Importe dois ou três vídeos não sensíveis na Biblioteca. Veja resumo no
+   cartão e abra **Informações técnicas** para codec/FPS preciso/pasta/áudio.
+2. No Estúdio, confira seleção e camadas na esquerda, canvas no centro e
+   propriedades na direita. Em janela estreita os painéis passam para baixo.
+3. Ajuste texto, fonte e enquadramento. A ajuda **Como editar textos** recolhe;
+   avançados, Área segura e substituição de imagem ausente continuam disponíveis.
+4. **Aplicar a N selecionados** confirma a composição. Navegue entre vídeos e
+   confira o modo Aplicado antes de exportar. **Salvar sessão agora** está no
+   cabeçalho; restauração da última sessão continua oferecida ao reabrir.
+5. **Salvar modelo** e **Abrir modelos** estão na barra do Estúdio. As capas na
+   página Modelos são ilustrativas; **Pré-visualizar no editor** carrega o estilo
+   real. CRUD e confirmação de sobrescrita/exclusão permanecem.
+6. Exporte um lote pequeno com numeração. Na Fila, use abas por status, confira
+   contadores/mensagens e abra a pasta do resultado. Não teste Cancelar tudo em
+   tarefas importantes; use apenas um lote próprio de teste e leia a confirmação.
+7. Reabra o aplicativo, restaure e reanalise. Confira um modelo anterior e seus
+   arquivos MP4. Anote legibilidade/DPI, foco, tamanho da janela e fluidez no seu
+   computador. Não envie vídeos/bancos privados para relatar um problema.
+
+## Continuação 8B — testar sem interromper a versão anterior
+
+Se existe exportação em andamento, **aguarde terminar**. Você pode baixar o
+pacote, mas não abra duas versões ao mesmo tempo nem substitua arquivos da
+instância em execução. Depois da conclusão, feche normalmente para preservar a
+sessão/fila, mantenha seus bancos/backups e extraia em uma **pasta nova**. Este
+processo não exige apagar nem migrar bancos. Não troque o FFmpeg durante um lote.
+
+No Estúdio 3.1, use **Vídeos e camadas** / **Propriedades** para recolher/expandir.
+**Foco no canvas** dá mais espaço à prévia; **Sair do foco** devolve os painéis.
+Aplicar e Exportar permanecem acessíveis. Em janelas largas, arraste a divisória
+ou foque nela e use setas (16 px), Shift+setas (32 px), Home/End; Escape cancela
+um arraste. Em **Layout**, campos ajustam as larguras em qualquer janela;
+**Restaurar layout padrão** repõe a disposição, sem alterar modelos/composição.
+Configurações → Aparência e workspace escolhe Confortável/Compacta. Essas escolhas
+sobrevivem à reabertura; se o armazenamento falhar, o aplicativo avisa.
+
+Os três modos Ajustar/Preencher/Livre continuam junto à prévia. O seletor preciso
+fica em **Vídeo → Escala e posição avançadas**. Ações do elemento selecionado
+ficam abaixo do player. Em Modelos, a página já está aberta; o botão **Abrir
+modelos** continua na barra do Estúdio. Biblioteca concentra seleção/exportação
+perto da grade. Guias, precisão e diagnósticos permanecem disponíveis.
+
+Teste depois um lote pequeno, um modelo anterior, restauração e numeração da
+saída. Avalie DPI/legibilidade/teclado/fluidez no i5-3470 e HD. Capturas e CI não
+substituem sua aprovação visual. Fundos de composição seguem sendo de cor sólida;
+gradiente e imagem dedicados não foram adicionados nesta continuação.
+
+## Continuação 8C — checklist curto
+
+Espere a exportação da versão anterior terminar e feche normalmente. Preserve
+os bancos/backups existentes; extraia o pacote 8C em pasta nova e não abra duas
+versões no mesmo perfil. O download privado está no PR #12, junto ao SHA/run/hash
+correspondentes; o artifact expira após sete dias. Não confunda pacote antigo 8B.
+
+1. Abra pelo Abrir Reels Studio.cmd; confira origem/hash/Defender conforme acima.
+   Não desative SmartScreen/antivírus. WebView2 e ferramentas são dependências
+   externas oficiais; Node, Rust e ferramentas de desenvolvimento são dispensados.
+2. Importe 3–5 vídeos autorizados e aguarde análise. Confira miniaturas originais
+   e duração; sem FFmpeg há fallback, não download automático.
+3. No Estúdio, use Ajustar/Preencher/Livre, mova fora do canvas, selecione vídeos,
+   altere texto/fonte e aplique aos selecionados. Recolha painéis e teste resize/foco.
+4. Salve modelo, reabra por Abrir modelos, confira/aplique; atualizar pede
+   confirmação. Feche normalmente e reabra para oferecer restauração da sessão.
+5. Exporte lote curto numerado a uma pasta de teste. Confira nomes, imagem/áudio,
+   filtros de estados, cancelamento e MP4 concluídos sem alterar originais.
+6. Confira em 1366×768 e na sua escala Windows: títulos, controles, scroll interno,
+   foco/teclado, falta de mídia e imagem relocalizada. Relate escala e tela se houver
+   corte. Abertura WebView2, Explorer, codecs/hardware e aprovação estética ainda
+   dependem deste teste nativo; build CI não comprova esses pontos.
+
+As miniaturas mostram o primeiro quadro **original**, não a composição aplicada.
+Use o Estúdio (Em edição/Aplicado) para conferir textos, enquadramento e imagens
+antes de exportar. O cache de miniaturas só existe enquanto o aplicativo está
+aberto; não copia vídeos nem grava thumbnails nas suas pastas. Um primeiro quadro
+preto pode produzir uma miniatura preta. Se faltar FFmpeg ou a leitura exceder 8 s,
+use Tentar novamente após conferir a ferramenta/arquivo.

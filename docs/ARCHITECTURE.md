@@ -2,9 +2,9 @@
 
 ## Leitura inicial
 
-Main conferida: Missões 0–6, harness e distribuição integrados em c0bc591
-(PR #10). Missão 7 implementada em branch própria, em validação;
-[estado de integração](ROADMAP.md) e [relatório atual](MISSION_7_REPORT.md).
+Main conferida: Missões 0–7, harness e distribuição integrados em 4fe1a5c
+(PR #11). Missão 8 altera somente apresentação e distribuição de teste;
+[estado de integração](ROADMAP.md) e [relatório atual](MISSION_8_REPORT.md).
 
 
 | Responsabilidade | Entrada / contrato | Abra sob demanda |
@@ -222,3 +222,45 @@ separado do total persistente. Numeração usa start_index opcional por chunk;
 nomes completos entram na mesma transação dos snapshots, preservando colisões.
 ViewPreferences usa apenas localStorage validado para guia/visibilidade, sem
 arquivos, paths ou dados pessoais. Nenhum estado crítico sai do SQLite.
+
+## Missão 8 — apresentação 3.0
+
+Shell, cartões e painéis usam o mesmo CSS/tokens e ícones locais; o estado da
+sessão muda de lugar no DOM, sem alterar o hook. Camadas ficam junto ao lote;
+o inspector continua contextual e o canvas usa a mesma geometria. Detalhes
+nativos HTML recolhem metadados secundários e ajuda. Fonte de interface usa
+TTF já embarcado. Sem alterações em Composition v4, IPC, SQL, host, worker,
+transações, caminhos ou permissões. [Sistema visual](VISUAL_SYSTEM.md).
+
+## Continuação 8B — workspace de apresentação
+
+App mantém useWorkspace e entrega suas preferências ao Editor e à Configurações.
+O hook só grava localStorage versionado e validado; painéis e densidade não entram
+em Composition, histórico de edição ou autosave de sessão. PanelResize altera
+variáveis CSS durante o gesto por rAF e confirma uma preferência no pointerup;
+Escape/cancelamento restaura. Elementos ocultos permanecem montados, mantendo
+mídia/recursos, com hidden real para sair da tabulação. Preview recalcula apenas
+a escala de exibição em foco/janela; geometria/renderer e SQLite permanecem.
+
+```mermaid
+flowchart LR
+  Layout[Controles / divisórias] --> Pref[Workspace schema 1 validado]
+  Pref --> Local[localStorage: apenas apresentação]
+  Pref --> CSS[Colunas / foco / densidade]
+  CSS --> Preview[Mesmo player e Canvas]
+  Edicao[Composition v4] --> SQLite[(SQLite existente)]
+  Edicao --> Preview
+  SQLite --> Worker[Worker e exportação preservados]
+```
+
+## Continuação 8C — miniaturas locais descartáveis
+
+`thumbnail_video(id)` resolve somente catálogo autorizado, com revalidação antes/depois
+da extração e antes da entrega. `media-core::thumbnail` separa JPEG limitado de
+composição/exportação; usa FFmpeg local via argv fixo e timeout, sem arquivos de saída.
+`library/Thumbnail` observa viewport e `thumbnails.ts` serializa/compartilha cache LRU
+em memória. Blob URLs são revogáveis; não entram em modelos/sessão/SQLite/fila.
+No host há gate de um processo, sem mutex de catálogo durante await. BuildManifest,
+allow-library, handler e cliente explicitam o comando; img-src recebe só blob local.
+A arquitetura dos bancos e renderer permanece a mesma. [Contrato, limites e
+auditoria](MISSION_8C_VISUAL_AUDIT.md).

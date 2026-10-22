@@ -1,6 +1,10 @@
 import { test, expect } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { syntheticFiles, mockEditorDesktop } from "./editor-fixtures";
+import {
+  syntheticFiles,
+  mockEditorDesktop,
+  openVideoPrecision,
+} from "./editor-fixtures";
 let files: ReturnType<typeof syntheticFiles>;
 test.beforeAll(() => {
   files = syntheticFiles();
@@ -38,8 +42,8 @@ test("editor real: composição, navegação, seleção, imagem e histórico sem
     .fill("REELS STUDIO\nSUA COMPOSIÇÃO");
   await page.getByLabel("Fonte do texto 1").selectOption("serif");
   await page.getByRole("button", { name: "Vídeo", exact: true }).click();
+  await openVideoPrecision(page);
   await page.getByLabel("Enquadramento", { exact: true }).selectOption("cover");
-  await page.getByText("Escala e posição avançadas", { exact: true }).click();
   await page.getByLabel("Zoom", { exact: true }).fill("130");
   await expect
     .poll(() =>
