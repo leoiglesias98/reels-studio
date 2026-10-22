@@ -319,3 +319,10 @@ correspondentes; o artifact expira após sete dias. Não confunda pacote antigo 
    foco/teclado, falta de mídia e imagem relocalizada. Relate escala e tela se houver
    corte. Abertura WebView2, Explorer, codecs/hardware e aprovação estética ainda
    dependem deste teste nativo; build CI não comprova esses pontos.
+
+As miniaturas mostram o primeiro quadro **original**, não a composição aplicada.
+Use o Estúdio (Em edição/Aplicado) para conferir textos, enquadramento e imagens
+antes de exportar. O cache de miniaturas só existe enquanto o aplicativo está
+aberto; não copia vídeos nem grava thumbnails nas suas pastas. Um primeiro quadro
+preto pode produzir uma miniatura preta. Se faltar FFmpeg ou a leitura exceder 8 s,
+use Tentar novamente após conferir a ferramenta/arquivo.

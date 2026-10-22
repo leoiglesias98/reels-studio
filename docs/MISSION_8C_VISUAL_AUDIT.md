@@ -328,3 +328,9 @@ Não usar um run 8B antigo como validação da 8C. Sem merge/release pública/Mi
 6. Não foi medido desempenho do i5-3470/HD/RTX do proprietário, nem certificada
    compatibilidade de todos os codecs/HDR/ICC. Não exige GPU dedicada; cache/fila
    limitados não substituem esse teste real. Aprovação estética não é inferida do CI.
+
+Nota de execução da entrega: o disparo manual via `gh workflow run` recebeu HTTP
+403 neste ambiente. O workflow existente também aceita push que altera o guia
+Windows; a orientação acima sobre miniaturas originais/cache foi publicada por
+esse caminho, gerando o pacote no SHA final, sem reduzir guarda privada, retenção,
+verificações ou permissões. Resultados e artifact finais constam no PR.
