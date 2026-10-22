@@ -212,16 +212,42 @@ for (const viewport of [
         metric.scrollWidth,
         `${name}: overflow global`,
       ).toBeLessThanOrEqual(viewport.width);
+      if (key === "studio" && process.env.REELS_CAPTURE_M8C !== "before") {
+        // Metadata and real served frames must agree beyond the first two records.
+        for (const [index, expected] of [
+          [1, [90, 160]],
+          [4, [160, 90]],
+          [0, [160, 90]],
+        ] as const) {
+          await page
+            .getByRole("button", {
+              name: `Visualizar ${entries[index].name}`,
+              exact: true,
+            })
+            .click();
+          await expect
+            .poll(() =>
+              page
+                .locator("video.composition-source")
+                .evaluate((el) => [
+                  (el as HTMLVideoElement).videoWidth,
+                  (el as HTMLVideoElement).videoHeight,
+                ]),
+            )
+            .toEqual([...expected]);
+        }
+        await page
+          .getByRole("button", { name: "Em edição", exact: true })
+          .click();
+      }
       if (key === "library") {
         if (process.env.REELS_CAPTURE_M8C !== "before") {
-          const card = page
-            .locator(".media-card")
-            .filter({
-              has: page.getByRole("heading", {
-                name: entries[2].name,
-                exact: true,
-              }),
-            });
+          const card = page.locator(".media-card").filter({
+            has: page.getByRole("heading", {
+              name: entries[2].name,
+              exact: true,
+            }),
+          });
           await expect(card).toContainText("Miniatura indisponível");
           thumbnailMissing = false;
           const count = thumbnailCalls;

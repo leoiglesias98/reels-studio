@@ -265,11 +265,12 @@ Playwright: o HMR altera o cenário e invalida a evidência.
 
 | Verificação local | Resultado realmente observado |
 | --- | --- |
-| `npm run qa` final | 12/12 etapas aprovadas, exit 0 |
+| `npm run qa` no produto 8C, antes do ajuste final de fixture | 12/12 etapas aprovadas, exit 0 |
 | Lint, TypeScript, Vite | Aprovados; aviso de bundle >500 kB continua visível |
 | React/Vitest | 94 aprovados, 15 arquivos; quatro casos novos de cache |
 | Rust media-core | 50 aprovados no Linux; três novos (um unitário, duas integrações FFmpeg reais) |
-| Playwright | 73 aprovados; 44 comparações MP4 reais e três PNG preservadas, sem mudar tolerâncias |
+| Playwright completo no produto 8C | 73 aprovados; 44 comparações MP4 reais e três PNG preservadas, sem mudar tolerâncias |
+| Ajuste final da fixture | Lint e 3 testes M8C aprovados; dimensões reais de vídeos #1/#2/#5 conferidas contra metadados. CI completo confirma o snapshot publicado |
 | Harness | Etapa/testes aprovados; 14 testes de harness |
 | Distribuição local | 5 aprovados, 2 específicos Windows não aplicáveis no Linux |
 | Segurança | npm audit sem vulnerabilidades; Gitleaks histórico sem achados; cargo-audit exit 0 com avisos existentes (um core/seis host), sem supressão |
@@ -285,7 +286,9 @@ Falhas encontradas e corrigidas, sem ocultar testes: lint exigiu dependência co
 do effect do menu; dois testes React precisavam abrir disclosures/menus para acessar
 controles movidos (as asserções de revisão/conflito/erros foram preservadas). A revisão
 visual encontrou flex herdado comprimindo nomes e seletor de duração antigo esticando
-badge. Uma rodada intermediária passou 72 Playwright; a final amplia para 73 com
+badge. Na conferência final da fixture, a rota de mídia foi alinhada à alternância
+paisagem/retrato dos 116 registros; isso não muda o produto e mantém o vídeo da
+captura (#1) idêntico. Uma rodada intermediária passou 72 Playwright; a final amplia para 73 com
 teclado, contraste e cinco áreas em outras dimensões. Nenhuma tolerância de imagem,
 teste Windows ou segurança foi desabilitado.
 

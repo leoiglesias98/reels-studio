@@ -86,7 +86,7 @@ export async function mockEditorDesktop(
       return;
     }
     const bytes = readFileSync(
-      id === "1" ? files.landscape.webm : files.portrait.webm,
+      Number(id) % 2 === 1 ? files.landscape.webm : files.portrait.webm,
     );
     const start = Number(
       route
