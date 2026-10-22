@@ -154,3 +154,59 @@ fila, numeração e cancelamento. O agente não executou uma janela interativa
 Windows. Sem assinatura: SmartScreen pode aparecer; não desativar proteções.
 Apenas a revisão e o teste real Windows ficam para o proprietário; Missão 9 fora
 do escopo.
+
+## Missão 8B — diagnóstico e plano anterior à implementação
+
+Continuação no mesmo PR #12/branch, confirmados abertos em b0abbe9; main continua
+4fe1a5c. O proprietário ainda não aprovou o visual M8 no Windows e informou uma
+exportação em andamento na versão anterior. Esta tarefa trabalha exclusivamente
+no checkout/CI e em fixtures temporárias; não abre o aplicativo nem acessa bancos,
+processos ou arquivos do computador do proprietário.
+
+Diagnóstico das cinco capturas M8 e componentes:
+
+- Estúdio: prévia perde altura para duas barras mais metadados; painéis de largura
+  fixa não acompanham a tarefa. Ações da camada ocupam a coluna do lote mesmo
+  durante edição de texto. Enquadramento aparece como seletor e três botões.
+- Biblioteca: importação e exportação estão distantes; diagnóstico normal,
+  contadores e detalhes da seleção criam várias faixas antes da grade. Cartões
+  ainda reservam grande espaço para símbolos, não miniaturas reais.
+- Modelos: biblioteca já é uma página, mas mantém botão de abrir/fechar e
+  apresentação de revisão com peso excessivo; capas são apenas ilustrativas.
+- Fila: grupos são corretos, mas introdução, totais, progresso e ações consomem
+  muito espaço vertical. Não é necessário mudar estados ou worker.
+- Configurações: diagnóstico, armazenamento e atalhos sempre abertos; falta um
+  lugar claro para preferências visuais efetivamente configuráveis.
+
+Plano objetivo, registrado antes de alterar o produto:
+
+1. Refinar tokens 3.1/editoriais, contraste, escala tipográfica e superfícies no
+   CSS existente; sem efeitos contínuos ou dependências novas. Densidade visual
+   confortável/compacta será uma preferência local real.
+2. Estúdio com cabeçalho do canvas compacto e barra contextual de camada; manter
+   aplicar/exportar, os três enquadramentos, Área segura e precisão. Agrupar
+   suporte/ações menos usuais em detalhes acessíveis, sem esconder erros.
+3. Painéis de lote/propriedades recolhíveis, foco no canvas, ajuste de larguras
+   por ponteiro/teclado, restauração e persistência validada em chave própria.
+   Nunca desmontar o player para mudar layout. Em janela estreita, empilhar e
+   manter acesso aos painéis; não prometer validação nativa DPI por viewport.
+4. Concentrar ações do lote na Biblioteca, reduzir cabeçalhos repetidos de
+   Modelos/Fila e agrupar detalhes de Configurações. Não inventar thumbnails:
+   leitura indiscriminada de vídeos para decorar a grade prejudicaria o HD.
+5. Capturar antes/depois das cinco áreas no mesmo roteiro sintético, mais foco
+   e janela estreita. Testar persistência/falhas de storage, resize/cancelamento,
+   teclado, acesso a controles, ausência de novas leituras e regressões.
+6. Executar QA integral, scanners e os quatro jobs CI; gerar novo pacote privado
+   Windows do SHA final, no mesmo PR, sem merge/release/Missão 9.
+
+### Avaliação de fundos de composição
+
+Cor sólida já funciona atrás do vídeo, no preview, presets e exportação. Gradiente
+ou imagem de fundo dedicado exigem evolução compatível do JSON validado (TS e
+Rust), scene/painter, raster de background, remapeamento/autorização de recursos,
+snapshots de modelos/sessão/fila e equivalência MP4. Não basta um CSS no canvas.
+Riscos concretos: modelos antigos, recurso ausente e divergência de crop/cor entre
+prévia e render. Testes necessários incluiriam versões antigas, restore, lote,
+imagem ausente e casos 9:16 com vídeo Ajustar/Preencher/Livre. Nenhuma estimativa
+de tempo foi medida. Conforme prioridade autorizada, manteremos **cor sólida**
+e motor intacto nesta continuação; sem botões incompletos de gradiente/imagem.
