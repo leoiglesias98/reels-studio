@@ -20,7 +20,7 @@ do proprietário não equivale a execução GUI deste agente.
 | Missão 5 — editor direto/texto/fila | Integrada na main ff34776, [PR #9](https://github.com/leoiglesias98/reels-studio/pull/9) | [Relatório histórico](MISSION_5_REPORT.md), Composition v2/legado e Cancelar tudo preservados |
 | Missão 6 — redesign e elementos | Integrada por PR #10, main c0bc591 | [Relatório histórico](MISSION_6_REPORT.md); bloqueio de publicação documental resolvido por autorização explícita e push da5ea7e |
 | Missão 7 — Studio 2.0 | Integrada na main 4fe1a5c por PR #11 | [Relatório histórico](MISSION_7_REPORT.md); fontes, v4, nomes/filtros e pacote preservados |
-| Missão 8 — Studio 3.0 | Publicada em branch própria, em revisão no PR #12 | [Redesign, evidências e testes locais](MISSION_8_REPORT.md); [PR #12: CI/pacote e commit final](https://github.com/leoiglesias98/reels-studio/pull/12). Sem merge e sem Missão 9 |
+| Missão 8 / continuação 8B — Studio 3.1 | Mesmo PR #12 aberto; melhorias de workspace na branch existente | [Redesign, evidências e testes locais](MISSION_8_REPORT.md); [PR #12: CI/pacote e commit final](https://github.com/leoiglesias98/reels-studio/pull/12). Sem merge e sem Missão 9 |
 
 
 ## Retomada de tarefas

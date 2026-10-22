@@ -192,25 +192,7 @@ export function Controls({ state }: { state: EditorState }) {
               Enquadre sem esticar a imagem. Zoom e posição respeitam a
               proporção original.
             </p>
-            <label className="edit-control">
-              Enquadramento
-              <select
-                aria-label="Enquadramento"
-                value={config.video.mode ?? "custom"}
-                onChange={(event) =>
-                  state.change(
-                    framing(
-                      config,
-                      event.target.value as "contain" | "cover" | "custom",
-                    ),
-                  )
-                }
-              >
-                <option value="contain">Ajustar · mostrar inteiro</option>
-                <option value="cover">Preencher · recorta excedentes</option>
-                <option value="custom">Livre · personalizado</option>
-              </select>
-            </label>
+
             <p className="framing-note">
               {config.video.mode === "contain"
                 ? "Vídeo inteiro, sem cortes. O espaço restante usa o fundo da composição."
@@ -226,6 +208,25 @@ export function Controls({ state }: { state: EditorState }) {
             </button>
             <details className="advanced-controls">
               <summary>Escala e posição avançadas</summary>
+              <label className="edit-control">
+                Enquadramento
+                <select
+                  aria-label="Enquadramento"
+                  value={config.video.mode ?? "custom"}
+                  onChange={(event) =>
+                    state.change(
+                      framing(
+                        config,
+                        event.target.value as "contain" | "cover" | "custom",
+                      ),
+                    )
+                  }
+                >
+                  <option value="contain">Ajustar · mostrar inteiro</option>
+                  <option value="cover">Preencher · recorta excedentes</option>
+                  <option value="custom">Livre · personalizado</option>
+                </select>
+              </label>
               {config.video.mode === "custom" && (
                 <label className="edit-control">
                   Base da escala

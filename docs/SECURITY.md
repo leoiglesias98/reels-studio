@@ -184,3 +184,14 @@ erros. Capturas versionadas são exclusivamente sintéticas. Trigger do pacote
 inclui a branch M8, mantendo guard privado/owner, PE/allowlist/hashes/licenças e
 sete dias; sem logs/traces/mídias privadas. Auditoria mantém os 1/6 avisos
 transitivos acima, sem supressão.
+
+## Continuação 8B — preferências sem mídia
+
+Chave de workspace limitada a 4096 caracteres e esquema fechado: versão 1,
+booleanos, enum de densidade e larguras inteiras limitadas. Nada de paths, texto
+do vídeo, SQL, recursos, URLs ou CSS arbitrário. Estado crítico continua no
+SQLite; falha de storage mantém uso em memória e mostra diagnóstico. Ler versão
+futura/corrompida não apaga o valor. Restaurar layout só altera essa chave,
+preservando bancos, guia M7 e arquivos. Sem IPC/capabilities/CSP/lockfiles novos.
+Foco/recolhimento não afetam worker; apenas o proprietário pode fechar a versão
+anterior após suas exportações. Capturas e testes continuam sintéticos/isolados.

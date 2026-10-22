@@ -119,6 +119,7 @@ export function LayerOverlay({
             >
               <button
                 className="layer-hit"
+                title={`Mover ${name} · setas para precisão`}
                 aria-label={`Mover ${name}`}
                 aria-pressed={active}
                 onFocus={() => select(layer.id)}
@@ -171,6 +172,7 @@ export function LayerOverlay({
               {active && !locked && (
                 <button
                   className="layer-resize"
+                  title={`Redimensionar ${name}`}
                   aria-label={`Redimensionar ${name}`}
                   onPointerDown={(e) => start(e, layer, true)}
                   {...handlers}

@@ -98,10 +98,10 @@ test("M8: cinco áreas com dados sintéticos e navegação acessível", async ({
       page.getByRole("heading", { name, exact: true, level: 1 }),
     ).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
-    if (process.env.REELS_CAPTURE_M8) {
+    if (process.env.REELS_CAPTURE_M8 || process.env.REELS_CAPTURE_M8B) {
       mkdirSync("docs/images", { recursive: true });
       await page.screenshot({
-        path: `docs/images/mission8-${process.env.REELS_CAPTURE_M8}-${key}.png`,
+        path: `docs/images/${process.env.REELS_CAPTURE_M8B ? "mission8b" : "mission8"}-${process.env.REELS_CAPTURE_M8B ?? process.env.REELS_CAPTURE_M8}-${key}.png`,
         fullPage: true,
         animations: "disabled",
       });

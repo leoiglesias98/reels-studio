@@ -234,3 +234,14 @@ export async function mockEditorDesktop(
   });
   return { mediaRequests: () => mediaRequests };
 }
+
+/** Precise framing remains available in the advanced inspector after M8B. */
+export async function openVideoPrecision(page: Page) {
+  const summary = page.getByText("Escala e posição avançadas", { exact: true });
+  if (
+    !(await summary.evaluate(
+      (el) => (el.parentElement as HTMLDetailsElement).open,
+    ))
+  )
+    await summary.click();
+}

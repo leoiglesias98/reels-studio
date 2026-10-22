@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Icon } from "../components/Icon";
 import { useEffect, useRef, useState } from "react";
 import { formatDuration, formatSize } from "./types";
@@ -14,7 +15,9 @@ export function Library({
   toggle,
   exportVideo,
   canExport = false,
+  actions,
 }: {
+  actions?: ReactNode;
   state: LibraryState;
   selection?: Set<string>;
   toggle?(id: string): void;
@@ -179,10 +182,11 @@ export function Library({
           </select>
         </label>
       </div>
+      <div className="library-bulk-actions">{actions}</div>
       {!items.length ? (
         <div className="panel library-empty">
           <div className="empty-icon" aria-hidden="true">
-            ▤
+            <Icon name="Biblioteca" />
           </div>
           <h2>Sua biblioteca está vazia</h2>
           <p>

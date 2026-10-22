@@ -210,3 +210,124 @@ prévia e render. Testes necessários incluiriam versões antigas, restore, lote
 imagem ausente e casos 9:16 com vídeo Ajustar/Preencher/Livre. Nenhuma estimativa
 de tempo foi medida. Conforme prioridade autorizada, manteremos **cor sólida**
 e motor intacto nesta continuação; sem botões incompletos de gradiente/imagem.
+
+### 8B — implementação e controles
+
+O sistema visual 3.1 continua no CSS existente: contraste de bordas/campos mais
+forte, leitura maior, superfícies distintas, densidade confortável/compacta,
+mesmos ícones locais e respeito a redução de movimento. Não há dependência nova.
+As declarações antigas substituídas nos mesmos seletores foram removidas para
+reduzir sobreposição de estilos; não foi criado outro design system.
+
+| Área | Simplificado/agrupado | Preservado |
+| --- | --- | --- |
+| Estúdio | Layout na mesma faixa de edição; desfazer/refazer/restaurar em ícones com nome/tooltip; ações da camada em barra contextual abaixo do player; aviso normal reserva uma linha para evitar salto de canvas | Aplicar com contagem, exportação atual/selecionados, modelos, modos e atalhos |
+| Propriedades | Seletor preciso de enquadramento dentro de Escala e posição avançadas, sem duplicar três botões usuais; fontes mostram base/origem e amostra separadas | Números precisos, fontes/pesos, faixas, texto, imagens, guias e vídeo além do canvas |
+| Biblioteca | Barra de seleção/exportação perto da grade/busca; cartões com menos espaço decorativo e seleção mais clara | Importação/autoanálise, erros, duplicatas, metadados, prévia e remoção só da lista |
+| Modelos | Página já aberta sem botão redundante Abrir/Fechar; cabeçalho compacto; capas ilustrativas consistentes | Abrir modelos no Estúdio, preview real, salvar/atualizar, renomear/duplicar/excluir e confirmações |
+| Fila | Cabeçalho mais curto, texto mais legível, barras de estado semânticas e mesma navegação por status | Contadores reais, progresso, retry, Cancelar tudo, histórico e numeração |
+| Configurações | Preferências reais de densidade/layout; continuidade/atalhos em grupos expansíveis | Diagnóstico de ferramentas e informações de armazenamento visíveis; nenhum erro recolhido automaticamente |
+
+### 8B — workspace e persistência
+
+`src/workspace` separa validação, hook, controles e divisórias. Chave
+`reels-studio-workspace-v1`, schema 1, somente booleanos, duas larguras inteiras
+(200–360 / 280–420 px) e densidade em enum. Leitura limitada a 4096 caracteres;
+JSON inválido, campos extras ou versão futura usam padrão sem apagar o original.
+Erro de gravação mantém o layout ativo e avisa que não sobreviverá à reabertura.
+
+**Vídeos e camadas**, **Propriedades** e **Foco no canvas** são operações reais.
+O foco recolhe painéis, compacta o título e dá mais altura à prévia; as ações de
+aplicar/exportar continuam disponíveis. Sair do foco devolve a combinação de
+painéis anterior. Abrir um painel diretamente também sai do foco. Layout →
+Restaurar layout padrão repõe painéis, larguras e densidade, sem tocar no estilo.
+
+Em janelas largas, divisórias com captura de ponteiro usam rAF e gravam uma vez
+no fim do gesto. Escape/cancelamento desfazem a largura transitória. Teclado:
+setas ajustam 16 px, Shift 32 px, Home/End usam limites. Campos numéricos no menu
+Layout oferecem a mesma operação em telas menores. A largura efetiva é limitada
+pela janela; <=1100 px reorganiza painéis e <=700 px empilha, mantendo os toggles.
+Menu fecha com Escape, clique ou foco externos. Preferências sobrevivem à
+navegação/reabertura; player e Canvas não são desmontados ao recolher painéis.
+
+Composition v4, SQLite studio v2, Session v1, queue v1, arquivos e worker continuam
+intactos. `Preview` só adapta o tamanho de exibição à janela/foco, mantendo o
+mesmo canvas 1080×1920 e cálculo de proporções. A seleção Aplicado mostra ações
+de camada desabilitadas; voltar a Em edição continua explícito. Novas preferências
+não entram em modelos, snapshots ou tarefas de exportação.
+
+### 8B — evidências
+
+Capturas em Chromium 1640×1100, mesmos três vídeos, texto, modelos e estados
+sintéticos do roteiro M8. Antes: b0abbe9; depois: continuação deste PR. Capturas
+M8 anteriores permanecem como histórico; nenhum retoque ou mídia privada.
+
+| Tela | Antes 8B | Depois 8B |
+| --- | --- | --- |
+| Estúdio | [Abrir](images/mission8b-before-studio.png) | [Abrir](images/mission8b-after-studio.png) |
+| Biblioteca | [Abrir](images/mission8b-before-library.png) | [Abrir](images/mission8b-after-library.png) |
+| Modelos | [Abrir](images/mission8b-before-models.png) | [Abrir](images/mission8b-after-models.png) |
+| Fila | [Abrir](images/mission8b-before-queue.png) | [Abrir](images/mission8b-after-queue.png) |
+| Configurações | [Abrir](images/mission8b-before-settings.png) | [Abrir](images/mission8b-after-settings.png) |
+
+[Modo foco](images/mission8b-focus.png) · [Janela estreita/DPR emulado](images/mission8b-narrow.png).
+Para reproduzir: `REELS_CAPTURE_M8B=after npm run test:e2e -- tests/e2e/mission8.spec.ts tests/e2e/mission8b.spec.ts`.
+Antes usa `REELS_CAPTURE_M8B=before` no código b0abbe9 com apenas o roteiro de
+captura adicionado. DPR 1,5 no Chromium não comprova DPI/WebView2 Windows.
+
+### 8B — validação e retomada
+
+QA integral local concluído com exit 0, **12/12 etapas aprovadas** no checkout
+519a929 com as alterações 8B. A última revisão de fundo transparente do cabeçalho
+da fila foi conferida no roteiro de captura das cinco áreas. Evidências remotas,
+SHA final, artifact, hashes e expiração ficam na descrição do mesmo
+[PR #12](https://github.com/leoiglesias98/reels-studio/pull/12), sem abrir outro PR.
+
+| Verificação 8B local | Resultado executado |
+| --- | --- |
+| ESLint / TypeScript / Vite | Aprovados; JS 873,32 kB / gzip 216,76 kB, aviso >500 kB mantido |
+| React | 90 aprovados em 14 arquivos, incluindo 13 novos casos de preferências |
+| Rust / rustfmt core e host | 47 aprovados, formatação aprovada |
+| Playwright | 70 aprovados; inclui as 44 comparações MP4 e 3 PNG, sem mudar tolerâncias |
+| Harness / links / fontes / política | 14 testes e checagens aprovados |
+| Distribuição local | 5 aprovados, 2 específicos Windows não aplicáveis |
+| Segurança | npm audit/Gitleaks sem achados; cargo-audit exit 0 com os mesmos 1/6 avisos |
+| Desktop local | Bloqueado, exit 1: Linux; build/empacotamento requerem Windows no CI |
+| GUI Windows / i5-3470 / DPI nativo | Não executados; aprovação visual do proprietário pendente |
+
+Regressão M5 nesta execução: 40 movimentos em 878 ms e zero novas requisições
+na edição; 60 amostras com layout mediana 0,10/p95 0,20 ms e submissão Canvas
+1,70/p95 1,90 ms. São medições sintéticas Linux, não FPS real ou benchmark no HD.
+O teste de divisória confirma 40 movimentos com zero gravações intermediárias e
+uma ao soltar; Escape não grava. Teste de foco exige aumento da altura da prévia
+>30 px no caso controlado, preservando a instância do vídeo.
+
+Falhas iniciais identificadas/corrigidas: erro de sintaxe durante extração da
+barra de exportação; duplicação acidental da barra de layout detectada por
+seletores estritos; label da densidade sem nome exato (agora explícito); salto
+de tamanho ao exibir feedback, detectado pela restauração M6 (19,33 px) e
+corrigido reservando a linha de status. O teste de restauração manteve tolerância
+<1 px. O teste novo de toggles passou a conferir o estado antes de expandir um
+painel que já estava aberto. Nenhum teste foi desabilitado.
+
+Controles precisos antigos agora abrem o grupo avançado nos testes; as mesmas
+asserções de geometria/metadados permanecem. Testes novos incluem persistência,
+versão futura/JSON corrompido/storage bloqueado, resize com uma gravação, Escape,
+teclado, foco que amplia a prévia, identidade do player e ausência de novas
+requisições, reabertura, aplicação ao lote, reset e DPR emulado.
+
+Limitações intencionais: gradiente/imagem dedicados adiados pela avaliação acima;
+miniaturas automáticas não implementadas (símbolos de mídia/capas ilustrativos,
+prévia real sob demanda); larguras ficam limitadas à janela; não houve GUI Windows
+ou benchmark no i5-3470/HD/sem GPU dedicada. A aprovação visual M8/8B permanece
+pendente do proprietário. Não interromper a exportação da versão anterior para
+testar: aguardar conclusão e fechamento normal, preservar bancos e extrair o
+pacote em pasta separada, conforme [guia](WINDOWS_TEST_GUIDE.md).
+
+Arquivos novos 8B: preferences/useWorkspace/WorkspaceTools/PanelResize e teste em
+src/workspace, mission8b.spec.ts e doze PNGs sintéticos. Alterados: App, Panel/Icon,
+Editor/Controls/Layers/LayerOverlay/Preview/FontPicker, Library/Models, CSS,
+roteiros de enquadramento/captura e documentação/skill UI. Motor, host, assets,
+lockfiles e hooks de edição/persistência/exportação sem diferenças em relação
+a b0abbe9. A próxima ação após revisão é testar o pacote do SHA final Windows
+sem interromper a instância anterior; não há merge automático ou Missão 9.

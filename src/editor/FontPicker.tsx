@@ -97,14 +97,17 @@ export function FontPicker({
               key={key}
               onClick={() => onChange(key as FontKey)}
             >
-              <strong style={{ fontFamily: FONT_FAMILIES[key as FontKey] }}>
-                {f.name}
+              <strong>
+                {f.name === f.sourceName ? f.name : `Base ${f.sourceName}`}
               </strong>
-              <span style={{ fontFamily: FONT_FAMILIES[key as FontKey] }}>
+              <span
+                className="font-sample"
+                style={{ fontFamily: FONT_FAMILIES[key as FontKey] }}
+              >
                 {sample.slice(0, 40) || "Seu próximo vídeo"}
               </span>
               <small>
-                {f.name !== f.sourceName ? `Base: ${f.sourceName} · ` : ""}
+                {f.name !== f.sourceName ? `${f.name} · ` : ""}
                 {f.tags.join(" · ")}
                 {f.single ? " · peso único" : " · regular / negrito"}
               </small>

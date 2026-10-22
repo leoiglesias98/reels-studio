@@ -23,9 +23,11 @@ export function Icon({
     | "lock"
     | "unlock"
     | "shield"
-    | "arrow";
+    | "arrow"
+    | "focus";
 }) {
   const paths = {
+    focus: "M4 9V4h5 M15 4h5v5 M20 15v5h-5 M9 20H4v-5 M9 9h6v6H9z",
     video: "M4 5h16v14H4z M10 9l5 3-5 3z",
     text: "M5 5h14 M12 5v15 M8 20h8 M5 5v3 M19 5v3",
     image: "M4 4h16v16H4z M4 16l5-5 4 4 3-3 4 4 M15 8h.01",

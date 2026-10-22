@@ -2,8 +2,9 @@
 
 Estúdio desktop Windows, gratuito e privado. Importe e analise vídeos, componha
 com texto/imagens, salve modelos no SQLite local e exporte MP4s reais com FFmpeg.
-A fila persistente mantém cancelamento e recuperação. O Studio 3.0 organiza lote,
-canvas, propriedades e camadas, com sessão no cabeçalho e detalhes técnicos
+A fila persistente mantém cancelamento e recuperação. O Studio 3.1 (continuação 8B) organiza lote,
+canvas, propriedades e camadas, com painéis recolhíveis/redimensionáveis, foco
+e preferências locais de layout/densidade. Mantém sessão no cabeçalho e detalhes técnicos
 recolhíveis; vídeo Livre pode ultrapassar as bordas. São 25
 famílias de fontes offline, área segura opcional, filtros globais da fila e
 nomes numerados com prévia. Modelos e sessão anteriores continuam compatíveis.

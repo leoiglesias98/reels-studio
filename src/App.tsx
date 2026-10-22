@@ -1,3 +1,4 @@
+import { useWorkspace } from "./workspace/useWorkspace";
 import { useState } from "react";
 import { exportClient as desktopExports } from "./export/client";
 import type { ExportClient } from "./export/client";
@@ -37,14 +38,53 @@ export function App({
   presetsClient?: PresetClient;
   exportsClient?: ExportClient;
 } = {}) {
+  const workspace = useWorkspace();
   const library = useLibrary(client);
   const editor = useEditor(library.items, artworkClient);
   const presets = usePresets(editor, library, presetsClient);
   const exports = useExport(exportsClient);
   const [exportIds, setExportIds] = useState<string[] | null>(null);
   const [page, setPage] = useState<Page>("Estúdio");
+  const exportToolbar =
+    library.items.length > 0 ? (
+      <div className="export-toolbar">
+        <div>
+          <strong>{editor.selectedIds.length} vídeos selecionados</strong>
+        </div>
+        {page === "Biblioteca" && (
+          <>
+            <button className="secondary" onClick={editor.selectAll}>
+              Selecionar analisados
+            </button>
+            <button className="link" onClick={editor.clearSelection}>
+              Limpar seleção
+            </button>
+          </>
+        )}
+        <button
+          className="primary"
+          disabled={!exportsClient.available || !editor.selectedIds.length}
+          onClick={() => setExportIds([...editor.selectedIds])}
+        >
+          <Icon name="arrow" /> Exportar selecionados
+        </button>
+        {page === "Estúdio" && (
+          <button
+            className="link"
+            disabled={!exportsClient.available || !editor.active}
+            onClick={() => editor.active && setExportIds([editor.active.id])}
+          >
+            Exportar vídeo atual
+          </button>
+        )}
+      </div>
+    ) : null;
   return (
-    <div className="app">
+    <div
+      className="app"
+      data-density={workspace.preferences.density}
+      data-canvas-focus={page === "Estúdio" && workspace.preferences.focus}
+    >
       <a className="skip" href="#conteudo">
         Pular para o conteúdo
       </a>
@@ -66,11 +106,11 @@ export function App({
           <span>
             REELS
             <span className="brand-sub">
-              STUDIO <b>3.0</b>
+              STUDIO <b>3.1</b>
             </span>
           </span>
         </a>
-        <div className="nav-label">SEU WORKSPACE</div>
+        <div className="nav-label">SEU ESPAÇO</div>
         <nav aria-label="Navegação principal">
           {pages.map((item) => (
             <button
@@ -146,56 +186,12 @@ export function App({
           <div inert={presets.initializing || presets.sessionChoice}>
             <div className={page === "Estúdio" ? "studio-tools" : "page-tools"}>
               {page === "Estúdio" && <Models state={presets} compact />}
-              {(page === "Estúdio" || page === "Biblioteca") &&
-                library.items.length > 0 && (
-                  <div className="export-toolbar">
-                    <div>
-                      <strong>
-                        {editor.selectedIds.length} vídeos selecionados
-                      </strong>
-                    </div>
-                    {page === "Biblioteca" && (
-                      <>
-                        <button
-                          className="secondary"
-                          onClick={editor.selectAll}
-                        >
-                          Selecionar analisados
-                        </button>
-                        <button
-                          className="link"
-                          onClick={editor.clearSelection}
-                        >
-                          Limpar seleção
-                        </button>
-                      </>
-                    )}
-                    <button
-                      className="primary"
-                      disabled={
-                        !exportsClient.available || !editor.selectedIds.length
-                      }
-                      onClick={() => setExportIds([...editor.selectedIds])}
-                    >
-                      <Icon name="arrow" /> Exportar selecionados
-                    </button>
-                    {page === "Estúdio" && (
-                      <button
-                        className="link"
-                        disabled={!exportsClient.available || !editor.active}
-                        onClick={() =>
-                          editor.active && setExportIds([editor.active.id])
-                        }
-                      >
-                        Exportar vídeo atual
-                      </button>
-                    )}
-                  </div>
-                )}
+              {page === "Estúdio" && exportToolbar}
             </div>
             {page === "Estúdio" &&
             (library.items.length > 0 || !!presets.activeModel) ? (
               <Editor
+                workspace={workspace}
                 exports={exports}
                 onQueue={(group) => {
                   exports.setGroup(group);
@@ -274,6 +270,7 @@ export function App({
               </>
             ) : page === "Biblioteca" ? (
               <Library
+                actions={exportToolbar}
                 state={library}
                 selection={editor.selected}
                 toggle={editor.toggle}
@@ -305,6 +302,38 @@ export function App({
                   <span className="badge">LOCAL E PRIVADO</span>
                 </div>
                 <div className="settings-grid">
+                  <Panel title="Aparência e workspace">
+                    <p>
+                      Personalize o espaço da interface. Estas preferências não
+                      alteram seus modelos nem a exportação.
+                    </p>
+                    <label className="settings-choice">
+                      Densidade da interface
+                      <select
+                        aria-label="Densidade da interface"
+                        value={workspace.preferences.density}
+                        onChange={(e) =>
+                          workspace.update({
+                            density: e.target.value as
+                              | "comfortable"
+                              | "compact",
+                          })
+                        }
+                      >
+                        <option value="comfortable">Confortável</option>
+                        <option value="compact">Compacta</option>
+                      </select>
+                    </label>
+                    <button className="secondary" onClick={workspace.reset}>
+                      Restaurar layout padrão
+                    </button>
+                    {workspace.storageFailed && (
+                      <p role="status">
+                        Preferência ativa nesta janela; armazenamento local
+                        indisponível.
+                      </p>
+                    )}
+                  </Panel>
                   <Panel title="Privacidade por padrão">
                     <dl>
                       <dt>Armazenamento</dt>
@@ -335,7 +364,7 @@ export function App({
                       </dd>
                     </dl>
                   </Panel>
-                  <Panel title="Dados e continuidade">
+                  <Panel title="Dados e continuidade" collapsible>
                     <p>
                       Modelos, recursos e sessão ficam no SQLite privado. Os
                       vídeos originais permanecem nas pastas escolhidas.
@@ -345,7 +374,7 @@ export function App({
                       restauração revalida os arquivos e pede nova análise.
                     </p>
                   </Panel>
-                  <Panel title="Teclado no Estúdio">
+                  <Panel title="Teclado no Estúdio" collapsible>
                     <dl>
                       <dt>Setas / Shift + setas</dt>
                       <dd>Mover 1 / 10 pixels</dd>

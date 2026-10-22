@@ -1,5 +1,9 @@
 import { test, expect } from "@playwright/test";
-import { mockEditorDesktop, syntheticFiles } from "./editor-fixtures";
+import {
+  mockEditorDesktop,
+  syntheticFiles,
+  openVideoPrecision,
+} from "./editor-fixtures";
 let media: ReturnType<typeof syntheticFiles>;
 test.beforeAll(() => {
   media = syntheticFiles();
@@ -111,6 +115,7 @@ test("M6: Ajustar mostra quatro cantos; Preencher recorta explicitamente e prese
 }) => {
   await enter(page);
   await page.getByRole("button", { name: "Vídeo", exact: true }).click();
+  await openVideoPrecision(page);
   await page
     .getByLabel("Enquadramento", { exact: true })
     .selectOption("contain");

@@ -106,3 +106,18 @@
 - Evidência visual compara cinco telas com o mesmo roteiro sintético. Avaliação
   subjetiva, WebView2, DPI e desempenho do PC do proprietário exigem teste real.
   [Direção](VISUAL_SYSTEM.md), [entrega/testes](MISSION_8_REPORT.md).
+
+## Continuação 8B — mesmo PR #12
+
+- PR aberto/head b0abbe9 e main 4fe1a5c confirmados. Plano e diagnóstico
+  registrados em 519a929 antes do produto; commits M8 preservados.
+- Layout em localStorage schema 1 fechado e chave própria; apenas apresentação,
+  sem migração SQL, alteração de Composition v4 ou acesso ao PC do proprietário.
+- Resize por rAF, uma gravação por gesto, Escape e teclado; foco mantém ações de
+  lote e a mesma instância de vídeo. Estado de visibilidade/largura/densidade
+  persiste; reset não modifica edição, modelos, sessão ou fila.
+- Gradiente/imagem dedicados requerem contrato e equivalência; prioridade desta
+  continuação é redesign completo, mantendo cor sólida existente e sem feature
+  parcial. Diagnóstico de custo/risco no [relatório](MISSION_8_REPORT.md).
+- Nenhuma aprovação estética presumida: aguardar teste do proprietário Windows
+  depois da exportação em andamento, sem interromper processo/dados reais.

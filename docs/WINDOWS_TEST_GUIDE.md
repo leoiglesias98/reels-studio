@@ -36,10 +36,10 @@ de conferir a conta, o repositório privado e a execução correta.
    para uma pasta local sua, por exemplo `Documentos\ReelsStudio-Teste`.
    Não abra o programa de dentro do ZIP e mantenha os arquivos juntos.
 
-### Conferir a versão da Missão 8 — Studio 3.0
+### Conferir a versão da Missão 8/8B — Studio 3.1
 
 A main 4fe1a5c inclui as Missões 0–7. Para testar o redesign 3.0 antes do merge,
-use a execução verde de **Windows private test package** da branch
+use a execução verde de **Windows private test package** do SHA final 8B da branch
 **codex/missao-8-redesign-visual**, indicada na
 [entrega do PR #12](https://github.com/leoiglesias98/reels-studio/pull/12).
 O [relatório](MISSION_8_REPORT.md) reúne alterações, capturas e resultados.
@@ -47,7 +47,7 @@ O nome do artifact continua **reels-studio-windows-x64-test**: confira branch,
 commit do resumo/manifest.json e SHA256 do ZIP para não baixar uma versão antiga.
 
 O pacote M8 preserva edição, modelos, sessão, fila, exportação numerada, 25
-famílias offline, guias e vídeo Livre fora do canvas. A marca mostra **3.0**;
+famílias offline, guias e vídeo Livre fora do canvas. A marca mostra **3.1**;
 é a versão visual, enquanto o executável continua 0.1.0 de teste.
 Node/Rust e ferramentas de desenvolvimento continuam desnecessários.
 
@@ -268,3 +268,31 @@ sem anexar bancos, vídeos privados, credenciais ou logs brutos.
 7. Reabra o aplicativo, restaure e reanalise. Confira um modelo anterior e seus
    arquivos MP4. Anote legibilidade/DPI, foco, tamanho da janela e fluidez no seu
    computador. Não envie vídeos/bancos privados para relatar um problema.
+
+## Continuação 8B — testar sem interromper a versão anterior
+
+Se existe exportação em andamento, **aguarde terminar**. Você pode baixar o
+pacote, mas não abra duas versões ao mesmo tempo nem substitua arquivos da
+instância em execução. Depois da conclusão, feche normalmente para preservar a
+sessão/fila, mantenha seus bancos/backups e extraia em uma **pasta nova**. Este
+processo não exige apagar nem migrar bancos. Não troque o FFmpeg durante um lote.
+
+No Estúdio 3.1, use **Vídeos e camadas** / **Propriedades** para recolher/expandir.
+**Foco no canvas** dá mais espaço à prévia; **Sair do foco** devolve os painéis.
+Aplicar e Exportar permanecem acessíveis. Em janelas largas, arraste a divisória
+ou foque nela e use setas (16 px), Shift+setas (32 px), Home/End; Escape cancela
+um arraste. Em **Layout**, campos ajustam as larguras em qualquer janela;
+**Restaurar layout padrão** repõe a disposição, sem alterar modelos/composição.
+Configurações → Aparência e workspace escolhe Confortável/Compacta. Essas escolhas
+sobrevivem à reabertura; se o armazenamento falhar, o aplicativo avisa.
+
+Os três modos Ajustar/Preencher/Livre continuam junto à prévia. O seletor preciso
+fica em **Vídeo → Escala e posição avançadas**. Ações do elemento selecionado
+ficam abaixo do player. Em Modelos, a página já está aberta; o botão **Abrir
+modelos** continua na barra do Estúdio. Biblioteca concentra seleção/exportação
+perto da grade. Guias, precisão e diagnósticos permanecem disponíveis.
+
+Teste depois um lote pequeno, um modelo anterior, restauração e numeração da
+saída. Avalie DPI/legibilidade/teclado/fluidez no i5-3470 e HD. Capturas e CI não
+substituem sua aprovação visual. Fundos de composição seguem sendo de cor sólida;
+gradiente e imagem dedicados não foram adicionados nesta continuação.

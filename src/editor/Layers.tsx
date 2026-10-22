@@ -10,7 +10,13 @@ import {
   centerElement,
 } from "./elements";
 import { layerBox } from "./manipulation";
-export function Layers({ state }: { state: EditorState }) {
+export function Layers({
+  state,
+  part = "all",
+}: {
+  state: EditorState;
+  part?: "all" | "list" | "actions";
+}) {
   const c = state.draft,
     list = elements(c, state.assets),
     selected = list.find((e) => e.id === state.selectedLayer);
@@ -36,59 +42,63 @@ export function Layers({ state }: { state: EditorState }) {
   }
   return (
     <>
-      <details className="layers-panel" open>
-        <summary>
-          Camadas <span>{list.length}</span>
-        </summary>
-        <div className="layer-list" aria-label="Selecionar camada">
-          {[...list].reverse().map((e) => (
-            <div className="layer-row" key={e.id}>
-              <button
-                className="layer-pick"
-                aria-pressed={e.id === selected?.id}
-                onClick={() => state.selectLayer(e.id)}
-              >
-                <Icon
-                  name={
-                    e.kind === "text"
-                      ? "text"
-                      : e.kind === "image"
-                        ? "image"
-                        : e.kind === "video"
-                          ? "video"
-                          : "visual"
-                  }
-                />
-                <span>
-                  {e.layer && "text" in e.layer
-                    ? e.layer.text.slice(0, 24) || e.name
-                    : e.name}
-                </span>
-              </button>
-              <button
-                className="icon-button"
-                aria-label={`${c.layers?.hidden.includes(e.id) ? "Mostrar" : "Ocultar"} ${e.name}`}
-                onClick={() => state.change(flagLayer(c, e.id, "hidden"))}
-              >
-                <Icon
-                  name={c.layers?.hidden.includes(e.id) ? "eye-off" : "eye"}
-                />
-              </button>
-              <button
-                className="icon-button"
-                aria-label={`${c.layers?.locked.includes(e.id) ? "Desbloquear" : "Bloquear"} ${e.name}`}
-                aria-pressed={c.layers?.locked.includes(e.id) ?? false}
-                onClick={() => state.change(flagLayer(c, e.id, "locked"))}
-              >
-                <Icon
-                  name={c.layers?.locked.includes(e.id) ? "lock" : "unlock"}
-                />
-              </button>
-            </div>
-          ))}
-        </div>
-      </details>
-      {selected && (
+      {part !== "actions" && (
+        <details className="layers-panel" open>
+          <summary>
+            Camadas <span>{list.length}</span>
+          </summary>
+          <div className="layer-list" aria-label="Selecionar camada">
+            {[...list].reverse().map((e) => (
+              <div className="layer-row" key={e.id}>
+                <button
+                  className="layer-pick"
+                  aria-pressed={e.id === selected?.id}
+                  onClick={() => state.selectLayer(e.id)}
+                >
+                  <Icon
+                    name={
+                      e.kind === "text"
+                        ? "text"
+                        : e.kind === "image"
+                          ? "image"
+                          : e.kind === "video"
+                            ? "video"
+                            : "visual"
+                    }
+                  />
+                  <span>
+                    {e.layer && "text" in e.layer
+                      ? e.layer.text.slice(0, 24) || e.name
+                      : e.name}
+                  </span>
+                </button>
+                <button
+                  className="icon-button"
+                  title={`${c.layers?.hidden.includes(e.id) ? "Mostrar" : "Ocultar"} ${e.name}`}
+                  aria-label={`${c.layers?.hidden.includes(e.id) ? "Mostrar" : "Ocultar"} ${e.name}`}
+                  onClick={() => state.change(flagLayer(c, e.id, "hidden"))}
+                >
+                  <Icon
+                    name={c.layers?.hidden.includes(e.id) ? "eye-off" : "eye"}
+                  />
+                </button>
+                <button
+                  className="icon-button"
+                  title={`${c.layers?.locked.includes(e.id) ? "Desbloquear" : "Bloquear"} ${e.name}`}
+                  aria-label={`${c.layers?.locked.includes(e.id) ? "Desbloquear" : "Bloquear"} ${e.name}`}
+                  aria-pressed={c.layers?.locked.includes(e.id) ?? false}
+                  onClick={() => state.change(flagLayer(c, e.id, "locked"))}
+                >
+                  <Icon
+                    name={c.layers?.locked.includes(e.id) ? "lock" : "unlock"}
+                  />
+                </button>
+              </div>
+            ))}
+          </div>
+        </details>
+      )}
+      {part !== "list" && selected && (
         <div className="layer-actions">
           <strong>{selected.name}</strong>
           {locked && (

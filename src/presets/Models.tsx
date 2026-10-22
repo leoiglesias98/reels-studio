@@ -156,14 +156,16 @@ export function Models({
           >
             Salvar modelo
           </button>
-          <button
-            className="secondary"
-            onClick={() => state.setOpen(!state.open)}
-            aria-expanded={state.open}
-          >
-            {state.open ? "Fechar modelos" : "Abrir modelos"} ·{" "}
-            {state.models.length}
-          </button>
+          {compact && (
+            <button
+              className="secondary"
+              onClick={() => state.setOpen(!state.open)}
+              aria-expanded={state.open}
+            >
+              {state.open ? "Fechar modelos" : "Abrir modelos"} ·{" "}
+              {state.models.length}
+            </button>
+          )}
         </div>
       </div>
       {!state.client.available && (
@@ -193,7 +195,7 @@ export function Models({
           </button>
         </div>
       )}
-      {state.open && (
+      {(state.open || !compact) && (
         <>
           <div className="model-search">
             <label>

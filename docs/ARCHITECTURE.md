@@ -231,3 +231,24 @@ o inspector continua contextual e o canvas usa a mesma geometria. Detalhes
 nativos HTML recolhem metadados secundários e ajuda. Fonte de interface usa
 TTF já embarcado. Sem alterações em Composition v4, IPC, SQL, host, worker,
 transações, caminhos ou permissões. [Sistema visual](VISUAL_SYSTEM.md).
+
+## Continuação 8B — workspace de apresentação
+
+App mantém useWorkspace e entrega suas preferências ao Editor e à Configurações.
+O hook só grava localStorage versionado e validado; painéis e densidade não entram
+em Composition, histórico de edição ou autosave de sessão. PanelResize altera
+variáveis CSS durante o gesto por rAF e confirma uma preferência no pointerup;
+Escape/cancelamento restaura. Elementos ocultos permanecem montados, mantendo
+mídia/recursos, com hidden real para sair da tabulação. Preview recalcula apenas
+a escala de exibição em foco/janela; geometria/renderer e SQLite permanecem.
+
+```mermaid
+flowchart LR
+  Layout[Controles / divisórias] --> Pref[Workspace schema 1 validado]
+  Pref --> Local[localStorage: apenas apresentação]
+  Pref --> CSS[Colunas / foco / densidade]
+  CSS --> Preview[Mesmo player e Canvas]
+  Edicao[Composition v4] --> SQLite[(SQLite existente)]
+  Edicao --> Preview
+  SQLite --> Worker[Worker e exportação preservados]
+```

@@ -18,6 +18,7 @@ Acione ao criar ou revisar interface React, componentes, navegação, formulári
 - Preview: proporção correta, nenhuma distorção ou mídia fictícia; aviso para fonte/logo/vídeo ausente. Guias de redes são aproximadas. Painter/scene não são CSS decorativo.
 - Evite reler/recarregar vídeo em cada controle. Meça renderizações, frames, bytes ou latência antes de otimizar; recomendações Next/RSC não se aplicam automaticamente ao Vite/Tauri.
 - Em redesign autorizado, use [direção visual](../../../docs/VISUAL_SYSTEM.md): comparar as cinco telas com mesmo lote/viewport, revisar hierarquia e excesso de controles, distinguir capas ilustrativas de prévias reais. Recolher ajuda/metadados não deve esconder erros ou retirar operações. Sem blur/animação contínua; manter fonte/ícones locais e reduced-motion.
+- Workspace adaptável: preferências só de apresentação, esquema/chave próprios; não desmontar player ao recolher. Resize confirma uma vez por gesto, tem Escape/teclado/alternativa numérica; reservar feedback para não deslocar o canvas. Testar fechamento de menus, foco, reabertura e viewport/DPR sem afirmar validação nativa Windows.
 - Execute React e Playwright pertinentes; compare captura sintética existente quando houver alteração visual. Screenshots não comprovam acessibilidade ou host Windows por si só.
 
 ## Evidência de conclusão

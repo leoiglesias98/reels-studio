@@ -26,6 +26,7 @@ export function Preview({
   select = () => {},
   onChange,
   onRelink,
+  focused = false,
 }: {
   item: Item;
   config: Composition;
@@ -36,6 +37,7 @@ export function Preview({
   select?(id: string): void;
   onChange?(config: Composition): void;
   onRelink?(layerId: string): void;
+  focused?: boolean;
 }) {
   const [transient, setTransient] = useState<Composition | null>(null);
   const [safeError, setSafeError] = useState("");
@@ -49,12 +51,12 @@ export function Preview({
       const available =
         window.innerHeight -
         Math.max(0, viewer.getBoundingClientRect().top + window.scrollY) -
-        220;
+        (focused ? 120 : 160);
       const width = Math.round(
         Math.max(
           200,
           Math.min(
-            420,
+            focused ? 560 : 420,
             (available * config.canvas.width) / config.canvas.height,
           ),
         ),
@@ -70,7 +72,7 @@ export function Preview({
       observer?.disconnect();
       window.removeEventListener("resize", resize);
     };
-  }, [config.canvas.width, config.canvas.height]);
+  }, [config.canvas.width, config.canvas.height, focused]);
   useLayoutEffect(() => {
     setTransient(null);
   }, [config, item.id]);
@@ -597,10 +599,13 @@ export function Preview({
         </div>
       )}
       {safeError && <p role="alert">{safeError}</p>}
-      <p className="viewer-note">
-        Guias aproximadas, não incluídas na composição. Interfaces das redes
-        variam. Cores e antialiasing podem diferir da exportação FFmpeg.
-      </p>
+      <details className="viewer-help">
+        <summary>Sobre esta prévia</summary>
+        <p className="viewer-note">
+          Guias aproximadas, não incluídas na composição. Interfaces das redes
+          variam. Cores e antialiasing podem diferir da exportação FFmpeg.
+        </p>
+      </details>
     </section>
   );
 }

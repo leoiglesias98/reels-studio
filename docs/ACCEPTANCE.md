@@ -143,3 +143,15 @@ Capturas antes/depois reproduzíveis e critérios no [sistema visual](VISUAL_SYS
 [relatório](MISSION_8_REPORT.md). Grupos técnicos recolhem com summary/Enter,
 sem remover verificações precisas. Não confundir estrutura responsiva,
 compilação e adaptador IPC com teste GUI Windows ou benchmark em HD.
+
+## Workspace da continuação 8B
+
+QA integral continua descobrindo todos os testes. preferences.test.tsx verifica
+esquema/localStorage isolado, reabertura, versões/JSON/falhas sem apagar dados.
+mission8b.spec.ts verifica resize rAF com uma gravação por gesto, cancelamento,
+setas, foco que amplia canvas sem remontar player, controles, reset, aplicação
+e DPR 1,5 emulado em 1280/960/390 px. Precisão de enquadramento abre seu grupo
+avançado antes da operação; tolerâncias anteriores de geometria/RGB permanecem.
+REELS_CAPTURE_M8B=before/after usa cinco telas e estado sintético comparável.
+Windows real e hardware/DPI do proprietário permanecem validação manual, após
+o término de sua exportação anterior. [Relatório](MISSION_8_REPORT.md).

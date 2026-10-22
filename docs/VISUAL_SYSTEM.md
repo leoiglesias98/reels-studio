@@ -1,4 +1,4 @@
-# Direção visual — Studio 3.0
+# Direção visual — Studio 3.1 (continuação 8B)
 
 Um espaço de edição escuro, discreto e reconhecível. Grafite nas superfícies,
 lavanda nas decisões e cores semânticas nos resultados. O diferencial é editar
@@ -22,7 +22,7 @@ espaçamento e raios. Não há framework de estilos ou biblioteca de ícones nov
 | Estado | Texto explícito para erro, cancelamento e conclusão; progresso e contadores vêm do mesmo estado real |
 | Ícones | SVGs locais de traço uniforme, decorativos `aria-hidden`; ações continuam com nome acessível |
 
-A versão visual 3.0 não muda a versão técnica 0.1.0 de teste nem o identificador
+A versão visual 3.1 não muda a versão técnica 0.1.0 de teste nem o identificador
 do aplicativo. Não implica estabilidade de uma versão comercial.
 
 ## Organização por tarefa
@@ -37,7 +37,8 @@ flowchart LR
   Sessao[Sessão no cabeçalho] --- Studio
 ```
 
-No Estúdio, lote e camadas formam a coluna esquerda; prévia fica no centro;
+No Estúdio, lote e camadas formam a coluna esquerda, com ações do elemento
+selecionado abaixo do player; prévia fica no centro;
 propriedades por contexto ficam à direita. Camadas são globais no vídeo, sem
 linha do tempo fictícia. Modelos/exportação compartilham uma barra e aplicação
 continua destacada com a quantidade selecionada. A sessão fica no cabeçalho;
@@ -71,3 +72,24 @@ continuidade e atalhos; não há controles de preferências ainda inexistentes.
   missão. A equivalência Canvas/MP4 e as regressões anteriores continuam no CI.
 - Inspeção no Chromium não comprova DPI, foco nativo, leitor de tela, WebView2 ou
   desempenho do computador do proprietário. O pacote Windows serve a essa revisão.
+
+## Workspace adaptável e estabilidade — 8B
+
+Vídeos/camadas e propriedades recolhem sem desmontar o player. Foco no canvas
+prioriza a prévia, preserva aplicar/exportar e pode ser desfeito. Divisórias têm
+ponteiro, teclado e campos equivalentes em Layout. Reset repõe a disposição,
+nunca configurações da composição. Densidade altera só espaçamento da interface.
+Preferências são validadas em chave própria, fora do SQLite e dos modelos.
+
+Feedback reserva uma linha: nenhuma mensagem normal deve empurrar a prévia
+durante um gesto. Resize de painel persiste no fim, não a cada pointermove.
+Ações raras/precisão e orientações podem recolher; avisos de vídeo/recurso ausente
+e falhas de armazenamento continuam visíveis. Menus fecham por Escape e clique
+externo; foco e nomes acessíveis dos ícones são obrigatórios. Borda de campo usa
+#62677e, texto secundário #afb4c6, superfícies de painel #171921 e cartões #1d202b.
+Não depender de cor ou de hover para descobrir uma operação essencial.
+
+A comparação 8B usa a versão 3.0 como antes, nas mesmas cinco áreas; há evidência
+adicional de foco e largura estreita. Fontes continuam locais. Gradiente/imagem
+de fundo de composição exigem contrato/raster/testes e ficam explicitamente
+fora desta continuação, sem previews CSS que a exportação não reproduza.

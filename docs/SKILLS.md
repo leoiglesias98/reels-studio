@@ -93,3 +93,13 @@ Architecture-guardian foi consultada para confirmar a ausência de mudança de
 contratos; não houve alteração de motor que exigisse video-processing, mas
 suas regressões sintéticas continuam obrigatórias. UI recebe referência ao
 [sistema visual](VISUAL_SYSTEM.md), sem instalar skills ou delegar trabalho.
+
+## Continuação 8B
+
+As seis skills existentes foram consultadas, sem instalação ou delegação: UI
+orientou diagnóstico/plano antes de implementar e sistema 3.1; arquitetura separou
+preferências do contrato de edição; vídeo orientou preservar renderer e avaliar
+fundos; segurança validou esquema/chave e fronteiras; QA ampliou persistência,
+resize/foco/DPR e preservou equivalência; memória registra o mesmo PR e limites.
+Não houve lacuna que justificasse skill nova. UI recebe critérios recorrentes de
+estabilidade de canvas e controles de layout no sistema visual canônico.
